@@ -78,4 +78,10 @@ body{background:#4a2a26}
 .setts .lang [aria-pressed=true]{color:#fff;-webkit-text-stroke:4px #3a7410;paint-order:stroke fill;border-image:var(--k-green) 88 110 fill/20px 24px}
 /* popup titles: capitals, in the middle; the money of the pause screen stays at the right */
 .bh{position:relative;justify-content:center;text-transform:uppercase;font-size:32px;line-height:1.15;letter-spacing:.02em;color:var(--cream);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}.bh:has(span+span){font-size:25px;-webkit-text-stroke-width:6px}.bh span+span{position:absolute;right:14px;font-size:18px;line-height:29px}
+/* first levels, as in LastZ: tap anywhere, the pointing hand, black between the screens */
+#fade{position:absolute;inset:0;z-index:50;background:#000;opacity:0;pointer-events:none;transition:opacity .2s linear}#fade.on{opacity:1;pointer-events:auto}
+#home.first{touch-action:none;cursor:pointer}#home.first #play{background:none;font-size:38px;min-width:0;padding:0;white-space:nowrap;-webkit-text-stroke:9px var(--ink)}
+.hand{position:absolute;z-index:3;left:50%;top:50%;width:66px;height:114px;margin:-18px 0 0 -22px;pointer-events:none;background:var(--hand) 0 0/726px 114px;transform-origin:22px 18px;animation:hand .7s infinite}
+@keyframes hand{0%{background-position:0 0;animation-timing-function:steps(10,end)}47.6%,to{background-position:-660px 0}}
+#play,.btn,.uc{position:relative}#play .hand{left:72%;top:60%}.btn .hand{left:80%;top:78%}.uc .hand{left:80%;top:calc(100% - 30px);transform:rotate(-78deg)}.uc.aim{z-index:2}.uc.dim{opacity:.3;pointer-events:none;animation:dim .3s}@keyframes dim{from{opacity:1}}
 .box .cust+h2{text-transform:uppercase;font-size:19px;padding-left:44px;padding-right:44px}

@@ -4,6 +4,7 @@
   const EN = {
     ' phút': ' min',
     'Tiếp': 'Next',
+    'Chạm để chơi': 'Tap to play',
     'Số {0} {1}': '{0} {1}',
     'Hồ sơ khách': 'Customer profile',
     'Đọc kỹ nha! Tới nơi có ba người, nhìn rồi đoán ai là khách.': 'Read closely! Three people will be waiting. Look, then work out who ordered.',

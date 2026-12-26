@@ -28,6 +28,8 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 
 Every `<button>` gets its tap sound and press animation from one place (`button taps` in `game.js`): do not add a beep or an `:active` style for a plain tap.
 
+The first levels are taught as in LastZ (`coach`, `cut`): level 1 starts by tapping anywhere on the home screen; before level 2 the hand points at the first upgrade, the others are dimmed and Play waits until it is bought, then the hand points at Play; before level 3 it points at the second upgrade. Change screens with `cut(...)`, which goes through black.
+
 Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.js`: `crash` (losing hearts, a missed turn, a wall), `dead` (the rider's cry: right after every `crash`, and when the ride is lost), `barrel` (a supply barrel opened) and `engine` (a ride starts). Play them with `clip`; everything else is a `beep`.
 
 `art.js` and `ui.css` contain very long base64 lines. Cut the lines when reading or searching them (`cut -c1-200`).
