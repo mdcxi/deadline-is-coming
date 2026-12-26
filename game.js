@@ -411,7 +411,7 @@
     for (const p of [...(o.hunts || []), ...chase]) ev.push({ s: p * L, t: 'hunt' });
     if (o.debt && !o.leg) ev.push({ s: st.debt ? st.debt * L : mid + FAR + 4, t: 'debt' }); // shows up only after the middle board is behind
     const wide = x => ev.some(e => e.t === 'e' && D.KINDS[e.k].w > .27 && e.req > power(e.s) && e.s > x + 5 && e.s < x + 26); // an overtaker would draw level just where a wide one leaves a single gap
-    if (o.over) for (let p = L * (.08 + r() * .06); p < Math.min(L * .9, L - 62); p += V * (o.rush ? 5 + r() * 4 : 9 + r() * 6)) if (!fixed.some(f => f.t !== 'crate' && f.t !== 'light' && f.s > p + 8 && f.s < p + 30) && !wide(p) && !(o.boss && !o.beats && p > L * .84 - 84)) ev.push({ s: p, t: 'over', k: pick(r, Object.keys(D.OVERTAKE)), aim: r() < .7, x: r() * 1.4 - .7 });
+    if (o.over) for (let p = L * (.08 + r() * .06); p < Math.min(L * .9, L - 62); p += V * (o.rush ? 5 + r() * 4 : 9 + r() * 6)) { const pump = fixed.find(f => f.t === 'pump' && f.s > p + 8 && f.s < p + 45), s = pump ? pump.s + 8 : p; /* never beside the rider on the way in to the pump: it comes after */ if (!fixed.some(f => f.t !== 'crate' && f.t !== 'light' && f.s > s + 8 && f.s < s + 30) && !wide(s) && !(o.boss && !o.beats && s > L * .84 - 84)) ev.push({ s, t: 'over', k: pick(r, Object.keys(D.OVERTAKE)), aim: r() < .7, x: r() * 1.4 - .7 }); }
     ev.sort((a, b) => a.s - b.s);
     return { ev, r, pz };
   }
@@ -1215,16 +1215,11 @@
     ctx.drawImage(im, -W / 2, -H, W, H); if (o.over) o.over(W, H); ctx.restore(); return [p[0], p[1] - H, W, H];
   }
   const HW = 1.02; for (const k in ICONS) ICONS[k].p = new Path2D(ICONS[k].d); // HW: width of an icon inside text, in font sizes
-  let rimmed = null; // the heart picture with a dark rim, as heavy as the one around the numbers; made once
-  function rim(pic) {
-    if (rimmed) return rimmed; const w = pic.naturalWidth, h = pic.naturalHeight, d = w * .06, m = Math.ceil(d) + 1, dark = document.createElement('canvas'), out = document.createElement('canvas'); dark.width = w; dark.height = h; out.width = w + m * 2; out.height = h + m * 2;
-    const a = dark.getContext('2d'), b = out.getContext('2d'); a.drawImage(pic, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = '#20242e'; a.fillRect(0, 0, w, h);
-    for (let i = 0; i < 24; i++) b.drawImage(dark, m + Math.cos(i * TAU / 24) * d, m + Math.sin(i * TAU / 24) * d); b.drawImage(pic, m, m); return rimmed = out;
-  }
-  function icon(k, x, y, rad) { const pic = A.img[PICS[k]]; if (pic && pic.naturalWidth) { let w = rad * 2.45, h = w * pic.naturalHeight / pic.naturalWidth, p = pic; if (PICS[k] === 'heart') { p = rim(pic); w *= p.width / pic.naturalWidth; h *= p.height / pic.naturalHeight; } ctx.drawImage(p, x - w / 2, y - h / 2, w, h); return; } ctx.save(); ctx.translate(x, y); ctx.scale(rad / 13, rad / 13); ctx.lineJoin = 'round'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = 6; ctx.stroke(ICONS[k].p); ctx.fillStyle = ICONS[k].c; ctx.fill(ICONS[k].p); ctx.restore(); }
-  const wide = (t, size) => String(t).split(ICON).reduce((w, p) => w + (ICONS[p] ? size * HW : ctx.measureText(p.replace(/\*/g, '')).width), 0); // uses the current font
+  function icon(k, x, y, rad) { const pic = A.img[PICS[k]]; if (pic && pic.naturalWidth) { const w = rad * 2.45, h = w * pic.naturalHeight / pic.naturalWidth; ctx.drawImage(pic, x - w / 2, y - h / 2, w, h); return; } ctx.save(); ctx.translate(x, y); ctx.scale(rad / 13, rad / 13); ctx.lineJoin = 'round'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = 6; ctx.stroke(ICONS[k].p); ctx.fillStyle = ICONS[k].c; ctx.fill(ICONS[k].p); ctx.restore(); }
+  const air = (all, i) => /^\d/.test(all[i + 1] || '') ? 2 : 0; // a little air between an icon and the number right after it
+  const wide = (t, size) => String(t).split(ICON).reduce((w, p, i, all) => w + (ICONS[p] ? size * HW + air(all, i) : ctx.measureText(p.replace(/\*/g, '')).width), 0); // uses the current font
   function rich(t, x, y, size, paint) { // centred text with the icons drawn in place
-    let l = x - wide(t, size) / 2; ctx.textAlign = 'left'; for (const p of String(t).split(ICON)) { if (ICONS[p]) { icon(p, l + size * HW / 2, y - size * .34, size * .4); l += size * HW; } else p.split('*').forEach((q, i) => { if (q) { paint(q, l, i % 2); l += ctx.measureText(q).width; } }); } ctx.textAlign = 'center';
+    let l = x - wide(t, size) / 2; ctx.textAlign = 'left'; for (const [i, p] of String(t).split(ICON).entries()) { if (ICONS[p]) { icon(p, l + size * HW / 2, y - size * .34, size * .4); l += size * HW + air(String(t).split(ICON), i); } else p.split('*').forEach((q, i) => { if (q) { paint(q, l, i % 2); l += ctx.measureText(q).width; } }); } ctx.textAlign = 'center';
   }
   function label(t, x, y, size, fill = '#fff', stroke = '#20242e') {
     ctx.font = `800 ${size}px "Baloo 2",sans-serif`; rich(t, x, y, size, (p, l, key) => { ctx.lineJoin = 'round'; ctx.lineWidth = size * .19; ctx.strokeStyle = stroke; ctx.strokeText(p, l, y); ctx.fillStyle = key ? '#6fe0ff' : fill; ctx.fillText(p, l, y); });
