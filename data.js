@@ -85,10 +85,10 @@ window.DATA = {
   // Levels with `crew` have jobs on the road instead of heart boards: tap a person to send them. After a job done right they sit out the next stop.
   // What the tutorial says besides `hi`.
   // heart to wrong: the lessons of the first ride (`tut` in game.js). The ones in capitals stand on the street itself until the rider has done it.
-  GUIDE: { multi: 'Từ nay có *đơn ghép*: nhiều khách, một chuyến! Giao xong người này, chạy *tiếp* tới người sau. Lỡ thua thì chạy lại từ *đơn đang giao* thôi!', heart: 'Đây là *❤️ của bạn*. Hết ❤️ là rớt đơn!', swipe: 'VUỐT NGANG ĐỂ LÁI!',
-    foe: 'Bạn *ít ❤️ hơn* nó. Đụng vô là *mất ❤️!*', dodge: 'NÉ ĐI!',
-    board: '*Xanh +* được thêm ❤️, *đỏ −* bị trừ. Qua bên nào nhận bên đó!', side: 'QUA BẢNG XANH!',
-    find: 'Ba người, chỉ *một người là khách*. Nhìn kỹ rồi hẵng giao!', wrong: 'Giao *sai khách* mất *6 phút*. *Trễ giờ là thua*, chạy lại!',
+  GUIDE: { multi: 'Từ nay có *đơn ghép*: nhiều khách, một chuyến! Giao xong người này, chạy *tiếp* tới người sau. Lỡ thua thì chạy lại từ *đơn đang giao* thôi!', heart: 'Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!', swipe: 'VUỐT NGANG ĐỂ LÁI!',
+    foe: 'Tông vào vật cản là bị *trừ HP* đấy!', dodge: 'NÉ ĐI!',
+    board: 'Bảng *xanh cộng HP*, bảng *đỏ trừ HP*. Chọn cho khéo đấy!', side: 'QUA BẢNG XANH!',
+    find: 'Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!', spot: ['Có vẻ là vị khách *ngoài cùng bên trái* đấy!', 'Có vẻ là vị khách *đứng chính giữa* đấy!', 'Có vẻ là vị khách *ngoài cùng bên phải* đấy!'], wrong: 'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!',
     call: 'Có chuyện rồi! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy bảng ❤️⛽ bên lề không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
     open: 'Chạm vô mặt tui! Tui *mở cổng* cho đi đường tránh.', clear: 'Chạm vô mặt tui! Tui *dọn đường chính* cho.', around: 'CHẠM ĐƯỜNG TRÁNH!', ahead: 'CHẠM ĐƯỜNG CHÍNH!',
     gossip: 'À mà ai giúp đúng việc sẽ mách một điều về khách. Đủ ba điều là đoán ra liền!' },
