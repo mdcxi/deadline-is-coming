@@ -248,10 +248,10 @@
     const box = $('plan'), see = [...new Map(sights(o)).entries()]; R.state = 'talk'; box.classList.add('on');
     box.innerHTML = icons(`<div class="box"><div class="bh"><span>${tr`Tuyến đường`}</span></div><ul class="see">${see.map(([k, t]) => `<li><i><img alt="" src="${A.url(A.src[k])}"></i><b>${t}</b></li>`).join('')}</ul>
       ${o.crew ? `<small>${tr`Người giúp`}</small><ul class="who4">${o.crew.map(id => `<li><i style="background-image:url(&quot;${A.url(A.src['c_' + id]).replace(/'/g, '%27')}&quot;)"></i><b>${D.CREW[id].n}</b></li>`).join('')}</ul>` : ''}
-      <small>${tr`Chọn shipper`}</small><div class="duo" role="radiogroup">${D.RIDERS.map(q => `<button data-rider="${q.id}" role="radio" aria-checked="${q.id === rider().id}"><img alt="" src="${A.url(A.src[q.pic])}"><span><b>${q.n}</b><p><em class="bolt" role="img" aria-label="${tr`Tốc độ`}"></em>${bar(level(q, p => p.speed))}</p><p>❤️${bar(level(q, p => p.hp))}</p></span></button>`).join('')}</div></div><button class="btn">${tr`Chạy!`}</button>`);
+      <small>${tr`Chọn shipper`}</small><div class="duo" role="radiogroup">${D.RIDERS.map(q => `<button data-rider="${q.id}" role="radio" aria-checked="${q.id === rider().id}"><img alt="" src="${A.url(A.src[q.pic])}"><span><b>${q.n}</b><p><em class="bolt" role="img" aria-label="${tr`Tốc độ`}"></em>${bar(level(q, p => p.speed))}</p><p>❤️${bar(level(q, p => p.hp))}</p></span></button>`).join('')}</div><button class="btn">${tr`Chạy!`}</button></div>`);
     const all = box.querySelectorAll('[data-rider]');
     all.forEach(b => { b.onclick = () => { R.pow -= rider().hp; save.rider = b.dataset.rider; R.pow += rider().hp; persist(); all.forEach(c => c.setAttribute('aria-checked', c === b)); hudAt = 0; hud(); }; });
-    box.lastElementChild.onclick = () => { box.classList.remove('on'); R.state = 'ride'; go(); };
+    box.querySelector('.btn').onclick = () => { box.classList.remove('on'); R.state = 'ride'; go(); };
   }
   $('lv').onclick = e => { const b = e.target.closest('button'); if (b) home(+b.dataset.lv); };
   $('ups').onclick = e => {
