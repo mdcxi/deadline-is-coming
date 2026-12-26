@@ -31,22 +31,29 @@
       ac = ac || new AudioContext(); sfx = ac.createGain(); tune = ac.createGain(); sfx.connect(ac.destination);
       song = new Audio(); song.preload = 'none'; song.loop = true; song.src = 'music.m4a'; ac.createMediaElementSource(song).connect(tune).connect(ac.destination); volume();
     }
-    if (ac.state === 'suspended' && !document.hidden) ac.resume(); if (wood === null) loadWood(); music(); return ac;
+    if (ac.state === 'suspended' && !document.hidden) ac.resume(); if (!loaded) load(); music(); return ac;
   }
   function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
-  let wood = null; // the barrel's cracking sound: decoded once the first tap has allowed audio, then played on demand
-  function loadWood() { wood = 0; ac.decodeAudioData(Uint8Array.from(atob(A.barrel.snd), c => c.charCodeAt(0)).buffer, b => { wood = b; }, () => { /* the beep stands in */ });
-    ac.decodeAudioData(Uint8Array.from(atob(A.TAP), c => c.charCodeAt(0)).buffer, b => { tock = b; if (early) tap(); }, () => { /* silent taps */ }); }
+  // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out.
+  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, barrel: { f: 'barrel_hit0', from: .1, vol: .9 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 } };
+  let loaded = 0;
+  function load() {
+    loaded = 1; for (const c of Object.values(CLIPS)) fetch(`sound/${c.f}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { c.buf = d; }, () => { /* the beep stands in */ })).catch(() => { /* the beep stands in */ });
+    ac.decodeAudioData(Uint8Array.from(atob(A.TAP), c => c.charCodeAt(0)).buffer, b => { tock = b; if (early) tap(); }, () => { /* silent taps */ });
+  }
+  let engine = null; // the start-up being heard, cut short when the ride is left
+  function clip(name, wait, ...beeps) { // beeps: what to play while the file is not there
+    const c = CLIPS[name]; if (!c.buf) return beep(...beeps); audio();
+    const s = ac.createBufferSource(), g = ac.createGain(), at = ac.currentTime + wait; s.buffer = c.buf; g.gain.value = c.vol; s.connect(g).connect(sfx); s.start(at, c.from);
+    if (name === 'engine') { hushEngine(); engine = { s, g }; s.onended = () => { if (engine && engine.s === s) engine = null; }; }
+  }
+  function hushEngine() { if (!engine) return; engine.g.gain.setTargetAtTime(0, ac.currentTime, .05); engine.s.stop(ac.currentTime + .3); engine = null; }
   let tock = null, early = 0; // the button tap; early: tapped before it was decoded
   function tap() {
     try {
       if (!audio()) return; if (!tock) { early = 1; return; } early = 0;
       const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = tock; g.gain.value = .45; s.connect(g).connect(sfx); s.start();
     } catch (e) { /* no audio */ }
-  }
-  function crack() {
-    if (!wood) return beep(170, .18, 'square', .06, 60);
-    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = wood; g.gain.value = .6; s.connect(g).connect(sfx); s.start();
   }
   function beep(f, d = .07, type = 'triangle', vol = .04, to) {
     try {
@@ -161,7 +168,7 @@
   let sel = 0;
   const LAST = D.LEVELS.length, starRow = n => `<span class="st" role="img" aria-label="${tr`${n} trên 3 sao`}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
   function home(n) {
-    sel = Math.min(n || sel || save.level, save.level, LAST); idle(); show('home'); hideSheet(); resize();
+    sel = Math.min(n || sel || save.level, save.level, LAST); idle(); hushEngine(); show('home'); hideSheet(); resize();
     $('hcash').innerHTML = icons(cash(save.money));
     $('wing').innerHTML = `<b>LEVEL ${sel}</b><span>${D.LEVELS[sel - 1].name}</span>`;
     $('lv').innerHTML = D.LEVELS.map((l, i) => { const k = i + 1, lock = k > save.level; return `<button data-lv="${k}" class="${k === sel ? 'on' : ''}" ${lock ? 'disabled' : ''} aria-label="Level ${k}${lock ? tr`, chưa mở` : ''}"><b>${k}</b>${lock ? '<i class="lock"></i>' : l.boss && !save.stars[k] ? '<span class="st">BOSS</span>' : starRow(save.stars[k] || 0)}</button>`; }).join('');
@@ -345,7 +352,7 @@
   function startRide(o) {
     newRide(o, plan(o));
     hideSheet(); show('ride'); resize(); hudAt = 0; hint(o.tip, 4); $('buffs').innerHTML = '';
-    beep(180, .3, 'sawtooth', .03, 420);
+    clip('engine', 0, 180, .3, 'sawtooth', .03, 420);
   }
   let hintT = 0;
   function hint(t, s = 2) { $('hint').innerHTML = icons(t); $('hint').classList.add('on'); clearTimeout(hintT); hintT = setTimeout(hush, s * 1000); }
@@ -430,7 +437,7 @@
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
     if (R.shield > 0) { ring(R.x, .3, 0, '#78dcff', 1); puff(R.x, .3, 0, 10, { s: 'glass', me: 1, c: ['#78dcff', '#c8f1ff'], v: 1.1 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
-    R.slow = 1.2; R.hits++; const lost = bump(); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); beep(150, .22, 'sawtooth', .06, 70); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
+    R.slow = 1.2; R.hits++; const lost = bump(); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
     say({ x: R.x, z: 0, h: .695 }, OUCH()[R.hits % OUCH().length], 1.4);
@@ -453,7 +460,7 @@
   }
   function breakWall(e) {
     e.dead = 1;
-    if (R.pow < e.need) { R.shake = reduce ? 0 : .5; beep(140, .5, 'sawtooth', .08, 50); return finish(false, true); }
+    if (R.pow < e.need) { R.shake = reduce ? 0 : .5; clip('crash', 0, 140, .5, 'sawtooth', .08, 50); return finish(false, true); }
     R.wall = null; R.pz.open = 1; R.coins += 4; R.inv = Math.max(R.inv, .8); R.shake = reduce ? 0 : .3; beep(200, .35, 'square', .06, 900);
     [-.66, 0, .66].forEach((x, i) => R.fx.push({ img: e.k, x, z: 1.2, fly: i === 1 ? .4 : x < 0 ? -1 : 1, a: 0, y: 0, dw: .7 })); pop(tr`PHÁ CHỐT! 💵 +4`, R.x, 1, '#b8ffcb', 1); glow('#54cf7a'); bam(0, .4, 1.1, .8, '#ff8f2e'); bits(BITS.barrier, 0, .4, 1, 14, { w: 1.4, v: 1.4 }); puff(0, .3, 1, 22, { w: 1.6, v: 1.3 });
   }
@@ -514,7 +521,7 @@
   function miss(e) { // ran into it without the right person: it costs minutes, then the ride goes on
     const again = R.t - (R.missAt || -9) < .3 ? R.missed : 0, lost = D.JOB.miss; R.missAt = R.t; R.missed = again + lost; // two side by side add up
     R.clk += lost; R.slow = 1; R.inv = Math.max(R.inv, 1.3); R.shake = reduce ? 0 : .35; R.dizzy = R.t + 1.6; for (const b of ['speed', 'boost']) delete R.buff[b];
-    glow('#e8352c'); bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); beep(150, .3, 'sawtooth', .06, 70); pop(tr`−${R.missed} phút`, R.x, 0, '#ffb3a8', .95);
+    glow('#e8352c'); bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); clip('crash', 0, 150, .3, 'sawtooth', .06, 70); pop(tr`−${R.missed} phút`, R.x, 0, '#ffb3a8', .95);
     hint(tr`${e.id ? tr`Sai người!` : tr`Đụng rồi!`} Trễ thêm ${R.missed} phút.`, 2.4); if (e.id) R.used[e.id] = 0; openRoad(e);
   }
   function doJob(e) { // right person: the road opens and they rest a while. Wrong person or nobody by the time the rider gets there: a penalty, see miss()
@@ -720,7 +727,7 @@
   }
 
   function openCrate(e) {
-    e.dead = 1; R.fx.push({ burst: 1, x: e.x, z: e.z, a: 0 }, { loot: e.c, x: e.x, z: e.z, a: 0 }); crack(); beep(600, .2, 'triangle', .06, 1200);
+    e.dead = 1; R.fx.push({ burst: 1, x: e.x, z: e.z, a: 0 }, { loot: e.c, x: e.x, z: e.z, a: 0 }); clip('barrel', 0, 170, .18, 'square', .06, 60); beep(600, .2, 'triangle', .06, 1200);
     if (e.c === 'coffee') { delete R.buff.jam; R.buff.speed = 5; pop(tr`Chạy nhanh!`, R.x, 1, '#b8ffcb', .9); } else if (e.c === 'mend') { mend(2); pop('+2 ❤️', R.x, 1, '#b8ffcb', .9); } else { R.shield = Math.min(2, R.shield + 1); pop('+1 🛡️', R.x, 1, '#b8ffcb', .9); }
   }
   function move(dt) {
@@ -822,7 +829,7 @@
   function finish(ok, wall) {
     if (R.state === 'over') return; R.state = 'over'; $('hint').classList.remove('on');
     if (!ok) { // lost: same order, same boards, try another way
-      const run = R, w = D.WALLS[R.pz.wall]; beep(200, .3, 'triangle', .07, 90);
+      const run = R, w = D.WALLS[R.pz.wall]; hushEngine(); clip('dead', .15, 200, .3, 'triangle', .07, 90);
       setTimeout(() => { if (R !== run) return;
         sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : 'hero' + R.wear])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : tr`Hết ❤️ rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
           ${wall ? `<div class="kv"><span>${tr`❤️ của bạn`}</span><b class="neg">${R.pow}</b></div><div class="kv"><span>${tr`Cần có`}</span><b>${R.pz.need}</b></div><div class="kv"><span>${tr`Đã chọn`}</span><b style="white-space:normal;text-align:right">${R.path.join(', ')}</b></div><p class="q">${tr`Các bảng vẫn y như cũ. Thử đổi một lựa chọn xem!`}</p>` : ''}
