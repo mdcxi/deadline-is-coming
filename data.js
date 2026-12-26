@@ -68,7 +68,7 @@ window.DATA = {
     tank: [['Thói quen', 'Cả năm không tốn tiền *cắt tóc*'], ['Shipper trước kể', '“Ra nhận hàng mà mặc như đi *tắm biển*.”'], ['Tự giới thiệu', 'Ngày nào cũng chải *râu*']], // bald, flowery shorts, moustache
     gym: [['Thói quen', 'Ngày nào cũng *tập tạ*'], ['Shipper trước kể', '“Trời tối thui mà vẫn đeo *kính đen*.”'], ['Tự giới thiệu', 'Mê mèo tới nỗi đội nón *tai mèo*']], // huge arms, sunglasses, pink hood with cat ears
     non: [['Thói quen', 'Sáng nào cũng ra *đồng* cấy lúa'], ['Shipper trước kể', '“Đi đâu cũng sợ *nắng*, phải che đầu.”'], ['Tự giới thiệu', 'Có *cháu nội* đi học rồi']], // farmer's clothes, palm-leaf hat, grey hair
-    blond: [['Thói quen', 'Tháng nào cũng đi *nhuộm tóc*'], ['Shipper trước kể', '“Đang giao hàng cũng *chu môi* chụp hình.”'], ['Tự giới thiệu', 'Đứng chờ thôi cũng phải *bắt chéo chân*']], // blond hair, pouting lips, crossed legs
+    blond: [['Thói quen', 'Tháng nào cũng đi *nhuộm tóc*'], ['Shipper trước kể', '“Đang giao hàng cũng *chu môi* chụp hình.”'], ['Tự giới thiệu', 'Lớn rồi mà vẫn mê *kẹo bông*']], // blond hair, pouting lips, pink cotton candy
   },
   // What the helpers whisper on `gossip` levels: the same three facts as in PROFILE, in a neighbour's words.
   GOSSIP: {
@@ -77,7 +77,7 @@ window.DATA = {
     mask: ['Mua dưa leo về đắp chứ đâu có ăn!', 'Tối nào cũng lo dưỡng da, không dám cười!', 'Tắm cả tiếng, khách tới còn quấn khăn!'],
     tank: ['Quanh năm ăn mặc như đang đi biển!', 'Trời nắng, cái đầu bóng loáng chói mắt!', 'Uống cà phê là dính đầy râu!'],
     gym: ['Bắp tay to quá, áo nào cũng phải cắt tay!', 'Nửa đêm ra đường còn đeo kính đen!', 'Mê mèo tới nỗi đội nón có tai mèo!'],
-    blond: ['Mới đi nhuộm tóc nữa kìa, tháng nào cũng nhuộm!', 'Chụp hình trăm tấm, tấm nào cũng chu môi!', 'Đứng mua rau cũng bắt chéo chân như người mẫu!'],
+    blond: ['Mới đi nhuộm tóc nữa kìa, tháng nào cũng nhuộm!', 'Chụp hình trăm tấm, tấm nào cũng chu môi!', 'Đi ngang xe kẹo bông là phải mua một cây!'],
     non: ['Gà chưa gáy đã ra ruộng cấy lúa!', 'Tóc bạc hết rồi mà còn khỏe re!', 'Sợ nắng, ra khỏi cửa là đội nón lá!'],
   },
   // Levels with `crew` have jobs on the road instead of heart boards: tap a person to send them. After a job done right they sit out the next stop.
