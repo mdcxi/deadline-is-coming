@@ -2,6 +2,16 @@
 // A text missing here simply stays Vietnamese. {0}, {1} are values filled in by the game; *word* is a highlighted clue.
 {
   const EN = {
+    'Nắng gắt': 'Hot sun',
+    'Trời lạnh': 'Cold',
+    'Mưa': 'Rain',
+    'Ngã rẽ': 'Junctions',
+    'Cạn xăng': 'Low fuel',
+    'Đông xe': 'Traffic',
+    'Đường tránh': 'Side roads',
+    'Chốt chặn': 'Roadblock',
+    'Đèn đỏ': 'Red light',
+    'Người giúp': 'Helpers',
     'Thảo': 'Ms. Rosa',
     'My': 'Ms. Lily',
     'Hùng': 'Mr. Bob',

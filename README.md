@@ -14,7 +14,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - Nhịp level 11 trở đi theo LastZ (`beats` trong `LEVELS`, xếp bằng `lay()`): thứ để gom hoặc việc phải giải, một đợt vật cản, rồi đợt sau đông hơn. Sau boss là một level dễ thở.
 - **Hàng xóm mách (`gossip`, level 11 trở đi):** đơn không cho biết gì về khách. Ai làm đúng việc thì mách một điều (`GOSSIP`), đủ ba điều mới chỉ ra một người. Sai người hoặc bỏ lỡ thì mất manh mối đó.
 - **Người mới:** Minh (công an) giữ trật tự (đánh ghen, quẹt xe, trộm chó), Phúc (tổ trưởng) cả xóm nể (rạp cưới, rước dâu, karaoke), Long (cứu hỏa) dập và xịt (bếp nướng, trụ điện, ong), Ngọc (y tá) sơ cứu (say xỉn, xỉu, dân IT kiệt sức). Mỗi level chọn bốn người (`crew`), ai mới gặp thì tự giới thiệu trước khi chạy (`meet`).
-- **Trước khi chạy**, level nào có người giúp hoặc khách bí ẩn (từ level 6) thì có hai thẻ, chủ yếu là hình: tuyến đường (vật cản, boss, ai giúp được) rồi chọn shipper. Xanh trâu hơn (+2 ❤️), Vàng chạy nhanh hơn 7%. Chỉnh hoặc thêm shipper ở `RIDERS`.
+- **Trước khi chạy**, level nào có người giúp hoặc khách bí ẩn (từ level 6) thì hiện một thẻ ngay trên đường: tối đa ba điều đáng chú ý có ghi tên, ai giúp được, và chọn shipper. Chọn ai thì xe trên đường đổi theo. Xanh trâu hơn (+2 ❤️), Vàng chạy nhanh hơn 7%. Chỉnh hoặc thêm shipper ở `RIDERS`.
 - **Mỗi boss một kỹ năng** (`SKILLS`): level 5 quét laser theo làn, level 10 động đất văng đá chừa một khe, level 15 đóng băng thời gian rồi thả giấy ra cùng lúc, level 20 cúp điện chỉ còn đèn xe.
 - Tên nhân vật đổi theo ngôn ngữ: tiếng Việt là Thảo, My, Hùng..., tiếng Anh là Ms. Rosa, Ms. Lily, Mr. Bob...
 - Tiền trọ đóng sau mỗi 5 level: 300, 450, 600, 800 (`RENTS`).

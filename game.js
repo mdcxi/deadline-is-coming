@@ -236,26 +236,23 @@
   $('back').onclick = () => cut(home0); $('pay').onclick = () => payRent(); $('tale').onclick = () => story(0, 'intro');
   $('mailb').onclick = () => { mailbox(); };
   $('gear').onclick = () => { settings(); };
-  $('feed').onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; const o = makeLevel(+b.dataset.go); if (o.crew || o.hidden) brief(o); else cut(() => startRide(o)); };
-  // Two cards between the order and the ride, only where there are helpers or a mystery customer. Pictures first: what waits on the way and who can help, then who rides.
-  function sights(o) { // pictures of what is on this road, in the order it comes
-    const wx = o.wx && 'i' + D.WEATHER[o.wx].wear, jobs = (o.jobs || []).map(k => D.JOBS[k].img);
-    return [...new Set([o.map && 'iFork', wx, !o.crew || mixed(o) ? 'heart' : '', o.lights.length && 'iLight', o.rush && 'car2', o.holes && 'iHole', o.ways && 'iWay', ...jobs, o.crew ? '' : o.kinds[o.kinds.length - 1], o.debt && 'debt', o.low && 'pump'].filter(Boolean))];
+  $('feed').onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; const o = makeLevel(+b.dataset.go); cut(() => startRide(o)); };
+  // The card at the start of a level with helpers or a mystery customer: the few things that matter on this road, who can help, who rides.
+  // It lies over the waiting street, so that the rider picked is seen changing on the road.
+  function sights(o) { // at most three, the most important first
+    const wx = o.wx && { rain: tr`Mưa`, heat: tr`Nắng gắt`, cold: tr`Trời lạnh` }[o.wx];
+    return [o.boss && [o.boss, 'Boss'], o.map && ['iFork', tr`Ngã rẽ`], o.low && ['pump', tr`Cạn xăng`], o.rush && ['car2', tr`Đông xe`], o.holes && ['iHole', tr`Ổ gà`], wx && ['i' + D.WEATHER[o.wx].wear, wx], o.ways && ['iWay', tr`Đường tránh`], o.beats && o.beats.includes('wall') && ['barrier', tr`Chốt chặn`], o.lights.length && ['iLight', tr`Đèn đỏ`], ['iHole', tr`Ổ gà`]].filter(Boolean).slice(0, 3);
   }
-  function brief(o) {
-    const see = sights(o);
-    sheet(`<div class="bh"><span>${tr`Tuyến đường`}</span></div><div class="in brf"><div class="lane"><img alt="" src="${A.url(A.src[rider().pic])}"><i></i><b>${meters(o.len)} m</b><i></i><em></em></div>
-      <ul class="see">${see.map(k => `<li><img alt="" src="${A.url(A.src[k])}"></li>`).join('')}${o.boss ? `<li class="boss"><img alt="" src="${A.url(A.src[o.boss])}"></li>` : ''}</ul>
-      ${o.crew ? `<ul class="who4">${o.crew.map(id => `<li><i style="background-image:url(&quot;${A.url(A.src['c_' + id]).replace(/'/g, '%27')}&quot;)"></i><b>${D.CREW[id].n}</b></li>`).join('')}</ul>` : ''}<button class="btn" id="ok">${tr`Tiếp`}</button></div>`);
-    $('ok').onclick = () => pickRider(o);
-  }
-  function pickRider(o) {
+  function startCard(o, go) {
     const level = (q, f) => { const all = D.RIDERS.map(f), a = Math.min(...all), b = Math.max(...all); return b > a ? Math.round(3 + 2 * (f(q) - a) / (b - a)) : 3; }, bar = v => `<span class="pips">${[1, 2, 3, 4, 5].map(i => `<u class="${i <= v ? 'on' : ''}"></u>`).join('')}</span>`;
-    sheet(`<div class="bh"><span>${tr`Chọn shipper`}</span></div><div class="in brf"><div class="duo" role="radiogroup">${D.RIDERS.map(q => `<button data-rider="${q.id}" role="radio" aria-checked="${q.id === rider().id}"><img alt="" src="${A.url(A.src[q.pic])}"><b>${q.n}</b><p><em class="bolt" role="img" aria-label="${tr`Tốc độ`}"></em>${bar(level(q, p => p.speed))}</p><p>❤️${bar(level(q, p => p.hp))}</p></button>`).join('')}</div><button class="btn" id="ok">${tr`Chạy!`}</button></div>`);
-    document.querySelectorAll('[data-rider]').forEach(b => { b.onclick = () => { save.rider = b.dataset.rider; persist(); document.querySelectorAll('[data-rider]').forEach(c => c.setAttribute('aria-checked', c === b)); }; });
-    $('ok').onclick = () => cut(() => startRide(o));
+    const box = $('plan'), see = [...new Map(sights(o)).entries()]; R.state = 'talk'; box.classList.add('on');
+    box.innerHTML = icons(`<div class="box"><div class="bh"><span>${tr`Tuyến đường`}</span></div><ul class="see">${see.map(([k, t]) => `<li><i><img alt="" src="${A.url(A.src[k])}"></i><b>${t}</b></li>`).join('')}</ul>
+      ${o.crew ? `<small>${tr`Người giúp`}</small><ul class="who4">${o.crew.map(id => `<li><i style="background-image:url(&quot;${A.url(A.src['c_' + id]).replace(/'/g, '%27')}&quot;)"></i><b>${D.CREW[id].n}</b></li>`).join('')}</ul>` : ''}
+      <small>${tr`Chọn shipper`}</small><div class="duo" role="radiogroup">${D.RIDERS.map(q => `<button data-rider="${q.id}" role="radio" aria-checked="${q.id === rider().id}"><img alt="" src="${A.url(A.src[q.pic])}"><span><b>${q.n}</b><p><em class="bolt" role="img" aria-label="${tr`Tốc độ`}"></em>${bar(level(q, p => p.speed))}</p><p>❤️${bar(level(q, p => p.hp))}</p></span></button>`).join('')}</div></div><button class="btn">${tr`Chạy!`}</button>`);
+    const all = box.querySelectorAll('[data-rider]');
+    all.forEach(b => { b.onclick = () => { R.pow -= rider().hp; save.rider = b.dataset.rider; R.pow += rider().hp; persist(); all.forEach(c => c.setAttribute('aria-checked', c === b)); hudAt = 0; hud(); }; });
+    box.lastElementChild.onclick = () => { box.classList.remove('on'); R.state = 'ride'; go(); };
   }
-  $('sheet').addEventListener('click', e => { if (e.target === $('sheet') && $('box').querySelector('.brf')) hideSheet(); }); // outside the card: back to the order
   $('lv').onclick = e => { const b = e.target.closest('button'); if (b) home(+b.dataset.lv); };
   $('ups').onclick = e => {
     const k = e.target.dataset.up; if (!k) return; const p = D.UP[k].price[save.up[k]];
@@ -405,11 +402,12 @@
     R = { o: { ...o }, ...p, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp, used: {}, span: {}, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / TANK : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
-  function idle() { queue = []; $('talk').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
+  function idle() { queue = []; $('talk').classList.remove('on'); $('plan').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
   function startRide(o) {
     queue = []; newRide(o, plan(o)); chat();
-    hideSheet(); show('ride'); resize(); hudAt = 0; hint(o.tip, 4); $('buffs').innerHTML = '';
-    clip('engine', 0, 180, .3, 'sawtooth', .03, 420); hud(); meet(o);
+    hideSheet(); show('ride'); resize(); hudAt = 0; hush(); $('buffs').innerHTML = ''; $('plan').classList.remove('on'); hud();
+    const go = () => { hint(o.tip, 4); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
+    if (o.crew || o.hidden) startCard(o, go); else go();
   }
   // The helpers introduce themselves as in FarmOnline: a round portrait and a speech bubble while the street waits. queue: [who, text, to tap].
   // Without `to tap` a tap anywhere goes on; with it only that person's button does, and the hand points at it.

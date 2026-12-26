@@ -36,7 +36,7 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 ## How the game runs (`game.js`)
 
-**Flow:** `home` → `phone` (the order) → `brief` → `pickRider` → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After every fifth level the rent is due (`RENTS`, `due`, `owed`): `payRent`, or the `late` story if there is not enough money.
+**Flow:** `home` → `phone` (the order) → `startRide` (with `startCard`) → `finish` → receipt → `night` (a job reply) → `home`. After every fifth level the rent is due (`RENTS`, `due`, `owed`): `payRent`, or the `late` story if there is not enough money.
 
 **State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `talk` (someone is introducing themselves), `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
 
@@ -68,7 +68,7 @@ Main systems:
 - **Junctions and alley** (levels 10 and 18): the lane you are in picks the road (`choose`). The alley is always the middle road, the fastest and the hardest, with three random left/right splits (`nextTee`, `takeTee`).
 - **Traffic lights:** the x2 board makes the green light, the /2 board waits at red.
 - **The customer:** three people wait at the end, and you ride into the right one. Every level repeats the three profile lines there. On `hidden` levels the order shows only the profile, no name or face. On `gossip` levels it shows nothing: each job done by the right helper earns one clue (`learn`, `R.tips`), and only those are shown at the end.
-- **Before the ride**, only on levels with helpers or a mystery customer (6 and up): `brief` shows the road in pictures, `pickRider` chooses who rides (`RIDERS`: speed, extra hearts, pictures). Keep words out of these cards.
+- **Start card**, only on levels with helpers or a mystery customer (6 and up): `startCard` lies over the waiting street and shows at most three labelled things about the road (`sights`), the helpers, and the choice of rider (`RIDERS`: speed, extra hearts, pictures), who changes on the road at once.
 - **Bosses:** each has one skill (`skill` in `LEVELS`, numbers in `SKILLS`, code in `skill`): laser lane, quake, freeze (`R.frozen` stops `update`), blackout (`R.dark`). Dodging wears them out.
 - **Names** are given names, not kinship titles, and follow the language: Thảo is Ms. Rosa in `lang.js`.
 - **Rewards:** up to 3 stars (right person, on time, no crashes). Money buys vitamins, gym and helmet upgrades and pays the rent.
