@@ -490,8 +490,12 @@
   }
   const lit = (...es) => () => { const n = tops.length; es.forEach(ent); R.hero(); power(...lives()); tops.splice(n).forEach(f => f()); }; // these and the rider, on top of the dark street
   function lights() { // the first traffic light, when the speed boards before it are close: what is coming, what the boards do, then the right side
-    const e = R.ents.find(q => q.t === 'pad' && !q.dead && q.z < 9), l = R.ents.find(q => q.t === 'light' && !q.past); if (!e || !l || R.choice || calling()) return; save.met.light = 1; persist(); const G = D.GUIDE, d = e.fast ? 1 : -1;
-    talk(['guide', G.light, 0, { aim: () => { const p = P(1.15, 1.35, l.z); /* larger, growing downwards: the note is above */ ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(2.2, 2.2); ctx.translate(-p[0], -p[1]); const n = tops.length; ent(l); tops.splice(n).forEach(f => f()); ctx.restore(); R.hero(); power(...lives()); } }], ['guide', G.pad, 0, { aim: lit(e) }], ['guide', G.fast, 0, { way: () => d, ok: () => R.x * d > .2 }]);
+    const e = R.ents.find(q => q.t === 'pad' && !q.dead && q.z < 9), l = R.ents.find(q => q.t === 'light' && !q.past); if (!e || !l || R.choice || calling()) return; save.met.light = l.hid = 1; persist(); const G = D.GUIDE, d = e.fast ? 1 : -1;
+    const big = () => { // the light larger, hanging right under the note, which would cover it on a phone; the real one is not drawn meanwhile
+      const f = P(1.15, 0, l.z), top = P(1.15, 1.05, l.z)[1] - 3.1 * Math.max(half * f[2] * .15, 9), note = $('talk').querySelector('div'), low = note ? note.offsetTop + note.offsetHeight + 12 : 0, /* not its rectangle: it pops in */ n = tops.length;
+      ctx.save(); ctx.translate(Math.min(f[0], cw - 90), Math.max(top, low)); ctx.scale(2.2, 2.2); ctx.translate(-f[0], -top); l.hid = 0; ent(l); tops.splice(n).forEach(q => q()); l.hid = 1; ctx.restore(); R.hero(); power(...lives());
+    };
+    talk(['guide', G.light, 0, { aim: big }], ['guide', G.pad, 0, { aim: () => { l.hid = 0; lit(e)(); } }], ['guide', G.hurry, 0, { aim: lit(e), clock: 1 }], ['guide', G.fast, 0, { way: () => d, ok: () => R.x * d > .2 }]);
   }
   function shade(aim) { ctx.fillStyle = 'rgba(40,16,12,.62)'; ctx.fillRect(-9, 0, cw + 18, ch); aim(); } // dark all over, then the things the lesson is about once more on top
   function meet(o) { // before the ride: only those not met yet
@@ -1487,7 +1491,7 @@
         label(k === e.fast ? 'x2' : '/2', p[0] + w / 2, t[1] + h * .5, h * .46); label('SPEED', p[0] + w / 2, t[1] + h * .84, h * .28);
       });
     } else if (e.t === 'light') {
-      const red = e.go <= 0 && e.stop > 0, soon = e.go > 0 && e.go < 1.6;
+      if (e.hid) return; const red = e.go <= 0 && e.stop > 0, soon = e.go > 0 && e.go < 1.6;
       const f = P(1.15, 0, e.z), t = P(1.15, 1.05, e.z), u = Math.max(half * f[2] * .15, 9);
       const fs = clamp(u * 1.3, 17, 40); // the lamp keeps room for the seconds on its right, and is painted after the houses so they never cover it
       const x = clamp(f[0], 0, cw - u * .8 - fs * 1.75 + Math.max(0, 1 - e.z) * u * 1.6), y = t[1]; ctx.fillStyle = '#5b6270'; ctx.fillRect(x - u * .16, y, u * .32, f[1] - y); tops.push(() => { ctx.fillStyle = '#20242e'; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, u * .08); ctx.beginPath(); ctx.roundRect(x - u * .6, y - u * 3.1, u * 1.2, u * 3.3, u * .3); ctx.fill(); ctx.stroke();

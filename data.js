@@ -90,7 +90,7 @@ window.DATA = {
     foe: 'Tông vào vật cản là bị *trừ HP* đấy!', dodge: 'NÉ ĐI!',
     board: 'Bảng *xanh cộng HP*, bảng *đỏ trừ HP*. Chọn cho khéo đấy!', side: 'QUA BẢNG XANH!',
     find: 'Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!', spot: ['Có vẻ là vị khách *ngoài cùng bên trái* đấy!', 'Có vẻ là vị khách *đứng chính giữa* đấy!', 'Có vẻ là vị khách *ngoài cùng bên phải* đấy!'], wrong: 'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!',
-    light: 'Sắp *đèn đỏ* rồi! Phải *chạy nhanh lên* mới kịp!', pad: 'Bảng *x2 SPEED* giúp chạy nhanh, bảng */2* thì chậm lại!', fast: 'QUA BẢNG x2!', // the first traffic light
+    light: 'Sắp *đèn đỏ* rồi! Phải *chạy nhanh lên* mới kịp!', pad: 'Bảng *x2 SPEED* chạy *nhanh gấp đôi*, bảng */2 SPEED* chạy *chậm một nửa*!', hurry: '*Sắp trễ giờ giao hàng* rồi! Chọn *x2 SPEED* để chạy nhanh hơn đi!', fast: 'QUA BẢNG x2!', // the first traffic light
     over: '*Xe phía sau* đang vượt lên! Tránh đường cho nó!', // the first vehicle from behind
     call: 'Có chuyện rồi! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy bảng ❤️⛽ bên lề không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
     open: 'Chạm vô mặt tui! Tui *mở cổng* cho đi đường tránh.', clear: 'Chạm vô mặt tui! Tui *dọn đường chính* cho.', around: 'CHẠM ĐƯỜNG TRÁNH!', ahead: 'CHẠM ĐƯỜNG CHÍNH!',
