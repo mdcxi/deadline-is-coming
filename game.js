@@ -425,7 +425,7 @@
   }
   // The helpers introduce themselves as in FarmOnline: a round portrait and a speech bubble while the street waits. queue: [who, text, to tap].
   // Without `to tap` a tap anywhere goes on; with it only that person's button does, and the hand points at it.
-  // A lesson of the first ride adds a fourth part: { aim, ok, way }. aim() draws what the lesson is about again, on top of the dark street; ok() = steering ends it, and the hand swipes to the side way().
+  // A lesson of the first ride adds a fourth part: { aim, ok, way, clock, card }. card = the customer's description, at the feet of the people waiting. aim() draws what the lesson is about again, on top of the dark street; ok() = steering ends it, and the hand swipes to the side way().
   let queue = [], asked = 0;
   function talk(...lines) { queue.push(...lines); if (R.state === 'ride') { R.state = 'talk'; hush(); chat(); } }
   function chat() {
@@ -433,7 +433,7 @@
     if (!q) { if (R && R.state === 'talk') R.state = 'ride'; return; }
     const [who, text, want, L] = q; if (L && L.ok && L.ok(L)) { queue.shift(); return chat(); } asked = performance.now(); box.classList.toggle('tut', !!L); box.classList.toggle('point', !!want || !!(L && L.ok)); team();
     if (L) { // a command stands on the street in capitals, with the hand; anything to explain is said by the black cat beside the note
-      box.innerHTML = L.ok ? `<strong${L.way() ? '' : ' class="mid"'}>${text}</strong>${swipe(L.way())}` : `<img alt="" src="${A.src[who]}"><div><p>${icons(clue(text))}</p><small>${tr`Chạm để tiếp tục`}</small></div>`;
+      box.innerHTML = L.ok ? `<strong${L.way() ? '' : ' class="mid"'}>${text}</strong>${swipe(L.way())}` : `<img alt="" src="${A.src[who]}"><div><p>${icons(clue(text))}</p><small>${tr`Chạm để tiếp tục`}</small></div>${L.card ? `<aside style="top:${P(0, 0, R.end.z)[1] + 12}px">${icons(L.card)}</aside>` : ''}`;
       return beep(L.ok ? 700 : 560, .09, 'triangle', .05, L.ok ? 1100 : 820);
     }
     box.innerHTML = `<i style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></i><div><b>${D.CREW[who].n}</b><p>${icons(clue(text))}</p>${want ? '' : `<small>${tr`Chạm để tiếp tục`}</small>`}</div>`; beep(560, .09, 'triangle', .05, 820);
@@ -443,15 +443,15 @@
   function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1); return `<span class="swipe${d ? '' : ' both'}" style="left:${p[0] + d * w / 2}px;top:${Math.min(p[1] + 34, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
   // The first ride: standing still until the first swipe, then whose heart that is, the first obstacle, the first boards and the people at the finish, each when it is close.
   function tut() {
-    const G = D.GUIDE, glow = t => power(t[0], t[1], t[2], t[3] * (reduce ? 1.1 : 1.1 + Math.sin(performance.now() / 160) * .07)), me = () => { const p = P(R.x, .62, 0); glow([R.pow, p[0], p[1] + 7, 32]); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
+    const G = D.GUIDE, glow = t => power(t[0], t[1], t[2], t[3] * (reduce ? 1.1 : 1.1 + Math.sin(performance.now() / 160) * .07)), hp = () => glow(lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
     if (R.tut === 1) { R.tut = 2; say3([G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
-    else if (R.tut === 2 && R.t > 1) { R.tut = 2.5; say3([G.heart, { aim: me }]); }
+    else if (R.tut === 2 && R.t > 1) { R.tut = 2.5; say3([G.heart, { aim: hp }]); }
     else if (R.tut === 2.5) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5) }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
-    else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.foe, { aim: () => { me(); if (e.tag) glow(e.tag); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
+    else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.foe, { aim: () => { ent(e); glow(e.tag); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
     else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].add > e.g[1].add ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
-      say3([G.board, { aim: () => ent(e) }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
-    else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; R.asked = 0; save.met.end = 1; persist(); // asked again afterwards: the bubble covers what the customer looks like
-      say3([G.find, { aim: () => ent(e) }], [G.wrong, { aim: () => {}, clock: 1 }]); }
+      say3([G.board, { aim: () => { ent(e); me(); } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
+    else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; save.met.end = 1; persist(); // the description comes with the last note; one tap closes both and the ride goes on
+      say3([G.wrong, { aim: me, clock: 1 }], [G.find, { aim: () => { ent(e); me(); }, card: wanted(R.o) }]); }
   }
   function shade(aim) { ctx.fillStyle = 'rgba(40,16,12,.62)'; ctx.fillRect(-9, 0, cw + 18, ch); aim(); } // dark all over, then the things the lesson is about once more on top
   function meet(o) { // before the ride: only those not met yet
@@ -470,6 +470,7 @@
   }
   $('talk').addEventListener('click', () => { tap(); nextTalk(); });
   addEventListener('keydown', e => { if (queue.length && [' ', 'Enter'].includes(e.key)) { e.preventDefault(); nextTalk(); } });
+  const wanted = o => (mystery(o) ? tr`<b class="ask">Ai là khách? Lái tới người đó!</b>` : `<b class="ask">${custOf(o).n}</b>${custOf(o).d}`) + (o.gossip ? heard(R.tips) : clues(o)); // who to look for at the finish
   let hintT = 0;
   function hint(t, s = 2) { $('hint').innerHTML = icons(t); $('hint').classList.add('on'); $('hint').classList.toggle('top', t.includes('class="ask"')); clearTimeout(hintT); hintT = setTimeout(hush, s * 1000); }
   function hush() { $('hint').classList.remove('on'); }
@@ -859,7 +860,7 @@
       ids.sort(() => R.r() - .5); R.end = { t: 'end', z: o.len - R.dist, ids }; R.end.born = -9; R.ents.push(R.end); beep(660, .1); setTimeout(() => beep(880, .14), 120);
     }
     move(dt); if (R.o.crew) arrive(); hud();
-    if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; hint((mystery(o) ? tr`<b class="ask">Ai là khách? Lái tới người đó!</b>` : `<b class="ask">${custOf(o).n}</b>${custOf(o).d}`) + (o.gossip ? heard(R.tips) : clues(o)), 12); } // once the roadblock is gone, so nothing covers it
+    if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; hint(wanted(o), 12); } // once the roadblock is gone, so nothing covers it
     if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && !R.wrong) askAgain(got); else { R.got = got; finish(true); } }
     const left = o.time + R.extra - R.clk; if (left < D.HURRY && !R.warned && !R.asked) { R.warned = 1; hint(`<b class="ask">${tr`Sắp trễ giờ!`}</b>`, 1.6); }
     if (left < 0 && R.state === 'ride') { R.late = 1; finish(false); }
@@ -1193,7 +1194,8 @@
     }
     const hop = R.ents.find(e => e.done && e.k === 'bridge' && e.z < .3 && e.z > -2.8), jump = hop && !reduce ? Math.sin((.3 - hop.z) / 3.1 * Math.PI) * .22 : 0;
     for (const e of R.ents) if ((e.z > -3.6 || e.t === 'fork') && !!e.way === inside) list.push({ z: e.t === 'hole' ? 99 : e.t === 'fork' ? w ? -3.5 : Math.max(e.z, .05) : e.z, f: () => { const away = askew(e.z), n = tops.length; if (away > 1 && FLAT[e.t]) return; ctx.save(); ctx.globalAlpha = clamp((R.t - e.born) * 2.5, 0, 1); ent(e); ctx.restore(); if (away > .8) tops.length = n; } }); // round the corner: no signs yet
-    list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.55 : 0, f: onDeck(() => { const q = sprite(heroPic(), R.x, 0, .35, { rot: R.dx + R.bend * .13 + (reduce ? 0 : Math.sin(R.sway) * .012), sq: reduce ? 0 : Math.sin(R.sway * 2) * .012, y: jump, alpha: R.inv > 0 && R.state === 'ride' ? .7 + .3 * Math.cos(R.inv * 20) : 1 }); if (q && R.shield) { ctx.strokeStyle = 'rgba(120,220,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(q[0], q[1] + q[3] / 2, q[2] * .62, q[3] * .58, 0, 0, TAU); ctx.stroke(); } }) });
+    R.hero = onDeck(() => { const q = sprite(heroPic(), R.x, 0, .35, { rot: R.dx + R.bend * .13 + (reduce ? 0 : Math.sin(R.sway) * .012), sq: reduce ? 0 : Math.sin(R.sway * 2) * .012, y: jump, alpha: R.inv > 0 && R.state === 'ride' ? .7 + .3 * Math.cos(R.inv * 20) : 1 }); if (q && R.shield) { ctx.strokeStyle = 'rgba(120,220,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(q[0], q[1] + q[3] / 2, q[2] * .62, q[3] * .58, 0, 0, TAU); ctx.stroke(); } }); // kept for `tut`, which draws the rider again on top of the dark
+    list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.55 : 0, f: R.hero });
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.56 : -.02, f: onDeck(() => { for (const q of R.puffs) { const p = P(q.x, .1 + q.a * .03, q.z); if (p[5] < NEAR) continue; ctx.fillStyle = `rgba(240,243,248,${.75 * (1 - q.a) * Math.min(1, q.a * 8)})`; cloud(p[0], p[1], half * p[2] * (.024 + q.a * .046) * q.r, q.v * 20); } }) });
     for (const e of R.ents) if (e.done) { if (e.id && e.z > -3) list.push({ z: e.z, f: () => sprite('c_' + e.id, .8, e.z - .3, .4, { rot: Math.sin(R.t * 7) * .05 }) }); } // standing by the way they made
     else if (e.id && e.id !== 'me' && !e.dead && !e.done) { const k = ran(e), z = runZ(e); list.push({ z, f: () => sprite('c_' + e.id, lerp(e.from + .25, e.x, k), z, .4 * girth(e.id), { y: k < 1 && !reduce ? Math.abs(Math.sin(R.t * 14)) * .05 : 0, rot: k < 1 ? Math.sin(R.t * 14) * .08 : 0 }) }); } // the person who was sent
@@ -1211,7 +1213,7 @@
     for (const f of R.fx) if (f.t) { const p = P(f.x, f.y + f.a * .5, Math.max(-.5, f.z)); ctx.globalAlpha = clamp(2.2 - f.a * 2, 0, 1); label(f.t, clamp(p[0], 60, cw - 60), p[1], clamp(30 * p[2], 14, 24), f.c); ctx.globalAlpha = 1; }
     if (R.buff.broken) for (let i = 0; i < 4; i++) { const k = reduce ? i / 4 : (R.t * .9 + i / 4) % 1, p = P(R.x + Math.sin(i * 5) * .07, .12 + k * .5, -.3); ctx.fillStyle = `rgba(60,64,76,${.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(p[0], p[1], 7 + k * 15, 0, TAU); ctx.fill(); }
     R.bubbles.forEach(bubble);
-    if (R.state !== 'home') { const lead = P(R.x, .62, 0); power(R.pow, lead[0], lead[1] + 7, 32); }
+    if (R.state !== 'home') power(...lives());
     if (R.sky === 'rain' && !reduce && !inside) { ctx.strokeStyle = 'rgba(235,245,255,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 46; i++) { const x = (i * 97.3 + R.t * 60) % (cw + 40), y = (i * 53.7 + R.t * 760) % ch; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 17); } ctx.stroke(); }
     if (R.sky === 'heat') { const sx = cw * .78, sy = hy * .52; ctx.fillStyle = 'rgba(255,250,210,.35)'; ctx.beginPath(); ctx.arc(sx, sy, 48 + (reduce ? 0 : Math.sin(R.t * 3) * 4), 0, TAU); ctx.fill(); ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(sx, sy, 28, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,170,40,.13)'; ctx.fillRect(-9, 0, cw + 18, ch); }
     if (R.sky === 'cold') { ctx.fillStyle = 'rgba(215,232,245,.2)'; ctx.fillRect(-9, 0, cw + 18, ch); if (!reduce) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const x = (i * 143 + R.t * 330) % (cw + 200) - 100, y = ch * (.2 + (i * 37 % 60) / 100); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 30, y - 9, x + 64, y); ctx.stroke(); } } }
@@ -1283,6 +1285,7 @@
     const p = P(s * EDGE, e.k === 'up' ? .2 : .8, e.z + 3), z = clamp(44 * p[2], 17, 25), aim = waiting() === e, t = e.open ? w.sign + (hot ? ' ✓' : '') : e.id ? '' : `${aim ? '▶ ' : ''}${w.arrow} ${w.n}: ${wording(D.LOCKS[e.lock], R.o, e.lock)}`; if (!t) return; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const h = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], h, cw - h), p[1], z, e.open ? '#8dffb0' : aim ? '#ffe08a' : '#fff'));
   }
   // Strength reads the same everywhere: a heart and a number, over the rider and over every obstacle.
+  function lives() { const p = P(R.x, .62, 0); return [R.pow, p[0], p[1] - 3, 32]; } // the rider's own hearts, just clear of the helmet
   function power(n, x, y, size) {
     ctx.font = `800 ${size}px "Baloo 2",sans-serif`; const rad = size * .42, gap = size * .16, w = ctx.measureText(n).width, all = rad * 2 + gap + w; x = clamp(x, all / 2 + 6, cw - all / 2 - 6);
     label(n, x - all / 2 + rad * 2 + gap + w / 2, y, size);

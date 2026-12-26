@@ -2,13 +2,13 @@
 // A text missing here simply stays Vietnamese. {0}, {1} are values filled in by the game; *word* is a highlighted clue.
 {
   const EN = {
-    'Ehem! Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!': 'Ahem! Only *one* of these three is your *customer*. Read the *description*, then pick!',
-    'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy! Meow~': 'Wrong person? *6 minutes* gone. Deliver late, they complain and you\'re *fired*! Meow~',
-    'Meow~ Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!': 'Meow~ This is your *HP*! Hit 0 and you *fail* the delivery!',
+    'Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!': 'Only *one* of these three is your *customer*. Read the *description*, then pick!',
+    'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!': 'Wrong person? *6 minutes* gone. Deliver late, they complain and you\'re *fired*!',
+    'Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!': 'This is your *HP*! Hit 0 and you *fail* the delivery!',
     'VUỐT NGANG ĐỂ LÁI!': 'SWIPE TO STEER!',
     'Tông vào vật cản là bị *trừ HP* đấy!': 'Crash into an obstacle and you *lose HP*!',
     'NÉ ĐI!': 'DODGE!',
-    'Meow~ Bảng *xanh cộng HP*, bảng *đỏ trừ HP*. Chọn cho khéo đấy!': 'Meow~ *Blue* boards *add HP*, *red* ones *take HP*. Choose wisely!',
+    'Bảng *xanh cộng HP*, bảng *đỏ trừ HP*. Chọn cho khéo đấy!': '*Blue* boards *add HP*, *red* ones *take HP*. Choose wisely!',
     'QUA BẢNG XANH!': 'GO BLUE!',
     '“Trời tối thui mà vẫn đeo *kính đen*.”': '“Pitch dark, and still in *dark glasses*.”',
     'Mê mèo tới nỗi đội nón *tai mèo*': 'Loves cats so much, even the hood has *cat ears*',
