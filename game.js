@@ -344,6 +344,7 @@
   // V is the riding speed; speeds in DATA.KINDS are written against KV, so changing V keeps traffic in proportion.
   // Road space: x -1..1 across, z forward from the lead rider. Speeds are units per second.
   const TANK = 520, V = 6.3, KV = 9, FAR = 52, STEP = 1 / 60; let CAM = 9; // how deep the picture is: less = the street stretches away faster, see view()
+  const swift = n => V * (1 + .03 * clamp(n - 2, 0, 8) + .015 * Math.max(0, n - 10)); // from level 3 on every level rides a little faster: 3% each up to level 10, then 1.5%
   let R = null, cw = 0, ch = 0, dpr = 1;
   const cv = $('cv'), ctx = cv.getContext('2d');
   function resize() { const b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; if (R && R.state !== 'home') seat(b); }
@@ -442,7 +443,7 @@
   const rider = () => D.RIDERS.find(q => q.id === save.rider) || D.RIDERS[0], heroPic = () => rider().pic + (R ? R.wear : '');
   const helped = o => 2 * clamp((save.lost[o.n] || 0) - 1, 0, 3); // extra hearts, and twice as many minutes, from the second loss on the same level, so nobody stays stuck
   function newRide(o, p) {
-    R = { o: { ...o }, ...p, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp + helped(o), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: helped(o) * 2, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
+    R = { o: { ...o }, ...p, top: swift(o.n), legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp + helped(o), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: helped(o) * 2, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
   function idle() { queue = []; $('ways').classList.remove('on'); $('time').classList.remove('look'); $('talk').classList.remove('on'); $('plan').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
@@ -533,7 +534,7 @@
     if (R.state !== 'ride' && R.state !== 'over') return; const go = R.state === 'ride' ? R.sp || 0 : 0;
     for (const p of R.px) { p.a += dt; p.x += p.vx * dt; p.y = Math.max(.01, p.y + p.vy * dt); p.vy -= p.g * dt; p.rot += p.spin * dt; if (!p.me) p.z -= go * dt; }
     R.px = R.px.filter(p => p.a < p.life && p.z > -3); if (R.glow && (R.glow.a -= dt * .9) <= 0) R.glow = null;
-    if (reduce) return; const aim = R.state === 'ride' ? clamp((go / V - 1.1) / .6, 0, 1) * Math.min(1, R.tempo) : 0; R.rush = (R.rush || 0) + (aim - (R.rush || 0)) * Math.min(1, dt * (aim > (R.rush || 0) ? 6 : 3)); R.breeze = (R.breeze || 0) + ((R.state === 'ride' ? .35 * clamp(go / V, 0, 1) * Math.min(1, R.tempo) : 0) - (R.breeze || 0)) * Math.min(1, dt * 4); /* the lines at the edges of the screen show at an ordinary pace too, only fainter */ // how fast it feels, 0 to 1: drives every speed effect. Calm while choosing a helper
+    if (reduce) return; const aim = R.state === 'ride' ? clamp((go / (R.top || V) - 1.1) / .6, 0, 1) * Math.min(1, R.tempo) : 0; R.rush = (R.rush || 0) + (aim - (R.rush || 0)) * Math.min(1, dt * (aim > (R.rush || 0) ? 6 : 3)); R.breeze = (R.breeze || 0) + ((R.state === 'ride' ? .35 * clamp(go / V, 0, 1) * Math.min(1, R.tempo) : 0) - (R.breeze || 0)) * Math.min(1, dt * 4); /* the lines at the edges of the screen show at an ordinary pace too, only fainter */ // how fast it feels, 0 to 1: drives every speed effect. Calm while choosing a helper
     if (R.state !== 'ride' || R.way && R.way.k === 'down') return;
     if (aim > .3 && !R.fast) { R.fast = 1; ring(R.x, .25, 0, '#fff', 1); puff(R.x, .06, -.2, 9, { s: 'dust', c: ['#efe9dc', '#fff'], v: .9, up: .5, g: .4, life: .5, r: .09 }); } else if (aim < .1) R.fast = 0; // the kick when it takes off
     if (R.rush > .2 && (R.wake = (R.wake || 0) - dt) <= 0) { R.wake = .09 - .05 * R.rush; const s = Math.random() < .5 ? -1 : 1; R.px.push({ s: 'wind', x: R.x + s * (.2 + Math.random() * .12), y: .12 + Math.random() * .5, z: 1.4, vx: s * .25, vy: 0, g: 0, a: 0, life: .34, r: 1, c: '#fff', rot: 0, spin: 0 }); } // air parting around the rider
@@ -542,7 +543,7 @@
       if (turning) R.px.push({ s: 'skid', x: R.x, y: .01, z: -.2, vx: 0, vy: 0, g: 0, a: 0, life: .8, r: 1, rot: 0, spin: 0 }); } // tyre marks in a corner
     if (R.o.time + R.extra - R.clk < D.HURRY && (R.sweat = (R.sweat || 0) - dt) <= 0) { R.sweat = .32; for (const s of [-1, 1]) puff(R.x + s * .15, .5, 0, 1, { s: 'drop', me: 1, c: ['#a8dcff'], v: .15, dx: s * .5, up: .8, g: 2.6, life: .5, r: .035 }); } // sweating over the deadline
   }
-  const quick = () => R.sp > V * 1.2 && !R.stuck;
+  const quick = () => R.sp > R.top * 1.2 && !R.stuck;
   // What flies off each thing on the road: [shape, colours]; and what each helper works with
   const BITS = { haggle: ['leaf', ['#54cf7a', '#ffcf33']], pyramid: ['chip', ['#ffcf33', '#b57bee']], tourist: ['chip', ['#fff', '#54cf7a']], armgate: ['nut', ['#aeb8c6', '#e8352c']], robodog: ['nut', ['#aeb8c6', '#58e6ff']], atm: ['chip', ['#54cf7a', '#fff']], buffCart: ['nut', ['#aeb8c6', '#a8703d']], ambulance: ['nut', ['#aeb8c6', '#e8352c']], pigs: ['leaf', ['#ff9db8', '#54cf7a']], monkey: ['leaf', ['#ffcf33', '#54cf7a']], catCar: ['feather', ['#fff', '#ffb05a']], safe: ['chip', ['#aeb8c6', '#ffcf33']], fridge: ['chip', ['#dff1fb', '#aeb8c6']], wardrobe: ['chip', ['#a8703d', '#e9c38c']], racers: ['nut', ['#aeb8c6', '#7a3ff2']], fakeFaint: ['chip', ['#ffcf33', '#fff']], chess: ['chip', ['#e8352c', '#e9c38c']], land: ['chip', ['#d9a566', '#54cf7a']], trash: ['drop', ['#ff8f2e', '#ffcf33']], candles: ['drop', ['#ffcf33', '#ff8fb3']], scrape: ['drop', ['#a8dcff', '#fff']], boxer: ['drop', ['#a8dcff', '#ffcf33']], nephew: ['chip', ['#20242e', '#ffcf33']], rumour: ['note', ['#ff5a8a', '#b57bee']], swoon: ['drop', ['#a8dcff', '#ff8fb3']], evict: ['chip', ['#a8703d', '#5b7fd1']], bill: ['chip', ['#fff', '#54cf7a']], jealous: ['chip', ['#ff4d6d', '#fff']], clash: ['chip', ['#4aa8ff', '#ffcf33']], thief: ['bone', ['#fff', '#f4ead2']], wedding: ['chip', PARTY], bride: ['leaf', ['#ff8fb3', '#e8352c']], karaoke: ['note', ['#ff4d6d', '#ffcf33']], bbq: ['drop', ['#ff8f2e', '#ffcf33']], wire: ['drop', ['#ffcf33', '#fff1b8']], bees: ['drop', ['#ffcf33', '#fff']], drunk: ['drop', ['#ffcf33', '#fff1b8']], faint: ['drop', ['#a8dcff', '#fff']], dev: ['nut', ['#58e6ff', '#aeb8c6']], bot: ['nut', ['#aeb8c6', '#4aa8ff']], chicken: ['feather', ['#fff', '#ffcf33']], cat: ['feather', ['#fff', '#f3cfba']], dog: ['bone', ['#fff', '#f4ead2']], stools: ['chip', ['#e8352c', '#4a7fd0']], uncle: ['drop', ['#ffcf33', '#fff1b8']], aunties: ['note', ['#ff5a8a', '#b57bee']], ninja: ['leaf', ['#ff8fb5', '#54cf7a']], balloon: ['chip', PARTY], cart: ['crumb', ['#e0a04a', '#f3c97a']], tin: ['chip', ['#aeb8c6', '#dfe6ee']], barrier: ['chip', ['#ff8f2e', '#fff']], buffalo: ['leaf', ['#54cf7a', '#9bd45a']], quarrel: ['chip', ['#ffcf33', '#ff8f2e']], vending: ['nut', ['#aeb8c6', '#54cf7a']], kittens: ['feather', ['#fff', '#ffb05a']], boxes: ['chip', ['#d9a566', '#f0cf96']], pipe: ['drop', ['#8fd3ff', '#4aa8ff']], papers: ['chip', ['#fff', '#4a7fd0', '#ffcf33']], client: ['note', ['#ff5a4a', '#ffcf33']], laptop: ['chip', ['#58e6ff', '#54cf7a']], duck: ['feather', ['#fff', '#ffcf33']], goose: ['feather', ['#fff', '#e4ebf3']], candy: ['note', ['#ff5a8a', '#ffcf33']], deadCar: ['nut', ['#aeb8c6', '#e2574c']], deadBus: ['nut', ['#aeb8c6', '#ffd84a']], badBot: ['nut', ['#aeb8c6', '#ffcf33']], rock: ['chip', ['#8f98a8', '#b7bfcc']], tree: ['leaf', ['#54b04a', '#a8703d']], signGap: ['chip', ['#c98a4b', '#e0b070']], signFlood: ['drop', ['#4aa8ff', '#a8dcff']] };
   const CREWFX = { me: ['star', ['#58e6ff', '#ffcf33']], curl: ['note', ['#ff5a8a', '#ffcf33']], tank: ['nut', ['#aeb8c6', '#ffcf33']], non: ['leaf', ['#54cf7a', '#9bd45a']], gym: ['drop', ['#a8dcff', '#fff']], police: ['chip', ['#ffcf33', '#e8352c']], chief: ['note', ['#ff8c42', '#fff']], fire: ['drop', ['#7cc8ff', '#d8f1ff']], nurse: ['leaf', ['#ff8fb3', '#fff']] };
@@ -653,7 +654,7 @@
   function pace(dt) { // each choice gets JOB.pick real seconds: time runs just slowly enough for the impact to come when they are up. The bar under the helpers shows them
     const e = R.state === 'ride' && R.o.crew ? threat() : null, box = $('count'); box.classList.toggle('on', !!e); if (!e) { R.tempo += (1 - R.tempo) * Math.min(1, dt * 7); return; }
     const full = e.mate ? D.JOB.both : D.JOB.pick; if (e.left == null) e.left = full; e.left = Math.max(0, e.left - dt); if (e.mate) e.mate.left = e.left; // a combo job has one bar for both people
-    const need = gapTo(e) / Math.max(.5, R.sp || V) / D.PACE; R.tempo += (clamp(need / Math.max(.05, e.left), .04, 2) - R.tempo) * Math.min(1, dt * 14);
+    const need = gapTo(e) / Math.max(.5, R.sp || R.top) / D.PACE; R.tempo += (clamp(need / Math.max(.05, e.left), .04, 2) - R.tempo) * Math.min(1, dt * 14);
     const k = e.left / full; box.firstElementChild.style.transform = `scaleX(${k})`; box.classList.toggle('hot', k < .35);
   }
   function waiting() { // the job that gets the next person: the nearest. In a combo job assign() works out which half they are for
@@ -851,7 +852,7 @@
   function update(dt) {
     if (R.frozen > 0) { R.frozen -= dt; return; } R.dark -= dt; // the boss has stopped time, for the clock too
     R.t += dt; R.scrape -= dt; R.flow -= dt; R.inv -= dt; R.slow -= dt; R.shake -= dt;
-    const o = R.o, held = !!R.boss; let calm = R.asked ? .5 : 1, sp = V * rider().speed * (R.asked ? .5 : 1) * (R.way ? D.WAY.fast : 1) * (R.nar > .5 ? D.ROADS.alley.fast : 1) * (R.scrape > 0 ? D.ROADS.alley.scrape[0] : R.flow > 0 ? D.ROADS.alley.clean[0] : 1) * (R.slow > 0 ? .4 : 1) * (R.buff.half ? .5 : R.buff.boost ? 1.9 : R.buff.speed ? 1.35 : 1) * (R.buff.jam || R.buff.broken ? .7 : 1) * (R.fuel > 0 ? 1 : .55) * (R.buff.sick || R.buff.sun || R.buff.cold ? .62 : 1);
+    const o = R.o, held = !!R.boss; let calm = R.asked ? .5 : 1, sp = R.top * rider().speed * (R.asked ? .5 : 1) * (R.way ? D.WAY.fast : 1) * (R.nar > .5 ? D.ROADS.alley.fast : 1) * (R.scrape > 0 ? D.ROADS.alley.scrape[0] : R.flow > 0 ? D.ROADS.alley.clean[0] : 1) * (R.slow > 0 ? .4 : 1) * (R.buff.half ? .5 : R.buff.boost ? 1.9 : R.buff.speed ? 1.35 : 1) * (R.buff.jam || R.buff.broken ? .7 : 1) * (R.fuel > 0 ? 1 : .55) * (R.buff.sick || R.buff.sun || R.buff.cold ? .62 : 1);
     // a light starts counting when it is close: riding normally just misses the green, the speed pad makes it
     if (R.lesson) { lesson(); if (R.state !== 'ride') return; }
     if (R.tut) { tut(); if (R.state !== 'ride') return; }
@@ -860,7 +861,7 @@
     if (!save.met.over && R.o.n <= 10 && !R.lesson) { passing(); if (R.state !== 'ride') return; }
     const lamp = R.ents.find(e => e.t === 'light' && e.z > 1);
     if (lamp && lamp.z < 44) {
-      if (lamp.go > 0) lamp.go -= dt; else if (lamp.stop > 0) { lamp.stop -= dt; if (lamp.stop <= 0 && lamp.held) beep(660, .15, 'triangle', .06, 990); }
+      if (lamp.go > 0) lamp.go -= dt * R.top / V; /* an ordinary ride just misses it at any speed */ else if (lamp.stop > 0) { lamp.stop -= dt; if (lamp.stop <= 0 && lamp.held) beep(660, .15, 'triangle', .06, 990); }
       if (lamp.go <= 0 && lamp.stop > 0 && lamp.z < 7) {
         delete R.buff.boost; sp = lamp.z < 2 ? 0 : sp * clamp((lamp.z - 1) / 6, .12, 1);
         if (!lamp.held) { lamp.held = 1; beep(300, .25, 'triangle', .05, 200); say({ x: R.x, z: 0, h: .695 }, pick(Math.random, [tr`Đèn này dài hơn sprint!`, tr`Trễ giờ cũng không vượt đèn!`, tr`Đứng chờ, tranh thủ check mail...`]), 2.4); }
@@ -880,7 +881,7 @@
     const px = R.x; R.x += (R.tx - R.x) * Math.min(1, dt * 16);
     const vx = (R.x - px) / dt;
     R.dx += (clamp(vx * .09, -.2, .2) - R.dx) * Math.min(1, dt * 8);
-    exhaust(dt, sp); R.sway += dt * (1.2 + 3 * Math.min(1.3, sp / V)); // slow sway on the suspension, calmer when stopped
+    exhaust(dt, sp); R.sway += dt * (1.2 + 3 * Math.min(1.3, sp / R.top)); // slow sway on the suspension, calmer when stopped
     // road bends as a turn comes up
     const fork3 = o.map ? Math.min(...[...R.ents, ...R.ev].filter(q => q.t === 'junc' && !q.past).map(q => q.s), 1e9) : 1e9; R.junc = fork3 - R.dist; // nothing beyond an open choice is known yet
     const nt = R.turns.find(q => q.s + arc(q) > R.dist), now = inTurn(R.dist), tight = now && now.r < RAD ? now : null;
@@ -1016,7 +1017,7 @@
       else if (e.t === 'end') e.z = e.s - R.dist;
       else if (e.t === 'over') {
         // peek in slowly at the bottom edge, draw level, then pull ahead
-        const past = e.z > .9; e.v = Math.min(past ? 7 : 1.8, e.v + dt * (past ? 3 : .4)); e.z += (e.v + (V - R.sp) * .6) * dt; // others keep rolling when we slow down
+        const past = e.z > .9; e.v = Math.min(past ? 7 : 1.8, e.v + dt * (past ? 3 : .4)); e.z += (e.v + (R.top - R.sp) * .6) * dt; // others keep rolling when we slow down
         e.x0 = e.x0 == null ? e.x : e.x0; e.x = clamp(e.x0 + Math.sin(R.t * 1.1 + e.ph) * .05, -.8, .8);
         if (!e.said && e.z > -2.3) { e.said = 1; murmur(e, pick(Math.random, D.OVERTAKE[e.k].say), 2); beep(e.k === 'punk' ? 240 : 360, .2, 'sawtooth', .02, e.k === 'punk' ? 320 : 350); }
         if (!e.hit && Math.abs(e.z) < .55 && Math.abs(e.x - R.x) < D.OVERTAKE[e.k].w + .1) { e.hit = 1; e.v = 3.2; e.x0 = clamp(e.x0 + (e.x0 >= R.x ? .4 : -.4), -.8, .8); crash(e, tr`Bị quẹt xe!`); }

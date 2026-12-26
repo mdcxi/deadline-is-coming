@@ -56,6 +56,8 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 **Coordinates:** x runs from -1 to 1 across the road, z is the distance ahead of the rider. The street has a real shape: `corners` places the turns, `shape` works out the middle line, `spot` gives a point on it, `P` projects to the screen. Everything drawn goes through `P`. After changing `R.turns`, `R.xs`, `R.slim` or `R.winds`, call `shape()`.
 
+**Speed:** `swift(n)` is the riding speed of a level (`R.top`): level 1 and 2 at `V`, then 3% faster per level up to 10 and 1.5% after that. Lights and overtakers follow it; deadlines are still worked out from `V`, so faster levels leave a little more time.
+
 **Clock:** one second of riding is one minute on the street clock (`R.clk`). Slowing down to let the player think slows the clock as well. Being stuck, hurt or out of petrol does not.
 
 ## The levels

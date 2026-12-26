@@ -55,6 +55,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - Tới nơi có ba người đứng chờ: lái vào đúng người đã đặt món, trước hạn. Ở mọi level, cuối đường hiện lại ba dòng hồ sơ của khách (`clues` trong `game.js`).
 - Tới nơi mà hỏi nhầm người: lần đầu chỉ trễ tối đa 6 phút (luôn chừa đủ giờ để chọn lại) và mất một sao, xe lùi lại cho chọn trong hai người còn lại; nhầm lần hai mới thua.
 - Thua một level từ lần thứ hai: chạy lại được +2 ❤️ và +4 phút, thêm mỗi lần thua, tối đa +6 ❤️ và +12 phút. Thắng thì hết.
+- Tốc độ: từ level 3, mỗi level chạy nhanh hơn 3%, từ level 11 thì thêm 1,5% mỗi level (`swift` trong `game.js`): level 10 nhanh hơn 24%, level 20 nhanh hơn 39%.
 - Độ khó: level 1, 2 gần như ai cũng qua, khó dần tới boss rồi thả lỏng một level, level 19 và 20 khó nhất. Level khó khó ở chỗ lấy 3 sao, không phải ở chỗ qua màn.
 - Hết giờ mà chưa giao xong là thua ngay, phải chơi lại level đó.
 - Mỗi level tối đa 3 sao: không va chạm và không hỏi nhầm ai là 3 sao, một hai lần là 2 sao, nhiều hơn là 1 sao. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Nga khóa cửa, phải chạy lại level cũ để kiếm đủ.
