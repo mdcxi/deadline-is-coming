@@ -21,7 +21,7 @@ window.DATA = {
   // crew: the four helpers of the level. meet: the ones who introduce themselves before the first ride of the level (and, if there is room, get a job in it).
   LEVELS: [
     { name: 'Đơn đầu đời', tip: 'Kéo ngang để lái. Số lớn hơn thì né!', cust: 'curl', note: 'Đường vô nhà cô thẳng băng, vắng xe. Cứ từ từ mà chạy nghe con!', start: 9, len: 230, lights: [], turns: 0, pay: 60, life: 4, need: 0.25, red: .25, gap: 24, bots: 0, ease: 1.25, kinds: ['chicken', 'cat', 'stools', 'barrier'], weather: 'day' },
-    { name: 'Qua khúc cua', tip: 'Vào cua nhớ ghì lái. Lấy bảng x2 để kịp đèn xanh!', cust: 'gamer', note: 'Qua một khúc cua là tới. Thấy bảng x2 SPEED thì lấy, kẻo dính đèn đỏ!', start: 11, len: 290, lights: [104], turns: 1, pay: 70, need: 0.5, red: .3, gap: 23, bots: .2, time: 60, over: 1, crate: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'barrier'], weather: 'day' },
+    { name: 'Qua khúc cua', tip: 'Vào cua nhớ ghì lái. Lấy bảng x2 để kịp đèn xanh!', cust: 'blond', note: 'Qua một khúc cua là tới. Thấy bảng x2 SPEED thì lấy, kẻo dính đèn đỏ!', start: 11, len: 290, lights: [104], turns: 1, pay: 70, need: 0.5, red: .3, gap: 23, bots: .2, time: 60, over: 1, crate: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'barrier'], weather: 'day' },
     { name: 'Trời đổ mưa', tip: 'Sắp mưa! Chọn đúng đồ kẻo cảm lạnh.', cust: 'gym', note: 'Chiều nay có mưa đó. Nhớ mặc áo mưa nha em, cảm lạnh là teo cơ!', start: 17, len: 330, lights: [262], turns: 2, pay: 80, need: 0.36, red: .35, gap: 22, bots: .2, ease: 1.1, over: 1, crate: 1, gate: 1, wx: 'rain', debt: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'ninja', 'balloon', 'barrier', 'tin'], weather: 'dusk' },
     { name: 'Kim xăng chạm đáy', tip: 'Xe gần hết xăng. Nhớ lấy bảng đổ xăng!', cust: 'non', note: 'Nhà hơi xa, nhớ đổ xăng nha. Đừng dắt bộ như bạn hôm qua!', start: 14, len: 400, lights: [128, 318], turns: 3, pay: 90, need: 0.6, red: .4, gap: 21, bots: .2, time: 70, over: 1, crate: 1, gate: 1, low: 1, debt: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'ninja', 'balloon', 'aunties', 'barrier', 'tin', 'buffalo'], weather: 'day' },
     { name: 'Robot Tuyển Dụng', tip: 'Né hết giấy robot ném là nó nản!', cust: 'tank', note: 'Đầu hẻm có con robot tuyển dụng. Né hết giấy nó ném là nó nản à!', start: 19, len: 400, lights: [128, 326], turns: 4, pay: 110, need: 0.36, red: .45, gap: 20, bots: .22, ease: 1, over: 1, crate: 1, gate: 1, boss: 'bossHR', skill: 'laser', mini: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'ninja', 'balloon', 'aunties', 'barrier', 'tin', 'buffalo'], weather: 'night' },
@@ -60,14 +60,15 @@ window.DATA = {
   STREETS: ['Hẻm 404', 'Đường Lắng', 'Ngõ Cụt', 'Phố Hàng Hẹn', 'Đường Ổ Gà', 'Phố Kẹt Xe', 'Đường Deadline', 'Ngõ Gió Lùa'],
   // Levels with `hidden` never show who ordered: a random customer each time. The player reads this profile before the ride,
   // then looks at the three people at the end and works out who lives like that. Every line is a habit that leads to one thing seen in the
-  // customer's picture (CUST in art.js, noted behind each), in one easy step, and fits just one of the six. *word* = the clue, drawn in another colour.
+  // customer's picture (CUST in art.js, noted behind each), in one easy step, and fits just one of the three waiting (`unlike` in CUST keeps lookalikes apart). *word* = the clue, drawn in another colour.
   PROFILE: {
     gamer: [['Thói quen', 'Thức trắng đêm cày *game*'], ['Shipper trước kể', '“Kêu hoài không nghe, đang bận *nghe nhạc*.”'], ['Tự giới thiệu', 'Thắng trận nào cũng hô *GG*']], // dark eyes, headphones, GG shirt
     curl: [['Thói quen', 'Sáng nào cũng *uốn tóc*'], ['Shipper trước kể', '“Chưa thấy người đã thấy *khói thuốc*.”'], ['Tự giới thiệu', 'Có tiền là đi mua *vàng*']], // rollers, cigar, gold chain
     mask: [['Thói quen', 'Tối nào cũng *dưỡng da*'], ['Shipper trước kể', '“Mua *dưa leo* mà không phải để ăn.”'], ['Tự giới thiệu', 'Vừa *tắm gội* xong là đặt hàng']], // face mask, cucumber eyes, towel and robe
     tank: [['Thói quen', 'Cả năm không tốn tiền *cắt tóc*'], ['Shipper trước kể', '“Ra nhận hàng mà mặc như đi *tắm biển*.”'], ['Tự giới thiệu', 'Ngày nào cũng chải *râu*']], // bald, flowery shorts, moustache
-    gym: [['Thói quen', 'Ngày nào cũng *tập tạ*'], ['Shipper trước kể', '“Thùng nước hai người khiêng, khách *xách một tay*.”'], ['Tự giới thiệu', '*Mồ hôi trán* chảy hoài, phải cột lại']], // GYM shirt, big arms, headband
+    gym: [['Thói quen', 'Ngày nào cũng *tập tạ*'], ['Shipper trước kể', '“Trời tối thui mà vẫn đeo *kính đen*.”'], ['Tự giới thiệu', 'Mê mèo tới nỗi đội nón *tai mèo*']], // huge arms, sunglasses, pink hood with cat ears
     non: [['Thói quen', 'Sáng nào cũng ra *đồng* cấy lúa'], ['Shipper trước kể', '“Đi đâu cũng sợ *nắng*, phải che đầu.”'], ['Tự giới thiệu', 'Có *cháu nội* đi học rồi']], // farmer's clothes, palm-leaf hat, grey hair
+    blond: [['Thói quen', 'Tháng nào cũng đi *nhuộm tóc*'], ['Shipper trước kể', '“Đang giao hàng cũng *chu môi* chụp hình.”'], ['Tự giới thiệu', 'Đứng chờ thôi cũng phải *bắt chéo chân*']], // blond hair, pouting lips, crossed legs
   },
   // What the helpers whisper on `gossip` levels: the same three facts as in PROFILE, in a neighbour's words.
   GOSSIP: {
@@ -75,7 +76,8 @@ window.DATA = {
     curl: ['Ra chợ thôi cũng phải uốn tóc trước!', 'Đứng gần là nghe mùi khói thuốc liền!', 'Có bao nhiêu tiền là mua vàng đeo hết!'],
     mask: ['Mua dưa leo về đắp chứ đâu có ăn!', 'Tối nào cũng lo dưỡng da, không dám cười!', 'Tắm cả tiếng, khách tới còn quấn khăn!'],
     tank: ['Quanh năm ăn mặc như đang đi biển!', 'Trời nắng, cái đầu bóng loáng chói mắt!', 'Uống cà phê là dính đầy râu!'],
-    gym: ['Lễ Tết gì cũng vác tạ ra tập!', 'Thùng nước xách một tay, tui thấy tận mắt!', 'Mồ hôi nhiều tới nỗi phải cột trán lại!'],
+    gym: ['Bắp tay to quá, áo nào cũng phải cắt tay!', 'Nửa đêm ra đường còn đeo kính đen!', 'Mê mèo tới nỗi đội nón có tai mèo!'],
+    blond: ['Mới đi nhuộm tóc nữa kìa, tháng nào cũng nhuộm!', 'Chụp hình trăm tấm, tấm nào cũng chu môi!', 'Đứng mua rau cũng bắt chéo chân như người mẫu!'],
     non: ['Gà chưa gáy đã ra ruộng cấy lúa!', 'Tóc bạc hết rồi mà còn khỏe re!', 'Sợ nắng, ra khỏi cửa là đội nón lá!'],
   },
   // Levels with `crew` have jobs on the road instead of heart boards: tap a person to send them. After a job done right they sit out the next stop.
@@ -316,6 +318,7 @@ window.DATA = {
     tank: { ok: [['Giỏi! Vô làm ly với chú!', 'Dạ con còn chạy, chú cho nợ.'], ['Chú có thằng cháu cũng IT nè.', 'Dạ ảnh đang chạy ship quận nào chú?']], wrong: [['Không phải của chú, nhưng thơm quá.', 'Chú trả con đi chú ơi!']] },
     gamer: { ok: [['Ping thấp ghê, 10 điểm!', 'Dạ, anh chạy bằng cáp quang.'], ['Anh để đó, em đang leo rank.', 'Ừ, anh thì đang leo dốc.']], wrong: [['Em nhặt được loot hiếm nè!', 'Trả lại đi em, đồ của người ta!']] },
     gym: { ok: [['Nhanh vậy? Bữa nay tập chân hả em?', 'Dạ, em tập ga với phanh.'], ['Món này bao nhiêu protein em?', 'Dạ, chủ yếu là tình cảm anh ơi.']], wrong: [['Đưa đây, anh đang xả cơ.', 'Dạ anh xả nhầm đơn rồi!']] },
+    blond: { ok: [['Khoan mở hộp, chụp tấm hình đã!', 'Dạ, em né ra cho sáng.'], ['Em thấy tóc anh hôm nay sao?', 'Dạ, sáng hơn đèn xe em.']], wrong: [['Của fan gửi tặng anh hả?', 'Dạ không, của người ta đặt anh ơi!']] },
     non: { ok: [['Giỏi quá, bà gả cháu gái cho nè!', 'Dạ bà cho con xin năm sao trước.'], ['Con ăn cơm chưa con?', 'Dạ rồi bà... hồi hôm qua.']], wrong: [['Của bà hả? Để bà cất cho cháu bà.', 'Bà ơi, cho con xin lại với!']] },
   },
 };

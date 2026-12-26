@@ -158,7 +158,7 @@
       } else do { who = shuffle([...o.crew]); set = [own(who[0], stop), own(who[1], extra), own(who[bait ? 1 : 3], stop), own(who[2], stop)]; } while (alike() || J[set[0]].how === J[set[3]].how); // the bonus in the middle
       o.jobs = set; if (o.ways) o.ways = shuffle(['up', 'down']).slice(0, o.locks.length);
     }
-    if (o.hidden) { const c = shuffle(Object.keys(D.PROFILE)), k = c.find(q => !save.seen.includes(q)); o.cust = k; o.others = c.filter(q => q !== k).slice(0, 2); if (o.gossip) o.told = shuffle([0, 1, 2]); } // never one of the last three hidden customers. told = the order the clues come in
+    if (o.hidden) { const c = shuffle(Object.keys(D.PROFILE)), k = c.find(q => !save.seen.includes(q)); o.cust = k; o.others = []; for (const q of c) if (o.others.length < 2 && q !== k && ![k, ...o.others].some(p => alike(p, q))) o.others.push(q); if (o.gossip) o.told = shuffle([0, 1, 2]); } // never one of the last three hidden customers. told = the order the clues come in
     return o;
   }
   // LastZ's rhythm: something to gain or to solve, a wave of obstacles, the next one, a bigger wave. NEED = clear road before and after each kind.
@@ -182,6 +182,8 @@
     if (!R.o.gossip || R.tips.length > 2) return; const run = R, line = D.GOSSIP[R.o.cust][R.o.told[R.tips.length]]; R.tips.push(line); hudAt = 0;
     setTimeout(() => { if (R === run && R.state === 'ride' && !R.asked) hint(`<b class="ask">${tr`${D.CREW[id].n} mách`}</b>${line}`, 3.4); }, 1100);
   }
+  const alike = (a, b) => [[a, b], [b, a]].some(([p, q]) => (A.CUST.find(c => c.id === p).unlike || []).includes(q)); // never at the same finish, see CUST
+  const girth = id => (A.CUST.find(c => c.id === id) || {}).w || 1; // some pictures are wider for the same height
   const custOf = o => A.CUST.find(c => c.id === o.cust);
   const meters = u => Math.round(u * 3 / 10) * 10;
 
@@ -620,7 +622,7 @@
     if (!e.thin && !e.toss) R.did.push(e.k); if (R.did.length === R.pz.jobs.length) R.pz.open = 1; hudAt = 0; // roadblocks in an alley and a boss's demands are extra
     if (howOf(e) === 'gap') { e.done = 1; return; } // stays there, now with a way over it
     e.dead = 1; spread(e).forEach(x => R.fx.push({ img: D.JOBS[e.k].img, x, z: Math.max(1, e.z), fly: x < 0 ? -1.2 : x > 0 ? 1.2 : .5, soft: 1, a: 0, y: 0, lift: perch(e), dw: wide1(e) }));
-    if (e.id && e.id !== 'me') R.fx.push({ img: 'c_' + e.id, x: e.x, z: runZ(e), fly: e.x < 0 ? -1 : 1, soft: 1, a: 0, y: 0, dw: .4 });
+    if (e.id && e.id !== 'me') R.fx.push({ img: 'c_' + e.id, x: e.x, z: runZ(e), fly: e.x < 0 ? -1 : 1, soft: 1, a: 0, y: 0, dw: .4 * girth(e.id) });
   }
   function arrive() { // a new stop: everything that came up together (a gate and the job behind it, both halves of a combo job) counts as one
     for (const e of R.ents) if (e.gid > R.sid && e.z < D.JOB.near && unsolved(e)) { R.sid = e.gid; R.stop++; hudAt = 0; R.ents.forEach(q => { if (q.gid === e.gid) q.stop = R.stop; }); }
@@ -832,7 +834,7 @@
     });
     // finish line: three people wait, only one ordered
     if (!R.end && !held && !R.ev.some(e => e.t === 'boss') && o.len - R.dist < FAR) {
-      const other = A.CUST.filter(c => c.id !== o.cust), a = Math.floor(R.r() * other.length), b = (a + 1 + Math.floor(R.r() * (other.length - 1))) % other.length, ids = o.others ? [o.cust, ...o.others] : [o.cust, other[a].id, other[b].id];
+      const ids = [o.cust, ...(o.others || [])]; while (ids.length < 3) { const q = pick(R.r, A.CUST).id; if (!ids.some(p => p === q || alike(p, q))) ids.push(q); }
       ids.sort(() => R.r() - .5); R.end = { t: 'end', z: o.len - R.dist, ids }; R.end.born = -9; R.ents.push(R.end); beep(660, .1); setTimeout(() => beep(880, .14), 120);
     }
     move(dt); if (R.o.crew) arrive(); hud();
@@ -843,7 +845,7 @@
   }
 
   function askAgain(id) { // the first wrong person at the finish only costs time and a star: they leave, the scooter rolls back and there are two left to choose from. Always leaves time for that second try
-    const i = R.end.ids.indexOf(id), lost = Math.round(clamp(R.o.time + R.extra - R.clk - 5, 0, D.JOB.miss)); R.end.ids[i] = null; R.wrong = 1; R.back = 20; R.clk += lost; R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: R.end.z + .5, fly: 1, a: 0, y: 0, dw: .5 });
+    const i = R.end.ids.indexOf(id), lost = Math.round(clamp(R.o.time + R.extra - R.clk - 5, 0, D.JOB.miss)); R.end.ids[i] = null; R.wrong = 1; R.back = 20; R.clk += lost; R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: R.end.z + .5, fly: 1, a: 0, y: 0, dw: .5 * girth(id) });
     glow('#e8352c'); beep(300, .25, 'triangle', .07, 150); if (lost) pop(tr`−${lost} phút`, R.x, 0, '#ffb3a8', .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
   }
   const asksFor = id => Object.keys(D.JOBS).find(q => D.JOBS[q].boss === R.o.boss && D.JOBS[q].ok[0] === id); // what this boss can demand of this person, if anything
@@ -1173,7 +1175,7 @@
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.55 : 0, f: onDeck(() => { const q = sprite(heroPic(), R.x, 0, .35, { rot: R.dx + R.bend * .13 + (reduce ? 0 : Math.sin(R.sway) * .012), sq: reduce ? 0 : Math.sin(R.sway * 2) * .012, y: jump, alpha: R.inv > 0 && R.state === 'ride' ? .7 + .3 * Math.cos(R.inv * 20) : 1 }); if (q && R.shield) { ctx.strokeStyle = 'rgba(120,220,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(q[0], q[1] + q[3] / 2, q[2] * .62, q[3] * .58, 0, 0, TAU); ctx.stroke(); } }) });
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.56 : -.02, f: onDeck(() => { for (const q of R.puffs) { const p = P(q.x, .1 + q.a * .03, q.z); if (p[5] < NEAR) continue; ctx.fillStyle = `rgba(240,243,248,${.75 * (1 - q.a) * Math.min(1, q.a * 8)})`; cloud(p[0], p[1], half * p[2] * (.024 + q.a * .046) * q.r, q.v * 20); } }) });
     for (const e of R.ents) if (e.done) { if (e.id && e.z > -3) list.push({ z: e.z, f: () => sprite('c_' + e.id, .8, e.z - .3, .4, { rot: Math.sin(R.t * 7) * .05 }) }); } // standing by the way they made
-    else if (e.id && e.id !== 'me' && !e.dead && !e.done) { const k = ran(e), z = runZ(e); list.push({ z, f: () => sprite('c_' + e.id, lerp(e.from + .25, e.x, k), z, .4, { y: k < 1 && !reduce ? Math.abs(Math.sin(R.t * 14)) * .05 : 0, rot: k < 1 ? Math.sin(R.t * 14) * .08 : 0 }) }); } // the person who was sent
+    else if (e.id && e.id !== 'me' && !e.dead && !e.done) { const k = ran(e), z = runZ(e); list.push({ z, f: () => sprite('c_' + e.id, lerp(e.from + .25, e.x, k), z, .4 * girth(e.id), { y: k < 1 && !reduce ? Math.abs(Math.sin(R.t * 14)) * .05 : 0, rot: k < 1 ? Math.sin(R.t * 14) * .08 : 0 }) }); } // the person who was sent
     if (R.state !== 'home') list.push(...drawPx(1));
     for (const f of R.fx) if (f.burst) list.push({ z: f.z - .1, f: () => burst(f) });
     for (const f of R.fx) if (f.img) list.push({ z: f.z, f: () => sprite(f.img, f.x, f.z, f.dw || .36, { rot: f.soft ? 0 : f.fly * f.a * 7, piv: .5, y: (f.lift || 0) * Math.max(0, 1 - f.a * 2) + Math.sin(Math.min(1, f.a) * Math.PI) * (f.soft ? .18 : .7), alpha: 1 - Math.max(0, f.a - .7) * 2.4, shadow: 0 }) });
@@ -1378,7 +1380,7 @@
       if (!bd.up) { const z = fit(bd.big, f, h * .42); label(bd.big, mx, t[1] + h * .5 + z * .34, z); }
       else { label(bd.big, mx, t[1] + h * .4, fit(bd.big, f, h * .28)); if (h > 36) { row('▲ ' + bd.up, .67, '#9dffb4', .15); row('▼ ' + bd.down, .87, '#ffb9ae', .15); } }
     });
-    else if (e.t === 'end') { strip(-1.06, 1.06, e.z, e.z + .7, '#12924f'); e.ids.forEach((id, i) => { if (!id) return; const q = sprite('c_' + id, (i - 1) * .66, e.z + .5, .44 + Math.min(.06, e.z * .003), { rot: Math.sin(R.t * 6 + i * 2) * .04 }); }); }
+    else if (e.t === 'end') { strip(-1.06, 1.06, e.z, e.z + .7, '#12924f'); e.ids.forEach((id, i) => { if (!id) return; const q = sprite('c_' + id, (i - 1) * .66, e.z + .5, (.44 + Math.min(.06, e.z * .003)) * girth(id), { rot: Math.sin(R.t * 6 + i * 2) * .04 }); }); }
   }
   function bubble(b) {
     const e = b.e, kind = D.KINDS[e.k] || D.OVERTAKE[e.k] || D.BOSSES[e.k], h = e.h || (e.t === 'debt' ? .72 : 0) || (e.t === 'boss' ? 1.35 : kind ? kind.dw * (e.t === 'over' ? A.img[e.k].naturalHeight / A.img[e.k].naturalWidth * even(e.z) : .95) : .55), p = P(e.x, h, Math.max(-2.4, e.z));
