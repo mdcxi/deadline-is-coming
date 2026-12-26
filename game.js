@@ -470,13 +470,12 @@
   }
   function nextTalk() { if (!queue.length || queue[0][2] || queue[0][3] && (queue[0][3].ok || performance.now() - asked < 350)) return; queue.shift(); chat(); } // a finger still busy steering does not skip a lesson
   function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1); return `<span class="swipe${d ? '' : ' both'}" style="left:${p[0] + d * w / 2}px;top:${Math.min(p[1] + 34, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
-  // The first ride: standing still until the first swipe, then whose heart that is, the first obstacle, the first boards and the people at the finish, each when it is close.
+  // The first ride: standing still until the first swipe, then at the first obstacle whose heart that is and what a crash costs, the first boards and the people at the finish, each when it is close.
   function tut() {
-    const G = D.GUIDE, glow = t => power(t[0], t[1], t[2], t[3] * (reduce ? 1.1 : 1.1 + Math.sin(performance.now() / 160) * .07)), hp = () => glow(lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
+    const G = D.GUIDE, hp = () => power(...lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
     if (R.tut === 1) { R.tut = 2; say3([G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
-    else if (R.tut === 2 && R.t > 1) { R.tut = 2.5; say3([G.heart, { aim: hp }]); }
-    else if (R.tut === 2.5) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5) }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
-    else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.foe, { aim: () => { ent(e); glow(e.tag); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
+    else if (R.tut === 2 && R.t > 1) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5) }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
+    else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.heart, { aim: hp }], [G.foe, { aim: () => { ent(e); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
     else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].add > e.g[1].add ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
       say3([G.board, { aim: () => { ent(e); me(); } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
     else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; save.met.end = 1; persist(); // the description comes with the note; then the cat's guess, and the ride goes on
@@ -810,7 +809,7 @@
       if (v.way) { const side = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'fork', k: v.way, lock: v.lock, side, x: side * .42, z: z - D.WAY.at, s0: R.dist + z - D.WAY.at }); }
       const first = R.ents.find(e => e.t === 'job' && e.k === v.k[0] && !e.dead && !e.id && !e.skip); first.ask = [(two ? tr`Cần hai người! Chạm cả hai.` : D.JOBS[v.k[0]].how === 'bonus' ? tr`Giúp thì được ❤️ và ⛽, rồi nghỉ lượt sau!` : tr`Cần giúp! Chạm một người để nhờ.`) + (v.way ? tr` Hoặc gọi người mở ${v.way === 'up' ? tr`cầu vượt` : tr`hầm chui`}.` : !two && !v.thin && D.JOBS[v.k[0]].slot ? tr` Hoặc tự lách qua khe hở.` : ''), two || v.way ? 5 : 3.5]; /* said once the helpers are on screen */ beep(330, .2, 'triangle', .05, 440); if (two) setTimeout(() => beep(440, .2, 'triangle', .05, 560), 160);
     }
-    else if (v.t === 'wall') { R.wall = { t: 'wall', k: R.pz.wall, need: R.pz.need, z, x: 0 }; R.ents.push(R.wall); hint(R.pow >= R.pz.need ? tr`Đủ ❤️, phá thôi!` : tr`Thiếu ❤️!`, 2); beep(120, .5, 'sawtooth', .05, 90); }
+    else if (v.t === 'wall') { R.wall = { t: 'wall', k: R.pz.wall, need: R.pz.need, z, x: 0 }; R.ents.push(R.wall); if (R.pow < R.pz.need) hint(tr`Thiếu ❤️!`, 2); beep(120, .5, 'sawtooth', .05, 90); }
     else if (v.t === 'gate' && v.wx) { const w = D.WEATHER[v.wx], g = [w.right, pick(R.r, w.wrong)]; if (R.r() < .5) g.reverse(); R.ents.push({ t: 'gate', z, g: g.map(k => ({ k })), x: 0, wx: v.wx }); }
     else if (v.t === 'gate') { // a trade: skip sides that make no sense right now
       const ok = Object.keys(D.BOARDS).filter(k => !D.BOARDS[k].wx && k !== 'fuel' && !(k === 'shortcut' && R.pow < 4)), a = v.low ? 'fuel' : pick(R.r, ok), g = [a, pick(R.r, ok.filter(k => k !== a))];
@@ -906,7 +905,7 @@
       ids.sort(() => R.r() - .5); R.end = { t: 'end', s: R.base + o.len, z: togo(), ids }; R.end.born = -9; R.ents.push(R.end); beep(660, .1); setTimeout(() => beep(880, .14), 120);
     }
     move(dt); if (R.o.crew) arrive(); hud();
-    if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; hint(wanted(o), 12); } // once the roadblock is gone, so nothing covers it
+    if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; if (!R.tut) hint(wanted(o), 12); } // once the roadblock is gone, so nothing covers it
     if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && !R.wrong) askAgain(got); else if (got === o.cust && R.legs[R.leg + 1]) handOver(); else { R.got = got; finish(true); } }
     const left = o.time + R.extra - R.clk; if (left < D.HURRY && !R.warned && !R.asked) { R.warned = 1; hint(`<b class="ask">${tr`Sắp trễ giờ!`}</b>`, 1.6); }
     if (left < 0 && R.state === 'ride') { R.late = 1; finish(false); }

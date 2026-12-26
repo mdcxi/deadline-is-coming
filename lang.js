@@ -320,7 +320,6 @@
     'hầm chui': 'tunnel',
     ' Hoặc gọi người mở {0}.': ' Or call someone to open the {0}.',
     ' Hoặc tự lách qua khe hở.': ' Or squeeze through the gap.',
-    'Đủ ❤️, phá thôi!': 'Enough ❤️, smash it!',
     'Thiếu ❤️!': 'Not enough ❤️!',
     'Sắp hết xăng!': 'Almost out of petrol!',
     'Chọn một bên!': 'Pick a side!',
