@@ -1215,13 +1215,19 @@
     ctx.drawImage(im, -W / 2, -H, W, H); if (o.over) o.over(W, H); ctx.restore(); return [p[0], p[1] - H, W, H];
   }
   const HW = 1.02; for (const k in ICONS) ICONS[k].p = new Path2D(ICONS[k].d); // HW: width of an icon inside text, in font sizes
-  function icon(k, x, y, rad) { const pic = A.img[PICS[k]]; if (pic && pic.naturalWidth) { const w = rad * 2.45, h = w * pic.naturalHeight / pic.naturalWidth; ctx.drawImage(pic, x - w / 2, y - h / 2, w, h); return; } ctx.save(); ctx.translate(x, y); ctx.scale(rad / 13, rad / 13); ctx.lineJoin = 'round'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = 6; ctx.stroke(ICONS[k].p); ctx.fillStyle = ICONS[k].c; ctx.fill(ICONS[k].p); ctx.restore(); }
+  let rimmed = null; // the heart picture with a dark rim, as heavy as the one around the numbers; made once
+  function rim(pic) {
+    if (rimmed) return rimmed; const w = pic.naturalWidth, h = pic.naturalHeight, d = w * .06, m = Math.ceil(d) + 1, dark = document.createElement('canvas'), out = document.createElement('canvas'); dark.width = w; dark.height = h; out.width = w + m * 2; out.height = h + m * 2;
+    const a = dark.getContext('2d'), b = out.getContext('2d'); a.drawImage(pic, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = '#20242e'; a.fillRect(0, 0, w, h);
+    for (let i = 0; i < 24; i++) b.drawImage(dark, m + Math.cos(i * TAU / 24) * d, m + Math.sin(i * TAU / 24) * d); b.drawImage(pic, m, m); return rimmed = out;
+  }
+  function icon(k, x, y, rad) { const pic = A.img[PICS[k]]; if (pic && pic.naturalWidth) { let w = rad * 2.45, h = w * pic.naturalHeight / pic.naturalWidth, p = pic; if (PICS[k] === 'heart') { p = rim(pic); w *= p.width / pic.naturalWidth; h *= p.height / pic.naturalHeight; } ctx.drawImage(p, x - w / 2, y - h / 2, w, h); return; } ctx.save(); ctx.translate(x, y); ctx.scale(rad / 13, rad / 13); ctx.lineJoin = 'round'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = 6; ctx.stroke(ICONS[k].p); ctx.fillStyle = ICONS[k].c; ctx.fill(ICONS[k].p); ctx.restore(); }
   const wide = (t, size) => String(t).split(ICON).reduce((w, p) => w + (ICONS[p] ? size * HW : ctx.measureText(p.replace(/\*/g, '')).width), 0); // uses the current font
   function rich(t, x, y, size, paint) { // centred text with the icons drawn in place
     let l = x - wide(t, size) / 2; ctx.textAlign = 'left'; for (const p of String(t).split(ICON)) { if (ICONS[p]) { icon(p, l + size * HW / 2, y - size * .34, size * .4); l += size * HW; } else p.split('*').forEach((q, i) => { if (q) { paint(q, l, i % 2); l += ctx.measureText(q).width; } }); } ctx.textAlign = 'center';
   }
   function label(t, x, y, size, fill = '#fff', stroke = '#20242e') {
-    ctx.font = `800 ${size}px "Baloo 2",sans-serif`; rich(t, x, y, size, (p, l, key) => { ctx.lineJoin = 'round'; ctx.lineWidth = size * .28; ctx.strokeStyle = stroke; ctx.strokeText(p, l, y); ctx.fillStyle = key ? '#6fe0ff' : fill; ctx.fillText(p, l, y); });
+    ctx.font = `800 ${size}px "Baloo 2",sans-serif`; rich(t, x, y, size, (p, l, key) => { ctx.lineJoin = 'round'; ctx.lineWidth = size * .19; ctx.strokeStyle = stroke; ctx.strokeText(p, l, y); ctx.fillStyle = key ? '#6fe0ff' : fill; ctx.fillText(p, l, y); });
   }
   function plate(t, x, y, size, fill = '#fffdee') { // what a job needs, on a kit plate: wooden edge, pink lip. Kept on screen, smaller if it has to be
     const font = '800 $px "Baloo 2",sans-serif'; ctx.font = font.replace('$', size); let w = wide(t, size); const k = Math.min(1, (cw - 44) / w); size *= k; w = w * k + size * 1.1; x = clamp(x, w / 2 + 8, cw - w / 2 - 8);
