@@ -131,3 +131,7 @@ body{background:#4a2a26}
 /* the orders of one ride, on the order card */
 .batch{margin:8px 0 10px;padding:9px 12px 10px;border-radius:12px;border:2px solid var(--woodd);background:#ffdc84;color:var(--ink);text-align:center}.batch>b{display:block;font:800 18px/1.2 "Baloo 2"}.batch small{font-size:12.5px;font-weight:600}
 .batch ol{list-style:none;display:flex;justify-content:center;gap:8px;margin:7px 0 6px;padding:0}.batch li{flex:1;max-width:120px;padding:5px 4px;border-radius:10px;background:var(--cream);font-size:13px;font-weight:700;line-height:1.25}.batch li.now{box-shadow:0 0 0 2px var(--green)}.batch li.did{opacity:.6}.batch u{display:block;width:24px;height:24px;margin:0 auto 2px;border-radius:50%;background:var(--green);color:#fff;font:800 15px/24px "Baloo 2";text-decoration:none}
+.uc>i{font-size:38px;line-height:1.15}
+.uc .lvl{display:block;width:max-content;margin:0 auto 4px;padding:1px 12px 0;border-radius:11px;background:var(--ink);color:#fff;font:800 14px/20px "Baloo 2"}
+.uc span{min-height:0;line-height:16px;white-space:nowrap}
+.uc strong{display:block;font:800 17px/22px "Baloo 2";white-space:nowrap}.uc u{text-decoration:none;color:#4d9a16}

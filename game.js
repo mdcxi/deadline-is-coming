@@ -177,7 +177,7 @@
   // LastZ's rhythm: something to gain or to solve, a wave of obstacles, the next one, a bigger wave. NEED = clear road before and after each kind.
   const NEED = { pow: [14, 15], gate: [14, 15], crate: [10, 10], job: [46, 10], pad: [12, 44], pump: [46, 8], wall: [24, 14], boss: [32, 0], combo: [46, 10], way: [50, 24], row: [24, 12], wave: [0, 58], hunt: [0, 42] }; // wave: nothing but obstacles, hunt: the same with something coming from behind
   function lay(lv) {
-    if (!lv.beats) return lv; let s = 14; const spots = [], lights = [];
+    if (!lv.beats || lv.spots) return lv; /* laid by hand */ let s = 14; const spots = [], lights = [];
     lv.beats.forEach((b, i) => { const [a, z] = NEED[b === 'light' ? 'pad' : b]; s += a + 8 + 14 * i / lv.beats.length; if (b === 'light') lights.push(Math.round(s)); else if (b !== 'wave') spots.push([s, b]); s += z; });
     const gate = spots.find(q => q[1] === 'gate'); return { ...lv, spots, lights, len: Math.round(s + 50), stops: { gate: gate ? gate[0] / Math.round(s + 50) : undefined } };
   }
@@ -187,7 +187,7 @@
   function makeLevel(n) {
     const pt = point(n), lv = D.LEVELS[n - 1], many = lv.beats && Array.isArray(lv.beats[0]) ? lv.beats.map(beats => ({ beats })) : Array.from({ length: lv.drops || 1 }, () => ({})), all = [];
     many.forEach((q, leg) => { const o = order(lay({ ...lv, ...q, ...(Array.isArray(lv.time) ? { time: lv.time[leg] } : {}) }), n, leg, all); if (leg) o.time += all[leg - 1].time; if (pt && pt.done[leg]) Object.assign(o, pt.done[leg]); all.push(o); }); // every deadline counts from setting off
-    const long = all.reduce((q, o) => q + o.len, 0); all.forEach(o => { if (o.beats && long > TANK * .9) o.tank = long * 1.15; }); all.forEach((o, i) => { o.more = all.slice(i + 1); o.all = all; }); return all[pt ? pt.done.length : 0]; // a bigger tank for a longer ride
+    const long = all.reduce((q, o) => q + o.len, 0); all.forEach(o => { if (o.beats && n < 9) o.tank = long * 1.6; /* petrol only matters from level 9 on */ else if (o.beats && long > TANK * .9) o.tank = long * 1.15; }); all.forEach((o, i) => { o.more = all.slice(i + 1); o.all = all; }); return all[pt ? pt.done.length : 0]; // a bigger tank for a longer ride
   }
   function order(lv, n, leg, before) {
     const id = 'level' + (lv.seed || n) + (leg ? '-' + leg : ''), r = rng(id), k = Math.floor(r() * D.ITEMS.length);
@@ -221,7 +221,9 @@
     const first = save.level < 2; // the very first visit only shows the road and Play
     $('home').classList.toggle('first', first); $('play').innerHTML = first ? tr`Chạm để chơi` : 'PLAY' + (aim === 'play' ? HAND : ''); $('mailb').classList.toggle('new', save.level - 1 > save.read);
     $('pay').hidden = !owed(); $('pay').className = save.money >= owed() ? 'ok' : ''; $('pay').innerHTML = icons(`${tr`Đóng trọ`}<b>${cash(owed())}</b>`); // grey until there is enough money
-    $('ups').innerHTML = icons(Object.entries(D.UP).map(([k, u]) => { const l = save.up[k], p = u.price[l], max = l >= u.max; return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b>${u.n}</b><i>${u.i}</i><span>${Array.isArray(u.d) ? u.d[Math.min(l, u.max - 1)] : u.d}</span><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
+    $('ups').innerHTML = icons(Object.entries(D.UP).map(([k, u]) => { // LastZ's upgrade cards: name, picture, level, what the next level gives, price
+      const l = save.up[k], p = u.price[l], max = l >= u.max;
+      return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b>${u.n}</b><i>${u.i}</i><em class="lvl">Level ${l + 1}</em><span>${u.d}</span><strong>${max ? '' : `${l * u.step} <u>➜</u> `}${(max ? l : l + 1) * u.step} ${u.unit}</strong><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
   }
   // LastZ's first levels: level 1 is played by tapping anywhere, then the hand points at the first upgrade (and Play waits
   // until it is bought), at Play, and before level 3 at the second upgrade.
@@ -400,12 +402,12 @@
     const boards = fixed.filter(f => f.t === 'pow'), power = x => runPath(pz.g, pz.best.slice(0, boards.filter(b => b.s < x).length), HP(o));
     for (const [s, k, q, x] of o.foes || []) if (k === 'horde') ev.push({ s, t: 'horde', n: q, x }); else if (k === 'over') ev.push({ s, t: 'over', k: pick(r, Object.keys(D.OVERTAKE)), aim: 1, x }); else ev.push({ s, t: 'e', k, req: q === 99 ? power(s) + 5 : q, x });
     let s = o.foes ? L : 26, rest = 0; // rest: the last thing was a pothole or too strong to hit, so the next one is weak; hitting a strong one ends the ride
-    while (s < L - (o.minus ? 48 : 26)) { // leave the last stretch free for spotting the customer
+    while (s < L - 48) { // leave the last stretch free for spotting the customer
       const f = free(s); if (f !== s) { s = f; continue; }
       const q = r();
       if (q < o.bots) { const v = { s, t: 'horde', n: 1 + Math.floor(r() * 2), x: r() * 1.2 - .6 }; if (!o.boss || o.beats || s < L * .84 - 26) ev.push(v); } // none among the things a boss throws
       else if (q > 1 - (o.holes || .07) && o.n > 1) { ev.push({ s, t: 'hole', x: r() * 1.4 - .7 }); rest = 1; }
-      else { const p = power(s), hard = r() < o.red && !rest, req = Math.max(1, Math.round(o.minus ? p * (.2 + r() * .4) : hard ? p + 1 + r() * p * .4 : p * (o.n > 10 ? .15 + r() * .35 : .3 + r() * .6))); ev.push({ s, t: 'e', k: kindFor(r, slim(s), req), req, x: r() * 1.4 - .7 }); rest = hard; }
+      else { const p = power(s), hard = r() < o.red && !rest, req = Math.max(1, Math.round(o.minus ? p * (.2 + r() * ((o.bulk || .6) - .2)) : hard ? p + 1 + r() * p * .4 : p * (.15 + r() * ((o.bulk || .5) - .15)))); ev.push({ s, t: 'e', k: kindFor(r, slim(s), req), req, x: r() * 1.4 - .7 }); rest = hard; }
       s += o.gap * (o.beats ? 1.1 - .3 * s / L : 1) + r() * 4; // the waves get thicker towards the end
     }
     if (o.boss && !o.beats) ev.push({ s: L * .84, t: 'boss' });
@@ -442,17 +444,17 @@
   function spot(s) { const l = R.line, n = l.H.length - 1, u = s / l.dt; if (u <= 0) return [0, s, 0]; if (u >= n) { const h = l.H[n], d = s - n * l.dt; return [l.X[n] + Math.sin(h) * d, l.Z[n] + Math.cos(h) * d, h]; } const i = Math.floor(u), f = u - i; return [lerp(l.X[i], l.X[i + 1], f), lerp(l.Z[i], l.Z[i + 1], f), lerp(l.H[i], l.H[i + 1], f)]; }
   const rider = () => D.RIDERS.find(q => q.id === save.rider) || D.RIDERS[0], heroPic = () => rider().pic + (R ? R.wear : '');
   function newRide(o, p) {
-    R = { o: { ...o }, ...p, top: swift(o.n), easy: 1, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp, used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
+    R = { o: { ...o }, ...p, top: swift(o.n), easy: 1, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + vigor(), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
   function idle() { queue = []; $('ways').classList.remove('on'); $('time').classList.remove('look'); $('talk').classList.remove('on'); $('plan').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
   function startRide(o) {
     if (o.hidden) { const who = [o, ...o.more].map(q => q.cust); save.seen = [...who, ...save.seen.filter(q => !who.includes(q))].slice(0, 3); persist(); }
     queue = []; const pt = o.leg ? point(o.n) : null; if (pt) o = { ...o, life: Math.max(3, Math.round(pt.pow * D.DROP.keep)) };
-    newRide(o, plan(o)); if (pt) Object.assign(R, pt.has, { pow: Math.max(1, pt.pow - pt.own) + save.up.box + rider().hp, shield: Math.max(pt.shield, save.up.hat), extra: pt.extra }); chat(); // as it was at the checkpoint, with anything bought since
+    newRide(o, plan(o)); if (pt) Object.assign(R, pt.has, { pow: Math.max(1, pt.pow - pt.own) + vigor(), shield: Math.max(pt.shield, save.up.hat), extra: pt.extra }); chat(); // as it was at the checkpoint, with anything bought since
     hideSheet(); show('ride'); resize(); hudAt = 0; hush(); $('buffs').innerHTML = ''; $('plan').classList.remove('on'); hud();
     const go = () => { if (o.n === 1 && save.level < 2) R.tut = !save.met.ride ? 1 : !save.met.end ? 5 : 0; if (R.tut === 1) R.ev = R.ev.filter(v => v.t !== 'e' || v.s > 40); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
-    if (o.crew || o.hidden) startCard(o, go); else go();
+    if (o.crew && o.n > 4 || o.hidden) startCard(o, go); else go(); // the first levels with helpers start at once
   }
   // The helpers introduce themselves as in FarmOnline: a round portrait and a speech bubble while the street waits. queue: [who, text, to tap].
   // Without `to tap` a tap anywhere goes on; with it only that person's button does, and the hand points at it.
@@ -499,12 +501,12 @@
   function shade(aim) { ctx.fillStyle = 'rgba(40,16,12,.62)'; ctx.fillRect(-9, 0, cw + 18, ch); aim(); } // dark all over, then the things the lesson is about once more on top
   function meet(o) { // before the ride: only those not met yet
     if (o.all && o.all.length > 1 && !save.met.multi) { save.met.multi = 1; persist(); talk([o.crew[0], D.GUIDE.multi]); } // the first ride with several orders
-    if (o.crew && !save.met.bonus) R.gift = 1; if (o.crew && !save.met.fork) R.fork = 1; const fresh = (o.meet || []).filter(id => !save.met[id]), first = (o.meet || []).length === 4; if (first && (fresh.length === 4 || !save.met.job && save.level <= o.n)) R.lesson = 1; if (!fresh.length) return; fresh.forEach(id => { save.met[id] = 1; }); persist();
+    if (o.crew && !save.met.bonus) R.gift = 1; if (o.crew && !save.met.fork) R.fork = 1; const fresh = (o.meet || []).filter(id => !save.met[id]), first = (o.meet || []).length > 1 && o.minus; if (first && (fresh.length === o.meet.length || !save.met.job && save.level <= o.n)) R.lesson = 1; if (!fresh.length) return; fresh.forEach(id => { save.met[id] = 1; }); persist();
     talk(...fresh.map(id => [id, D.CREW[id].hi]), ...(o.gossip && fresh.includes('chief') ? [['chief', D.GUIDE.gossip]] : []));
   }
   function lesson() { // the first job ever: stop in front of it and point at the right person, then explain the rest they need
     if (R.right && R.lesson < 3) { R.guide = R.guide || D.JOBS[R.did[0]].ok[0]; R.lesson = 3; R.restAt = R.t + 1.2; }
-    else if (R.lesson === 1) { const e = waiting(); if (!e || e.t !== 'job' || !calling() || e.z > D.JOB.near - 1 && !tails(e)) return; const id = D.JOBS[e.k].ok[0]; R.lesson = 2; R.guide = id; talk([id, D.GUIDE.call, id]); }
+    else if (R.lesson === 1) { const e = waiting(); if (!e || e.t !== 'job' || !calling() || e.z > D.JOB.near - 1 && !tails(e)) return; const id = D.JOBS[e.k].ok[0]; R.lesson = 2; R.guide = id; talk([id, D.GUIDE.read], [id, D.GUIDE.call, id]); }
     else if (R.lesson === 3 && R.t > R.restAt) { R.lesson = 0; save.met.job = 1; persist(); talk([R.guide, D.GUIDE.rest]); } // only now is it learned: someone who quits before gets it again
   }
   function gift() { // the first roadside job ever: say that it is extra, let them try it, then warn about the rest. Where it may be bait nobody is pushed into it
@@ -610,7 +612,8 @@
   }
   const OUCH = () => [tr`Không sao... chắc vậy!`, tr`Ui, cái lưng của tui!`, tr`Đau hơn bị HR từ chối!`, tr`Fix sau, giao trước!`];
   const mend = n => { R.pow = Math.max(1, R.pow + n); };
-  const bump = n => Math.min(R.pow, Math.max(1, Math.round((n || R.pow * .25) * (1 - save.up.dmg * .25)))); // hearts lost in a crash: the number on an obstacle (n), so a stronger one ends the ride unless the gym softens it
+  const vigor = () => save.up.box * D.UP.box.step + rider().hp; // hearts on top of the level's own: vitamins and the rider
+  const bump = n => Math.min(R.pow, Math.max(1, (n || Math.round(R.pow * .25)) - save.up.dmg)); // hearts lost in a crash: the number on an obstacle (n), less one for each level of the gym
   function sting(e) { // little robots and potholes: always cost their hearts, however strong the rider is, but the bike rolls on
     R.inv = .5; R.hits++; R.pow -= e.req; hudAt = 0; hud(); glow('#e8352c'); clip('crash', 0, 170, .12, 'sawtooth', .04, 90); pop(`−${e.req} ❤️`, R.x, 0, '#ffb3a8', .9); if (R.pow <= 0) finish(false);
   }
@@ -661,7 +664,7 @@
   const gapTo = e => Math.max(0, e.z - (tails(e) ? 2.3 : aside(e) ? .2 : e.t === 'job' ? 1.5 : .1)); // road left until it is reached
   function pace(dt) { // each choice gets JOB.pick real seconds: time runs just slowly enough for the impact to come when they are up. The bar under the helpers shows them
     const e = R.state === 'ride' && R.o.crew ? threat() : null, box = $('count'); box.classList.toggle('on', !!e); if (!e) { R.tempo += (1 - R.tempo) * Math.min(1, dt * 7); return; }
-    const full = e.mate ? D.JOB.both : D.JOB.pick; if (e.left == null) e.left = full; e.left = Math.max(0, e.left - dt); if (e.mate) e.mate.left = e.left; // a combo job has one bar for both people
+    const full = e.mate ? D.JOB.both : R.o.pick || D.JOB.pick; if (e.left == null) e.left = full; e.left = Math.max(0, e.left - dt); if (e.mate) e.mate.left = e.left; // a combo job has one bar for both people
     const need = gapTo(e) / Math.max(.5, R.sp || R.top) / D.PACE; R.tempo += (clamp(need / Math.max(.05, e.left), .04, 2) - R.tempo) * Math.min(1, dt * 14);
     const k = e.left / full; box.firstElementChild.style.transform = `scaleX(${k})`; box.classList.toggle('hot', k < .35);
   }
@@ -715,7 +718,7 @@
     if (e.id) { hint('Sai người!', 1.8); R.used[e.id] = 0; e.id = null; } else hush(); e.skip = 1; R.did.push(e.k); allDone();
   }
   function miss(e) { // ran into something blocking the road without the right person: it costs minutes and hearts, then the ride goes on
-    const again = R.t - (R.missAt || -9) < .3 ? R.missed : 0, lost = D.JOB.miss, hurt = Math.min(R.pow, e.mate ? D.JOB.hurt2 : D.JOB.hurt); R.missAt = R.t; R.missed = again + lost; R.pow -= hurt; hudAt = 0; // both halves of a combo job add up
+    const again = R.t - (R.missAt || -9) < .3 ? R.missed : 0, lost = D.JOB.miss, hurt = Math.min(R.pow, e.mate ? D.JOB.hurt2 : R.o.hurt || D.JOB.hurt); R.missAt = R.t; R.missed = again + lost; R.pow -= hurt; hudAt = 0; // both halves of a combo job add up
     R.clk += lost; R.slow = 1; R.inv = Math.max(R.inv, 1.3); R.shake = reduce ? 0 : .35; R.dizzy = R.t + 1.6; for (const b of ['speed', 'boost']) delete R.buff[b];
     glow('#e8352c'); bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); clip('crash', 0, 150, .3, 'sawtooth', .06, 70); clip('dead', .15); pop(`−${hurt} ❤️`, R.x, e.mate && e.top ? .6 : 0, '#ffb3a8', .95);
     hint(tr`${e.id ? tr`Sai người!` : tr`Đụng rồi!`} Trễ thêm ${R.missed} phút.` + (tier(R.o) > 1 && !e.mate && D.JOBS[e.k].ok[0] !== 'me' ? tr` Việc này của ${D.CREW[D.JOBS[e.k].ok.find(id => R.o.crew.includes(id))].n}.` : ''), 2.8); if (e.id) R.used[e.id] = 0; openRoad(e); if (R.pow <= 0) finish(false);
@@ -847,7 +850,7 @@
     else if (v.t === 'debt') R.ents.push({ t: 'debt', x: 0, z: 34, at: 0, c: 0 });
     else if (v.t === 'over') R.ents.push({ t: 'over', k: v.k, req: D.OVERTAKE[v.k].req, z: -2.75, v: .75, x: aimX(v), x0: null, ph: R.r() * 6 });
     else if (v.t === 'hunt') { const k = pick(R.r, Object.keys(D.HUNT.KINDS).filter(q => q !== R.hunted && (D.HUNT.KINDS[q].from || 1) <= tier(R.o))); R.hunted = k; R.ents.push({ t: 'hunt', k, req: D.HUNT.KINDS[k].req, x: clamp(R.x + (R.x > 0 ? -.5 : .5), -.8, .8), z, at: 0 }); }
-    else if (v.t === 'boss') { const b = D.BOSSES[R.o.boss], road = R.o.crew ? b.road : null, hp = R.o.hp || b.hp; R.boss = { t: 'boss', k: R.o.boss, x: 0, z, hp, max: hp, at: 0, shot: 2.6, cast: R.o.skill ? D.SKILLS[R.o.skill].first : Infinity, road, off: 0 }; R.ents.push(R.boss); hint(road ? tr`Né giấy, gọi đúng người!` : tr`Né hết giấy nó ném!`, 2.5); beep(110, .6, 'sawtooth', .05, 90); say(R.boss, b.say, 3); }
+    else if (v.t === 'boss') { const b = D.BOSSES[R.o.boss], road = R.o.crew && !R.o.calm ? b.road : null, hp = R.o.hp || b.hp; R.boss = { t: 'boss', k: R.o.boss, x: 0, z, hp, max: hp, at: 0, shot: 2.6, cast: R.o.skill ? D.SKILLS[R.o.skill].first : Infinity, road, off: 0 }; R.ents.push(R.boss); hint(road ? tr`Né giấy, gọi đúng người!` : tr`Né hết giấy nó ném!`, 2.5); beep(110, .6, 'sawtooth', .05, 90); say(R.boss, b.say, 3); }
   }
   // Vehicles from behind mostly pick the rider's line, but never one already taken by another vehicle.
   function aimX(v) { const busy = R.ents.filter(e => e.t === 'over' && e.z < 6).map(e => e.x); let x = v.aim ? clamp(R.x, -.74, .74) : v.x; if (busy.some(b => Math.abs(b - x) < .55)) x = busy[0] > 0 ? -.6 : .6; return x; }
@@ -943,7 +946,7 @@
     R.o = { ...next, life: Math.max(3, Math.round(R.pow * G.keep)) }; const p = plan(R.o), turns = R.o.map ? [] : corners(R.o, p.ev), on = q => ({ ...q, s: q.s + R.base }); // the road is planned for the hearts the rider has by now
     Object.assign(R, { ...p, ev: p.ev.map(on) }); R.turns.push(...turns.map(on)); shape(); hudAt = 0;
     const { clk, fuel, coins, hits, wrongs, won, right, wear, sky } = R; // the checkpoint. own: hearts that come from upgrades and the rider, counted again on the next try
-    save.point = { n: o.n, done: R.legs.slice(0, R.leg).map(q => ({ cust: q.cust, jobs: q.jobs })), pow: R.pow, own: save.up.box + rider().hp, shield: R.shield, extra: R.extra, has: { clk, fuel, coins, hits, wrongs, won, right, wear, sky } }; persist();
+    save.point = { n: o.n, done: R.legs.slice(0, R.leg).map(q => ({ cust: q.cust, jobs: q.jobs })), pow: R.pow, own: vigor(), shield: R.shield, extra: R.extra, has: { clk, fuel, coins, hits, wrongs, won, right, wear, sky } }; persist();
   }
   function rideOn() { // the three step aside
     const e = R.served; R.stay = 0; e.dead = 1; e.ids.forEach((id, i) => { if (id) R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: e.z + .5, fly: i ? 1.2 : -1.2, soft: 1, a: 0, y: 0, dw: .46 * girth(id) }); });
@@ -1143,7 +1146,7 @@
         sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : heroPic()])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : run.late ? tr`Trễ giờ rồi!` : tr`Hết ❤️ rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : run.late ? tr`Đồ nguội hết, khách hủy đơn. Thử lại nha!` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
           ${wall ? `<div class="kv"><span>${tr`❤️ của bạn`}</span><b class="neg">${R.pow}</b></div><div class="kv"><span>${tr`Cần có`}</span><b>${R.pz.need}</b></div><div class="kv"><span>${tr`Đã chọn`}</span><b style="white-space:normal;text-align:right">${R.path.join(', ')}</b></div><p class="q">${tr`Các bảng vẫn y như cũ. Thử đổi một lựa chọn xem!`}</p>` : ''}
           <button class="btn" id="again">${again(run.o)}</button><button class="btn line" id="give">${tr`Về nhà`}</button></div>`);
-        $('again').onclick = () => cut(() => run.o.crew ? phone(run.o.n) : startRide(run.o)); $('give').onclick = () => cut(home0);
+        $('again').onclick = () => cut(() => run.o.crew && run.o.n > 4 ? phone(run.o.n) : startRide(run.o)); $('give').onclick = () => cut(home0);
       }, 900); return;
     }
     const o = R.o, right = R.got === o.cust, first = o.n >= save.level, rows = [], face = `<img class="cust" alt="" src="${A.url(A.src['c_' + R.got])}">`;
@@ -1162,7 +1165,7 @@
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
       sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[R.hits ? tr`bị va chạm` : '', R.wrongs ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again(o) : first ? tr`Về phòng trọ` : next ? tr`Tới level ${o.n + 1}` : tr`Về nhà`}</button></div>`);
-      $('ok').onclick = () => right && first && o.n > 1 ? night(o.n) : cut(() => !right ? (o.crew || o.hidden ? phone(o.n) : startRide(o)) : home(next ? o.n + 1 : o.n));
+      $('ok').onclick = () => right && first && o.n > 1 ? night(o.n) : cut(() => !right ? (o.crew && o.n > 4 || o.hidden ? phone(o.n) : startRide(o)) : home(next ? o.n + 1 : o.n));
     };
     R.bubbles = [];
     chat.forEach((c, i) => setTimeout(() => { if (!run.closed) { run.bubbles = [{ e: c[0], t: c[1], d: 9 }]; beep(i ? 420 : 600, .08, 'triangle', .05); } }, 150 + i * 1900));
@@ -1517,7 +1520,7 @@
     else if (e.t === 'job') {
       const j = D.JOBS[e.k], how = howOf(e), x1 = e.thin ? 1.06 * THIN : 1.06, duo = e.mate && !e.mate.dead;
       if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .3, e.z + .5, '#ffcf33'); if (slotted(e) && how !== 'gap' && !e.id && !e.tried) { const c = slotX(e); strip(c - .15, c + .15, e.z - .5, e.z + .6, '#3fdc6a'); } if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
-      if (e.done || e.skip) return; if (!e.id && !aside(e) && !(e.top && duo) && e.z > 0) { const f = P(0, .1, e.z - .2), n = !e.mate ? D.JOB.hurt : duo && !e.mate.done ? D.JOB.hurt2 * 2 : D.JOB.hurt2; tops.push(() => power(n, f[0], f[1], clamp(48 * f[2], 18, 30))); }
+      if (e.done || e.skip) return; if (!e.id && !aside(e) && !(e.top && duo) && e.z > 0) { const f = P(0, .1, e.z - .2), n = !e.mate ? R.o.hurt || D.JOB.hurt : duo && !e.mate.done ? D.JOB.hurt2 * 2 : D.JOB.hurt2; tops.push(() => power(n, f[0], f[1], clamp(48 * f[2], 18, 30))); }
       const p = P(aside(e) ? e.x : 0, .95, e.z), s = clamp(48 * p[2], 18, 27) * (e.mate ? .82 : 1), low = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : 0), calling() ? FOOT + s * (low ? 2.7 : 1.25) : 0), t = e.id ? '' : aside(e) ? '❤️⛽ ' + wording(j, R.o) : wording(j, R.o); // what is wrong, until someone takes it. A heart and a pump in front: a bonus, not in the way. Yellow too, but not on the last five levels
       if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, aside(e) && tier(R.o) < 3 ? '#ffdc84' : '#fffdee')); }
     }
