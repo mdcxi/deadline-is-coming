@@ -727,7 +727,7 @@
     if (R.did.length === R.pz.jobs.length) R.pz.open = 1;
     R.ents.forEach(q => { if (q.t === 'over') q.dead = 1; });
     if (w.coins) R.coins += w.coins; hint(w.go, 1.8); beep(420, .35, 'triangle', .06, e.k === 'up' ? 900 : 180);
-    if (e.k === 'down') { const s = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'hole', way: 1, x: -s * .45, z: 11, born: -9 }, { t: 'e', way: 1, k: 'cart', x: s * .4, x0: s * .4, z: 20, req: R.pow + 3, ph: 0, born: -9 }); }
+    if (e.k === 'down') { const s = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'hole', way: 1, x: hug(-s, .84), z: 11, born: -9 }, { t: 'e', way: 1, k: 'cart', x: hug(s, D.KINDS.cart.dw), x0: hug(s, D.KINDS.cart.dw), z: 20, req: R.pow + 3, ph: 0, born: -9 }); }
   }
   function openGate(e, last) { // someone was sent to the gate: the right person opens it, anyone else is soon back. last: the rider is already there, so it opens at once
     if (!e.id || !last && ran(e) < 1) return; const L = e.k === 'fuel' ? D.PUMP : D.LOCKS[e.lock], id = e.id;
@@ -798,10 +798,12 @@
   function spawn(v, z = FAR) {
     const n = R.ents.length; place(v, z); gid++; for (const e of R.ents.slice(n)) { e.gid = gid; e.born = z < FAR - 3 && z > 0 ? R.t : -9; }
   }
+  // An obstacle on the left or right stands against the edge of the road, so nobody slips by on the outside; the others stand in the middle. wide = how wide it is drawn, walk = how far it wanders
+  const beside = x => Math.abs(x) > .2, hug = (x, wide, W = 1, walk = 0) => beside(x / W) ? Math.sign(x) * (W - wide / 2 - walk) : x * .4;
   function place(v, z) {
-    if (v.t === 'e') { const k = D.KINDS[v.k]; R.ents.push({ t: 'e', k: v.k, x: v.x, z, req: v.req, ph: R.r() * 6, x0: v.x }); }
+    if (v.t === 'e') { const k = D.KINDS[v.k], W = thin(R.dist + z), walk = beside(v.x / W) ? Math.min(k.walk || 0, .08) : k.walk || 0, x = hug(v.x, k.dw, W, walk); R.ents.push({ t: 'e', k: v.k, x, z, req: v.req, ph: R.r() * 6, x0: x, walk }); }
     else if (v.t === 'horde') for (let i = 0; i < v.n; i++) R.ents.push({ t: 'e', k: 'bot', x: clamp(v.x + (i % 3 - 1) * .34 + R.r() * .06, -.88, .88), z: z + Math.floor(i / 3) * 2.2, req: 1, ph: R.r() * 6, x0: 0, mute: i });
-    else if (v.t === 'hole') R.ents.push({ t: 'hole', x: v.x, z });
+    else if (v.t === 'hole') R.ents.push({ t: 'hole', x: hug(v.x, .84, thin(R.dist + z)), z });
     else if (v.t === 'wx') { const w = D.WEATHER[R.o.wx]; R.sky = R.o.wx; R.flash = 1; hint(w.say, 3.2); beep(140, .5, 'sawtooth', .04, 80); }
     else if (v.t === 'pow') { R.ents.push({ t: 'pow', z, g: v.g, x: 0 }); }
     else if (v.t === 'job') {
@@ -971,10 +973,10 @@
     for (const e of R.ents) {
       if (e.dead) continue; if (e.f > 0) e.f -= dt;
       if (e.t === 'e') {
-        const k = D.KINDS[e.k]; e.z -= R.sp * (1 - k.v / KV) * dt; if (k.walk) e.x = clamp(e.x0 + Math.sin(R.t * 1.3 + e.ph) * k.walk, -.9, .9);
+        const k = D.KINDS[e.k]; e.z -= R.sp * (1 - k.v / KV) * dt; if (e.walk) e.x = clamp(e.x0 + Math.sin(R.t * 1.3 + e.ph) * e.walk, -.9, .9);
         if (!e.said && e.z < 17 && !e.mute) { e.said = 1; murmur(e, pick(Math.random, k.say)); }
         if (R.pow >= e.req) { if (near(e, k.w, k.alive ? 1.3 : .7)) defeat(e, k); }
-        else if (near(e, k.w, .4) && R.inv <= 0) { const hits = R.hits; crash(e, tr`Cần ❤️ ${e.req}!`); if (R.state !== 'ride') return; if (R.hits > hits) R.buff.broken = 4; defeat(e, { ...k, coin: 0 }); }
+        else if (near(e, k.w, .4) && R.inv <= 0) { const hits = R.hits; crash(e); if (R.state !== 'ride') return; if (R.hits > hits) R.buff.broken = 4; defeat(e, { ...k, coin: 0 }); }
       } else if (e.t === 'hole') { e.z -= R.sp * dt; if (!e.hit && (!R.way || e.way) && Math.abs(e.x - R.x) < .42 && Math.abs(e.z) < .5) { e.hit = 1; R.slow = 1; R.coins = Math.max(0, R.coins - 1); pop('💵 −1', R.x, 0, '#ffb3a8', .9); beep(120, .15, 'square', .05); } }
       else if (e.t === 'light') {
         e.z -= R.sp * dt;

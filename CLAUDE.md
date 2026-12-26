@@ -46,6 +46,8 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 **The tutorial hand** is always the UI kit hand, cream with a blue cuff, in `HAND` in `art.js` and shown with the class `.hand`. Use it for every new tutorial, not the white hand of LastZ (the user's choice).
 
+**Where obstacles stand:** against the left or right edge of the road, or in the middle (`hug`, called when they appear), never with a gap at the edge the rider could slip through; the ones that walk wander less at the edge.
+
 **Level 1 is laid by hand** (`spots`, `boards`, `foes`): one obstacle, one pair of boards, one more obstacle and the three people, no roadblock; it is for getting used to the game. It cannot be lost (`safe`): a crash leaves at least one heart, there is no being late, and a wrong person only leaves until the right one is chosen. Its deadline (`time: 180`, 12:00) is far off on purpose, so nobody is late. During the lessons the customer's description shows only in the lesson. Keep the first obstacle before the first boards, `tut` relies on it.
 
 **Balance:** `need` (share of the best possible hearts the roadblock asks for), `life` (hearts at the start, else `HP`), `time`, `red`, `gap` in `LEVELS`. Aim for a new player winning about 95% of the first tries on level 1 and 70 to 80% on the hardest, with an easier level after each boss; the hard part is the third star. Running out of time loses the level at once (`R.late`), so leave a new player 8 or more minutes to spare. `askAgain` gives a second try after the first wrong person at the finish. `save.lost` counts losses in a row per level and `helped` turns them into extra hearts and minutes. Nobody overtakes near the finish or a boss.
