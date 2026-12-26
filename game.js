@@ -348,9 +348,10 @@
   const cv = $('cv'), ctx = cv.getContext('2d');
   function resize() { const b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; if (R && R.state !== 'home') seat(b); }
   let FOOT = 0; // where the helpers end on screen
+  const underHud = () => { const y = $('hud').getBoundingClientRect().bottom - cv.getBoundingClientRect().top || 165; $('ride').style.setProperty('--hud', y + 'px'); return y; }; // where the map, clock and petrol end; measured again when needed, as they are still empty at first
   function seat(b) { // the helpers stand right above the job they are for: over the houses, never over the job or its label, even one still far off behind a gate
-    view(); const s = sc(D.JOB.near + D.WAY.at), hud = $('hud').getBoundingClientRect().bottom - b.top || 165, foot = hy + (py - hy) * s - .95 * half * s - 26;
-    $('ride').style.setProperty('--hud', hud + 'px'); $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + 122)) + 'px');
+    view(); const s = sc(D.JOB.near + D.WAY.at), hud = underHud(), foot = hy + (py - hy) * s - .95 * half * s - 26;
+    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + 122)) + 'px');
   }
   window.addEventListener('resize', resize);
 
@@ -397,19 +398,19 @@
     const slim = s => o.beats && o.n > 10 && chase.some(h => s > h * L - 4 && s < h * L + 44) ? { ...o, kinds: o.kinds.filter(k => D.KINDS[k].w < .27) } : o; // nothing wide where a chaser comes through: there has to be room to dodge both
     const boards = fixed.filter(f => f.t === 'pow'), power = x => runPath(pz.g, pz.best.slice(0, boards.filter(b => b.s < x).length), HP(o));
     for (const [s, k, q, x] of o.foes || []) ev.push({ s, t: 'e', k, req: q === 99 ? power(s) + 5 : q, x });
-    let s = o.foes ? L : 26;
+    let s = o.foes ? L : 26, rest = 0; // rest: the last thing was a pothole or too strong to hit, so the next one is weak; hitting a strong one ends the ride
     while (s < L - 26) { // leave the last stretch free for spotting the customer
       const f = free(s); if (f !== s) { s = f; continue; }
       const q = r();
       if (q < o.bots) ev.push({ s, t: 'horde', n: 1 + Math.floor(r() * 2), x: r() * 1.2 - .6 });
-      else if (q > 1 - (o.holes || .07) && o.n > 1) ev.push({ s, t: 'hole', x: r() * 1.4 - .7 });
-      else { const p = power(s), req = Math.max(1, Math.round(r() < o.red ? p + 1 + r() * p * .4 : p * (.3 + r() * .6))); ev.push({ s, t: 'e', k: kindFor(r, slim(s), req), req, x: r() * 1.4 - .7 }); }
+      else if (q > 1 - (o.holes || .07) && o.n > 1) { ev.push({ s, t: 'hole', x: r() * 1.4 - .7 }); rest = 1; }
+      else { const p = power(s), hard = r() < o.red && !rest, req = Math.max(1, Math.round(hard ? p + 1 + r() * p * .4 : p * (o.n > 10 ? .15 + r() * .35 : .3 + r() * .6))); ev.push({ s, t: 'e', k: kindFor(r, slim(s), req), req, x: r() * 1.4 - .7 }); rest = hard; }
       s += o.gap * (o.beats ? 1.1 - .3 * s / L : 1) + r() * 4; // the waves get thicker towards the end
     }
     if (o.boss && !o.beats) ev.push({ s: L * .84, t: 'boss' });
     for (const p of [...(o.hunts || []), ...chase]) ev.push({ s: p * L, t: 'hunt' });
     if (o.debt && !o.leg) ev.push({ s: st.debt ? st.debt * L : mid + FAR + 4, t: 'debt' }); // shows up only after the middle board is behind
-    const wide = x => o.beats && o.n > 10 && ev.some(e => e.t === 'e' && D.KINDS[e.k].w > .27 && e.req > power(e.s) && e.s > x + 5 && e.s < x + 26); // an overtaker would draw level just where a wide one leaves a single gap
+    const wide = x => ev.some(e => e.t === 'e' && D.KINDS[e.k].w > .27 && e.req > power(e.s) && e.s > x + 5 && e.s < x + 26); // an overtaker would draw level just where a wide one leaves a single gap
     if (o.over) for (let p = L * (.08 + r() * .06); p < Math.min(L * .9, L - 62); p += V * (o.rush ? 5 + r() * 4 : 9 + r() * 6)) if (!fixed.some(f => f.t !== 'crate' && f.t !== 'light' && f.s > p + 8 && f.s < p + 30) && !wide(p) && !(o.boss && !o.beats && p > L * .84 - 84)) ev.push({ s: p, t: 'over', k: pick(r, Object.keys(D.OVERTAKE)), aim: r() < .7, x: r() * 1.4 - .7 });
     ev.sort((a, b) => a.s - b.s);
     return { ev, r, pz };
@@ -475,7 +476,7 @@
   function tut() {
     const G = D.GUIDE, hp = () => power(...lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
     if (R.tut === 1) { R.tut = 2; say3([G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
-    else if (R.tut === 2 && R.t > 1) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5) }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
+    else if (R.tut === 2 && R.t > 1) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5), mid: 1 }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
     else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.heart, { aim: hp }], [G.foe, { aim: () => { ent(e); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
     else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].add > e.g[1].add ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
       say3([G.board, { aim: () => { ent(e); me(); } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
@@ -510,7 +511,7 @@
   addEventListener('keydown', e => { if (queue.length && [' ', 'Enter'].includes(e.key)) { e.preventDefault(); nextTalk(); } });
   const wanted = o => tr`<b class="ask">VỊ KHÁCH CẦN GIAO</b>` + (o.gossip ? heard(R.tips) : clues(o)); // who to look for at the finish: habits only, never the name or the looks
   let hintT = 0;
-  function hint(t, s = 2) { $('hint').innerHTML = icons(t); $('hint').classList.add('on'); $('hint').classList.toggle('top', t.includes('class="ask"')); clearTimeout(hintT); hintT = setTimeout(hush, s * 1000); }
+  function hint(t, s = 2) { $('hint').innerHTML = icons(t); $('hint').classList.add('on'); const top = t.includes('class="ask"'); if (top) underHud(); $('hint').classList.toggle('top', top); clearTimeout(hintT); hintT = setTimeout(hush, s * 1000); }
   function hush() { $('hint').classList.remove('on'); }
 
   const murmur = (e, t, d) => { if (!R.bubbles.length && Math.random() < .35) say(e, t, d); }; // small talk from the street: now and then, one at a time
@@ -596,12 +597,12 @@
   }
   const OUCH = () => [tr`Không sao... chắc vậy!`, tr`Ui, cái lưng của tui!`, tr`Đau hơn bị HR từ chối!`, tr`Fix sau, giao trước!`];
   const mend = n => { R.pow = Math.max(1, R.pow + n); };
-  const bump = () => Math.min(R.pow, Math.max(1, Math.round(R.pow * .25 * (1 - save.up.dmg * .25)))); // hearts lost in a crash
+  const bump = n => Math.min(R.o.safe ? R.pow - 1 : R.pow, Math.max(1, Math.round((n || R.pow * .25) * (1 - save.up.dmg * .25)))); // hearts lost in a crash: the number on an obstacle (n), so a stronger one ends the ride unless the gym softens it; a quarter for things without a number
   function crash(e, why) {
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
     if (R.shield > 0) { ring(R.x, .3, 0, '#78dcff', 1); puff(R.x, .3, 0, 10, { s: 'glass', me: 1, c: ['#78dcff', '#c8f1ff'], v: 1.1 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
-    R.slow = 1.2; R.hits++; const lost = R.o.safe ? Math.min(bump(), R.pow - 1) : bump(); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
+    R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
     say({ x: R.x, z: 0, h: .695 }, OUCH()[R.hits % OUCH().length], 1.4);
@@ -801,7 +802,7 @@
   // An obstacle on the left or right stands against the edge of the road, so nobody slips by on the outside; the others stand in the middle. wide = how wide it is drawn, walk = how far it wanders
   const beside = x => Math.abs(x) > .2, hug = (x, wide, W = 1, walk = 0) => beside(x / W) ? Math.sign(x) * (W - wide / 2 - walk) : x * .4;
   function place(v, z) {
-    if (v.t === 'e') { const k = D.KINDS[v.k], W = thin(R.dist + z), walk = beside(v.x / W) ? Math.min(k.walk || 0, .08) : k.walk || 0, x = hug(v.x, k.dw, W, walk); R.ents.push({ t: 'e', k: v.k, x, z, req: v.req, ph: R.r() * 6, x0: x, walk }); }
+    if (v.t === 'e') { const k = D.KINDS[v.k], W = thin(R.dist + z); if (k.w > .27 && !v.mid && !beside(v.x / W)) v.x = (v.x < 0 ? -.3 : .3) * W; /* wide ones never in the middle, a touch can end the ride */ const walk = beside(v.x / W) ? Math.min(k.walk || 0, .08) : k.walk || 0, x = hug(v.x, k.dw, W, walk); R.ents.push({ t: 'e', k: v.k, x, z, req: v.req, ph: R.r() * 6, x0: x, walk }); }
     else if (v.t === 'horde') for (let i = 0; i < v.n; i++) R.ents.push({ t: 'e', k: 'bot', x: clamp(v.x + (i % 3 - 1) * .34 + R.r() * .06, -.88, .88), z: z + Math.floor(i / 3) * 2.2, req: 1, ph: R.r() * 6, x0: 0, mute: i });
     else if (v.t === 'hole') R.ents.push({ t: 'hole', x: hug(v.x, .84, thin(R.dist + z)), z });
     else if (v.t === 'wx') { const w = D.WEATHER[R.o.wx]; R.sky = R.o.wx; R.flash = 1; hint(w.say, 3.2); beep(140, .5, 'sawtooth', .04, 80); }
