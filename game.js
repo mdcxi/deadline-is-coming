@@ -360,6 +360,7 @@
   function puzzle(o) {
     const r = rng(o.id + 'puzzle'), W = D.POWER, best = o.boards ? o.boards.map(b => b[0] > b[1] ? 0 : 1) : [], many = Math.max(3, (o.beats || []).filter(b => b === 'pow').length);
     const g = o.boards ? o.boards.map(b => b.map(W)) : Array.from({ length: many }, (_, i) => { const a = 4 + Math.min(i, 4) + Math.floor(r() * 4), b = r() < .5 ? -1 - Math.floor(r() * 3) : 1 + Math.floor(r() * (a - 2)), left = r() < .5; best.push(left ? 0 : 1); return left ? [W(a), W(b)] : [W(b), W(a)]; });
+    if (o.spots && !o.spots.some(q => q[1] === 'wall')) return { g, need: 0, best, open: 1 }; // no roadblock at the end
     return { g, need: o.beats && !o.beats.includes('wall') ? 0 : Math.floor(runPath(g, best, HP(o)) * o.need), best, wall: pick(r, Object.keys(D.WALLS)) };
   }
   const mixed = o => !!o.beats && o.beats.includes('pow'), HP = o => o.life || (mixed(o) ? 3 : o.crew ? 5 : 2); // hearts at the start: crew levels have no heart boards to grow from
@@ -449,7 +450,7 @@
     queue = []; const pt = o.leg ? point(o.n) : null; if (pt) o = { ...o, life: Math.max(3, Math.round(pt.pow * D.DROP.keep)) };
     newRide(o, plan(o)); if (pt) Object.assign(R, pt.has, { pow: Math.max(1, pt.pow - pt.own) + save.up.box + rider().hp + helped(o), shield: Math.max(pt.shield, save.up.hat), extra: pt.extra + helped(o) * 2 }); chat(); // as it was at the checkpoint, with anything bought since
     hideSheet(); show('ride'); resize(); hudAt = 0; hush(); $('buffs').innerHTML = ''; $('plan').classList.remove('on'); hud();
-    const go = () => { const h = helped(o); if (o.n === 1 && save.level < 2) R.tut = !save.met.ride ? 1 : !save.met.end ? 5 : 0; if (R.tut === 1) R.ev = R.ev.filter(v => v.t !== 'e' || v.s > 40); if (h || R.tut !== 1) hint(h ? tr`<b class="ask">+${h} ❤️ +${h * 2} phút</b>Cả xóm tiếp sức cho bạn!` : o.tip, 4); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
+    const go = () => { const h = helped(o); if (o.n === 1 && save.level < 2) R.tut = !save.met.ride ? 1 : !save.met.end ? 5 : 0; if (R.tut === 1) R.ev = R.ev.filter(v => v.t !== 'e' || v.s > 40); if (h) hint(tr`<b class="ask">+${h} ❤️ +${h * 2} phút</b>Cả xóm tiếp sức cho bạn!`, 4); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
     if (o.crew || o.hidden) startCard(o, go); else go();
   }
   // The helpers introduce themselves as in FarmOnline: a round portrait and a speech bubble while the street waits. queue: [who, text, to tap].
@@ -600,7 +601,7 @@
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
     if (R.shield > 0) { ring(R.x, .3, 0, '#78dcff', 1); puff(R.x, .3, 0, 10, { s: 'glass', me: 1, c: ['#78dcff', '#c8f1ff'], v: 1.1 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
-    R.slow = 1.2; R.hits++; const lost = bump(); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
+    R.slow = 1.2; R.hits++; const lost = R.o.safe ? Math.min(bump(), R.pow - 1) : bump(); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
     say({ x: R.x, z: 0, h: .695 }, OUCH()[R.hits % OUCH().length], 1.4);
@@ -906,9 +907,9 @@
     }
     move(dt); if (R.o.crew) arrive(); hud();
     if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; if (!R.tut) hint(wanted(o), 12); } // once the roadblock is gone, so nothing covers it
-    if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && !R.wrong) askAgain(got); else if (got === o.cust && R.legs[R.leg + 1]) handOver(); else { R.got = got; finish(true); } }
+    if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && (!R.wrong || o.safe)) askAgain(got); else if (got === o.cust && R.legs[R.leg + 1]) handOver(); else { R.got = got; finish(true); } }
     const left = o.time + R.extra - R.clk; if (left < D.HURRY && !R.warned && !R.asked) { R.warned = 1; hint(`<b class="ask">${tr`Sắp trễ giờ!`}</b>`, 1.6); }
-    if (left < 0 && R.state === 'ride') { R.late = 1; finish(false); }
+    if (left < 0 && R.state === 'ride' && !o.safe) { R.late = 1; finish(false); }
   }
   const gone = () => R.dist - R.base, togo = () => R.base + R.o.len - R.dist; // how far on the way to this customer, and what is left of it
   // Several orders on one ride: the right customer has theirs, and the same street goes on to the next one with new jobs, new clues and a new deadline.
