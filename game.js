@@ -135,7 +135,7 @@
     sel = Math.min(n || sel || save.level, save.level, LAST); idle(); show('home'); hideSheet(); resize();
     $('hcash').textContent = cash(save.money);
     $('wing').innerHTML = `<b>LEVEL ${sel}</b><span>${D.LEVELS[sel - 1].name}</span>`;
-    $('lv').innerHTML = D.LEVELS.map((l, i) => { const k = i + 1, lock = k > save.level; return `<button data-lv="${k}" class="${k === sel ? 'on' : ''}" ${lock ? 'disabled' : ''} aria-label="Level ${k}${lock ? ', chưa mở' : ''}"><b>${k}</b>${l.boss && !save.stars[k] ? '<span class="st">BOSS</span>' : starRow(save.stars[k] || 0)}</button>`; }).join('');
+    $('lv').innerHTML = D.LEVELS.map((l, i) => { const k = i + 1, lock = k > save.level; return `<button data-lv="${k}" class="${k === sel ? 'on' : ''}" ${lock ? 'disabled' : ''} aria-label="Level ${k}${lock ? ', chưa mở' : ''}"><b>${k}</b>${lock ? '<i class="lock"></i>' : l.boss && !save.stars[k] ? '<span class="st">BOSS</span>' : starRow(save.stars[k] || 0)}</button>`; }).join('');
     const first = save.level < 2; // the very first visit only shows the road and Play
     $('home').classList.toggle('first', first); $('play').textContent = 'PLAY'; $('mailb').classList.toggle('new', save.level - 1 > save.read);
     $('pay').hidden = !!save.rent; $('pay').className = save.money >= D.RENT ? 'ok' : ''; $('pay').innerHTML = `Đóng trọ<b>${cash(D.RENT)}</b>`; // grey until there is enough money
@@ -772,7 +772,7 @@
     if (!ok) { // lost: same order, same boards, try another way
       const run = R, w = D.WALLS[R.pz.wall]; beep(200, .3, 'triangle', .07, 90);
       setTimeout(() => { if (R !== run) return;
-        sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : 'hero' + R.wear])}"><h2>${wall ? 'Không đủ ❤️!' : 'Hết ❤️ rồi!'}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : 'Nằm bẹp dí như cái CV bị từ chối.'}</p>
+        sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : 'hero' + R.wear])}"><h2 class="bad">${wall ? 'Không đủ ❤️!' : 'Hết ❤️ rồi!'}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : 'Nằm bẹp dí như cái CV bị từ chối.'}</p>
           ${wall ? `<div class="kv"><span>❤️ của bạn</span><b class="neg">${R.pow}</b></div><div class="kv"><span>Cần có</span><b>${R.pz.need}</b></div><div class="kv"><span>Đã chọn</span><b style="white-space:normal;text-align:right">${R.path.join(', ')}</b></div><p class="q">Các bảng vẫn y như cũ. Thử đổi một lựa chọn xem!</p>` : ''}
           <button class="btn" id="again">Chơi lại level ${run.o.n}</button><button class="btn line" id="give">Về nhà</button></div>`);
         $('again').onclick = () => run.o.crew ? phone(run.o.n) : startRide(run.o); $('give').onclick = () => home();
@@ -793,7 +793,7 @@
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
-      sheet(`<div class="in">${face}<h2>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}<p class="q">${line}</p>${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>Tổng</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">Thiếu sao vì: ${[late ? 'giao trễ' : '', R.hits ? 'bị va chạm' : ''].filter(Boolean).join(', ')}.</p>` : ''}` : `<p class="q">${mystery(o) ? 'Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.' : `Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? `Chơi lại level ${o.n}` : first ? 'Về phòng trọ' : next ? `Tới level ${o.n + 1}` : 'Về nhà'}</button></div>`);
+      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}<p class="q">${line}</p>${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>Tổng</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">Thiếu sao vì: ${[late ? 'giao trễ' : '', R.hits ? 'bị va chạm' : ''].filter(Boolean).join(', ')}.</p>` : ''}` : `<p class="q">${mystery(o) ? 'Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.' : `Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? `Chơi lại level ${o.n}` : first ? 'Về phòng trọ' : next ? `Tới level ${o.n + 1}` : 'Về nhà'}</button></div>`);
       $('ok').onclick = () => !right ? (o.crew || o.hidden ? phone(o.n) : startRide(o)) : first ? night(o.n) : home(next ? o.n + 1 : o.n);
     };
     R.bubbles = [];
@@ -812,7 +812,7 @@
   }
   function payRent() { // can be paid early; it falls due after the last level
     const left = LAST - save.level + 1, paid = save.rent || save.money >= D.RENT; if (paid && !save.rent) { save.money -= D.RENT; save.rent = 1; persist(); beep(700, .2, 'triangle', .06, 1200); }
-    sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src.bossRent)}"><h2>${paid ? 'Đóng đủ tiền trọ!' : left > 0 ? 'Chưa đủ tiền trọ' : 'Thiếu tiền trọ!'}</h2><p class="q">${paid ? `Bà Sáu: “${save.late ? 'Đủ rồi hả? Nè, trả lại cái laptop. Cô có lau bụi giùm đó!' : 'Giỏi! Vậy mà cô tưởng con trốn rồi.'}”${left > 0 ? '' : '<br>Bạn đã qua hết 5 level. Chạy lại để gom đủ 3 sao nhé!'}` : left > 0 ? `Còn thiếu ${cash(D.RENT - save.money)}. Hạn đóng: còn ${left} ngày.` : `Bà Sáu: “Thiếu ${cash(D.RENT - save.money)} nữa. Laptop cô vẫn giữ đó nha!”<br>Chạy lại level cũ để kiếm thêm.`}</p><button class="btn" id="ok">${paid || left > 0 ? 'Về nhà' : 'Con xin cảm ơn cô'}</button></div>`);
+    sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src.bossRent)}"><h2${paid ? '' : ' class="bad"'}>${paid ? 'Đóng đủ tiền trọ!' : left > 0 ? 'Chưa đủ tiền trọ' : 'Thiếu tiền trọ!'}</h2><p class="q">${paid ? `Bà Sáu: “${save.late ? 'Đủ rồi hả? Nè, trả lại cái laptop. Cô có lau bụi giùm đó!' : 'Giỏi! Vậy mà cô tưởng con trốn rồi.'}”${left > 0 ? '' : '<br>Bạn đã qua hết 5 level. Chạy lại để gom đủ 3 sao nhé!'}` : left > 0 ? `Còn thiếu ${cash(D.RENT - save.money)}. Hạn đóng: còn ${left} ngày.` : `Bà Sáu: “Thiếu ${cash(D.RENT - save.money)} nữa. Laptop cô vẫn giữ đó nha!”<br>Chạy lại level cũ để kiếm thêm.`}</p><button class="btn" id="ok">${paid || left > 0 ? 'Về nhà' : 'Con xin cảm ơn cô'}</button></div>`);
     $('ok').onclick = () => home();
   }
 
