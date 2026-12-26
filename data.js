@@ -83,11 +83,11 @@ window.DATA = {
   },
   // Levels with `crew` have jobs on the road instead of heart boards: tap a person to send them. After a job done right they sit out the next stop.
   // What the tutorial says besides `hi`.
-  // heart to wrong: the lessons of the first ride (`tut` in game.js). A swipe line stays until the rider has done it.
-  GUIDE: { heart: 'Đây là *❤️ của bạn*. Càng nhiều càng khỏe, hết ❤️ là rớt đơn!', swipe: '*Kéo ngang* màn hình để lái xe!',
-    foe: 'Bạn *ít ❤️ hơn* nó. Đụng vô là *mất ❤️*!', dodge: '*Kéo qua bên kia* để né!',
-    board: 'Bảng *xanh +* thì thêm ❤️, bảng *đỏ −* thì mất ❤️. Chạy qua bên nào, nhận bên đó!', side: '*Kéo qua bảng xanh* để lấy thêm ❤️!',
-    find: 'Tới rồi! Ba người mà chỉ *một người là khách*. Nhớ giao cho *đúng cô* nha!', wrong: 'Giao *sai khách* là *mất thêm 6 phút*. *Trễ giờ là thua*, phải chạy lại!',
+  // heart to wrong: the lessons of the first ride (`tut` in game.js). The ones in capitals stand on the street itself until the rider has done it.
+  GUIDE: { heart: 'Đây là *❤️ của bạn*. Hết ❤️ là rớt đơn!', swipe: 'VUỐT NGANG ĐỂ LÁI!',
+    foe: 'Bạn *ít ❤️ hơn* nó. Đụng vô là *mất ❤️!*', dodge: 'NÉ ĐI!',
+    board: '*Xanh +* được thêm ❤️, *đỏ −* bị trừ. Qua bên nào nhận bên đó!', side: 'QUA BẢNG XANH!',
+    find: 'Ba người, chỉ *một người là khách*. Nhìn kỹ rồi hẵng giao!', wrong: 'Giao *sai khách* mất *6 phút*. *Trễ giờ là thua*, chạy lại!',
     call: 'Có chuyện rồi! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy bảng ❤️⛽ bên lề không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
     gossip: 'À mà ai giúp đúng việc sẽ mách một điều về khách. Đủ ba điều là đoán ra liền!' },
   // hi: how they introduce themselves the first time (`meet` in LEVELS). no: what they say about a job that is not theirs and has no line of its own.

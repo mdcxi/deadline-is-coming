@@ -432,16 +432,21 @@
     const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('time').classList.toggle('look', !!(q && q[3] && q[3].clock));
     if (!q) { if (R && R.state === 'talk') R.state = 'ride'; return; }
     const [who, text, want, L] = q; if (L && L.ok && L.ok(L)) { queue.shift(); return chat(); } asked = performance.now(); box.classList.toggle('tut', !!L); box.classList.toggle('point', !!want || !!(L && L.ok)); team();
-    box.innerHTML = `<i style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></i><div><b>${D.CREW[who].n}</b><p>${icons(clue(text))}</p>${want || L && L.ok ? '' : `<small>${tr`Chạm để tiếp tục`}</small>`}</div>${L && L.ok ? swipe(L.way()) : ''}`; beep(560, .09, 'triangle', .05, 820);
+    if (L) { // a command stands on the street in capitals, with the hand; anything to explain is said by the black cat beside the note
+      box.innerHTML = L.ok ? `<strong${L.way() ? '' : ' class="mid"'}>${text}</strong>${swipe(L.way())}` : `<img alt="" src="${A.src[who]}"><div><p>${icons(clue(text))}</p><small>${tr`Chạm để tiếp tục`}</small></div>`;
+      return beep(L.ok ? 700 : 560, .09, 'triangle', .05, L.ok ? 1100 : 820);
+    }
+    box.innerHTML = `<i style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></i><div><b>${D.CREW[who].n}</b><p>${icons(clue(text))}</p>${want ? '' : `<small>${tr`Chạm để tiếp tục`}</small>`}</div>`; beep(560, .09, 'triangle', .05, 820);
     if (want) { const b = $('team').querySelector(`[data-id="${want}"]`); if (b) b.insertAdjacentHTML('beforeend', HAND); }
   }
   function nextTalk() { if (!queue.length || queue[0][2] || queue[0][3] && (queue[0][3].ok || performance.now() - asked < 350)) return; queue.shift(); chat(); } // a finger still busy steering does not skip a lesson
-  function swipe(d) { const p = P(R.x, .1, 0), w = half * .62; return `<span class="swipe${d ? '' : ' both'}" style="left:${p[0] + d * w / 2}px;top:${p[1]}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
-  // The first ride: whose heart that is, how to steer, then the first obstacle, the first boards and the people at the finish, each when it is close.
+  function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1); return `<span class="swipe${d ? '' : ' both'}" style="left:${p[0] + d * w / 2}px;top:${Math.min(p[1] + 112, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
+  // The first ride: standing still until the first swipe, then whose heart that is, the first obstacle, the first boards and the people at the finish, each when it is close.
   function tut() {
-    const G = D.GUIDE, me = () => { const p = P(R.x, .62, 0); return [p[0], p[1] - 4, 46]; }, say3 = (...l) => talk(...l.map(([t, L]) => ['curl', t, 0, L]));
-    if (R.tut === 1 && R.t > .7) { R.tut = 2; say3([G.heart, { aim: () => [me()] }], [G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
-    else if (R.tut === 2) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5) }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
+    const G = D.GUIDE, me = () => { const p = P(R.x, .62, 0); return [p[0], p[1] - 4, 46]; }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
+    if (R.tut === 1) { R.tut = 2; say3([G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
+    else if (R.tut === 2 && R.t > 1) { R.tut = 2.5; say3([G.heart, { aim: () => [me()] }]); }
+    else if (R.tut === 2.5) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5) }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
     else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.foe, { aim: () => { const p = P(e.x, 0, e.z), u = seen(D.KINDS[e.k].dw, e.z) * half * p[2]; return [me(), [p[0], p[1] - u * .55, Math.max(50, u * .85)]]; } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
     else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].add > e.g[1].add ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
       say3([G.board, { aim: () => { const a = P(-1, 0, e.z), b = P(1, .82, e.z); return [[a[0] - 6, b[1] - 6, b[0] - a[0] + 12, a[1] - b[1] + 12]]; } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
@@ -1420,7 +1425,7 @@
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!R) return;
     const L = R.state === 'talk' && queue[0] && queue[0][3]; // the street waits, but this one is about steering
-    if (L && L.ok) { const d = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0); if (d) R.tx = clamp(R.tx + d * dt * 2.3, -.86, .86); R.x += (R.tx - R.x) * Math.min(1, dt * 16); if (L.ok(L)) { queue.shift(); chat(); } }
+    if (L && L.ok) { R.sway += dt * 1.2; const d = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0); if (d) R.tx = clamp(R.tx + d * dt * 2.3, -.86, .86); R.x += (R.tx - R.x) * Math.min(1, dt * 16); if (L.ok(L)) { queue.shift(); chat(); } }
     // split the real frame time evenly: every frame moves exactly as far as the time it stays on screen
     if (R.state === 'ride') pace(dt);
     const run = dt * D.PACE * (R.state === 'ride' ? R.tempo : 1), n = Math.max(1, Math.ceil(run / STEP - .05)), h = run / n;

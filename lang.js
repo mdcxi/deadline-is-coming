@@ -2,14 +2,14 @@
 // A text missing here simply stays Vietnamese. {0}, {1} are values filled in by the game; *word* is a highlighted clue.
 {
   const EN = {
-    'Tới rồi! Ba người mà chỉ *một người là khách*. Nhớ giao cho *đúng cô* nha!': 'Here we are! Three people, but only *one ordered*. Make sure it goes to *me*!',
-    'Giao *sai khách* là *mất thêm 6 phút*. *Trễ giờ là thua*, phải chạy lại!': 'The *wrong person* costs you *6 more minutes*. *Run out of time and you lose*!',
-    'Đây là *❤️ của bạn*. Càng nhiều càng khỏe, hết ❤️ là rớt đơn!': 'These are *your ❤️*. More makes you stronger. At zero, the order is lost!',
-    '*Kéo ngang* màn hình để lái xe!': '*Drag sideways* to steer!',
-    'Bạn *ít ❤️ hơn* nó. Đụng vô là *mất ❤️*!': 'You have *fewer ❤️* than this. Hit it and you *lose ❤️*!',
-    '*Kéo qua bên kia* để né!': '*Drag to the other side* to dodge!',
-    'Bảng *xanh +* thì thêm ❤️, bảng *đỏ −* thì mất ❤️. Chạy qua bên nào, nhận bên đó!': '*Blue +* boards add ❤️, *red −* boards take ❤️. You get the side you ride through!',
-    '*Kéo qua bảng xanh* để lấy thêm ❤️!': '*Drag to the blue board* for more ❤️!',
+    'Ba người, chỉ *một người là khách*. Nhìn kỹ rồi hẵng giao!': 'Three people, only *one ordered*. Look closely first!',
+    'Giao *sai khách* mất *6 phút*. *Trễ giờ là thua*, chạy lại!': '*Wrong person*: *6 minutes* lost. *Late means you lose*!',
+    'Đây là *❤️ của bạn*. Hết ❤️ là rớt đơn!': 'These are *your ❤️*. At zero, the order is lost!',
+    'VUỐT NGANG ĐỂ LÁI!': 'SWIPE TO STEER!',
+    'Bạn *ít ❤️ hơn* nó. Đụng vô là *mất ❤️!*': 'You have *fewer ❤️*. Hit it and you *lose ❤️!*',
+    'NÉ ĐI!': 'DODGE!',
+    '*Xanh +* được thêm ❤️, *đỏ −* bị trừ. Qua bên nào nhận bên đó!': '*Blue +* adds ❤️, *red −* takes some. You get the side you pick!',
+    'QUA BẢNG XANH!': 'GO BLUE!',
     '“Trời tối thui mà vẫn đeo *kính đen*.”': '“Pitch dark, and still in *dark glasses*.”',
     'Mê mèo tới nỗi đội nón *tai mèo*': 'Loves cats so much, even the hood has *cat ears*',
     'Tuấn': 'Mr. Kevin',

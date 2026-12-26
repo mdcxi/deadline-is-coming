@@ -22,13 +22,13 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 | `index.html` | Page structure (screens `story`, `phone`, `home`, `ride`, plus one `sheet` for dialogs) and the base CSS |
 | `ui.css` | The wood-and-cream look, loaded after the base CSS and overriding it. Images are embedded as `--k-*` variables. They come from the "Cozy UI Pack" by dobo_ui and must not be reused outside this game |
 | `data.js` | `window.DATA`: levels, jobs, helpers, obstacles, all tuning numbers and most of the text |
-| `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` and `late` the story panels, `barrel` the rolling barrel (exported from Spine, no library needed) |
+| `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` and `late` the story panels, `barrel` the rolling barrel (exported from Spine, no library needed), `HAND` the pointing hand |
 | `lang.js` | `window.LANG`: the English for every text, looked up by the Vietnamese one. `set` rewrites the texts in `DATA` and `ART` in place, `tr` translates the ones in `game.js` |
 | `game.js` | Everything else: save, sound, screens, maps, rules, 3D road and drawing |
 
 Every `<button>` gets its tap sound and press animation from one place (`button taps` in `game.js`): do not add a beep or an `:active` style for a plain tap.
 
-The first levels are taught as in LastZ (`coach`, `cut`): level 1 starts by tapping anywhere on the home screen; its first ride stops for `tut` (the rider's hearts, steering, the first obstacle, the first boards, the wrong person at the finish; texts in `GUIDE`, the bright holes in `shade`, the swiping hand in `swipe`), kept in `save.met.ride` and `save.met.end`; before level 2 the hand points at the first upgrade, the others are dimmed and Play waits until it is bought, then the hand points at Play; before level 3 it points at the second upgrade. On level 6 the helpers introduce themselves and the hand points at the right one for the first job (`meet`, `lesson`); the first roadside job, on level 7, is taught the same way (`gift`). What has been learned is kept in `save.met` (`job`, `bonus`). Change screens with `cut(...)`, which goes through black.
+The first levels are taught as in LastZ (`coach`, `cut`): level 1 starts by tapping anywhere on the home screen; its first ride starts standing still and stops for `tut` (steering, the rider's hearts, the first obstacle, the first boards, the wrong person at the finish; texts in `GUIDE`, the bright holes in `shade`, the swiping hand in `swipe`; things to explain are said on a paper note of the kit, in two short lines, commands stand on the street in capitals; the speaker is always the black cat, `src.guide` in `art.js`), kept in `save.met.ride` and `save.met.end`; before level 2 the hand points at the first upgrade, the others are dimmed and Play waits until it is bought, then the hand points at Play; before level 3 it points at the second upgrade. On level 6 the helpers introduce themselves and the hand points at the right one for the first job (`meet`, `lesson`); the first roadside job, on level 7, is taught the same way (`gift`). What has been learned is kept in `save.met` (`job`, `bonus`). Change screens with `cut(...)`, which goes through black.
 
 Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.js`: `crash` (losing hearts, a missed turn, a wall), `dead` (the rider's cry: right after every `crash`, and when the ride is lost), `barrel` (a supply barrel opened) and `engine` (a ride starts). Play them with `clip`; everything else is a `beep`.
 
@@ -43,6 +43,8 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 **Settings:** the gear on the home screen opens `settings`: music and effects volume, language. They live in `set`, stored under `shipper.deadline.set` and shared by every save. Effects go through the `sfx` knob, music through `tune`. The music is `music.m4a` (BMWRacing's `game_track`, cut to 50 whole bars so that it loops on the beat), streamed by `song` and first loaded at the first tap.
 
 **Loop:** `frame` splits real time into steps of about 1/60 s and calls `update`, then `draw`. `DATA.PACE` speeds up everything together. `R.tempo` is the slow-motion while a helper has to be chosen.
+
+**The tutorial hand** is always the UI kit hand, cream with a blue cuff, in `HAND` in `art.js` and shown with the class `.hand`. Use it for every new tutorial, not the white hand of LastZ (the user's choice).
 
 **Level 1 is laid by hand** (`spots`, `boards`, `foes`): three obstacles only, it is for getting used to the game. Keep the first obstacle before the first boards, `tut` relies on it.
 
