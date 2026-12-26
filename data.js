@@ -54,7 +54,7 @@ window.DATA = {
   },
   // One job = one roadblock. Every ride draws three or four, each for a different person (ok). One look has to be enough to know who:
   // people = Cô Ba, machines = Chú Tám, animals = Bà Năm, heavy things = Anh Gym. Keep new ones that plain: no two readings, no job that looks like someone else's.
-  // how = what it does to the rider. Nothing: blocks the road. slow: crawls along in front. bonus: stands at the roadside, in nobody's way: helping gives a bonus, riding past costs nothing. (gap: a hole across the road, not used now.)
+  // how = what it does to the rider. Nothing: blocks the road. slow: crawls along in front. bonus: stands at the roadside, in nobody's way: helping gives a heart and petrol, riding past costs nothing. (gap: a hole across the road, not used now.)
   // xs, dw = where its drawings stand and how wide they are. roll = it turns over as it comes. still = it does not hop.
   // slot = has a small opening that slides from side to side: hard, but it can be ridden through without any help (only where it fills the whole road).
   // base, on = can be half of a combo job (level 3): base = a machine or heavy thing at the bottom, and how high its top is as a share of its width; on = people or animals standing on it, and how wide they are drawn there.
@@ -114,9 +114,9 @@ window.DATA = {
   },
   // The broken pump on a level with `low` (share of the road the fuel lasts): only Chú Tám can fix it, and the very next job needs him too.
   PUMP: { n: '*Máy* bơm xăng hư, cần *sửa*', say: { tank: 'Máy bơm kẹt rơ-le. Xong, đầy bình luôn!', curl: 'Cô kêu nó ra xăng mà nó im ru!', non: 'Hồi xưa xăng bán bằng chai không hà.', gym: 'Anh bóp hoài mà không ra giọt nào!' } },
-  WAY: { at: 14, len: 30, fast: 1.5 }, // fast = riding speed on it; the entrance is this far before the obstacle; how long the side route is
+  WAY: { at: 14, len: 30, fast: 1.5, bonus: 3 }, // fast = riding speed on it; bonus = minutes gained when it skips a job; the entrance is this far before the obstacle; how long the side route is
   // drag = riding speed while something slow has hold of the rider and the helper is still at work
-  JOB: { see: 44, near: 15, pick: 5, both: 7, slow: .75, drag: .3, miss: 6, bonus: 3, pay: 3 }, // see = how far ahead a job shows up, near = how close it is when the helpers appear on screen, pick = real seconds to choose a helper: time slows down just enough for the impact to come right then, both = the same for a combo job, for the two people together, slow = riding speed until someone is sent, miss = minutes lost by running into it with the wrong person or nobody (each half of a combo job counts), bonus, pay = minutes and money for the right person at the roadside (nothing else gives a bonus)
+  JOB: { see: 44, near: 15, pick: 5, both: 7, slow: .75, drag: .3, miss: 6, bonus: 3, heart: 1, fuel: .15, pay: 3 }, // see = how far ahead a job shows up, near = how close it is when the helpers appear on screen, pick = real seconds to choose a helper: time slows down just enough for the impact to come right then, both = the same for a combo job, for the two people together, slow = riding speed until someone is sent, miss = minutes lost by running into it with the wrong person or nobody (each half of a combo job counts), bonus = minutes gained by sending the right person, heart, fuel, pay = hearts, share of a full tank (on level 4 too little to skip the pump) and money for helping at the roadside, instead of the minutes
   // What comes up from behind (levels with `hunts`, as shares of the road). No helper, no bonus: steer out of its way.
   // aim = seconds it follows the rider, lock = seconds its lane is marked before it shoots forward at `dash`. turn = how fast it can follow sideways. w = half-width, roll = turns over
   HUNT: { aim: 1.7, lock: .75, dash: 11, turn: .9, KINDS: {
