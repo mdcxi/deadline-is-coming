@@ -22,7 +22,7 @@ window.DATA = {
   // boards, foes, spots: a street laid by hand (level 1): hearts left and right on each board; obstacles as [where, kind, ❤️, side], 99 = always a little stronger than a perfect rider; where the boards stand.
   // crew: the four helpers of the level. meet: the ones who introduce themselves before the first ride of the level (and, if there is room, get a job in it).
   LEVELS: [
-    { name: 'Đơn đầu đời', cust: 'curl', note: 'Đường vô nhà cô thẳng băng, vắng xe. Cứ từ từ mà chạy nghe con!', start: 9, time: 180, len: 130, lights: [], turns: 0, pay: 60, life: 3, safe: 1, spots: [[56, 'pow']], boards: [[5, -2]], foes: [[32, 'barrier', 8, 0], [84, 'barrier', 10, -.35]], weather: 'day' },
+    { name: 'Đơn đầu đời', cust: 'curl', note: 'Đường vô nhà cô thẳng băng, vắng xe. Cứ từ từ mà chạy nghe con!', start: 9, time: 180, len: 130, lights: [], turns: 0, pay: 60, life: 10, safe: 1, minus: 1, spots: [[56, 'pow']], boards: [[5, -2]], foes: [[32, 'barrier', 8, 0], [84, 'barrier', 8, -.35]], weather: 'day' },
     { name: 'Qua khúc cua', cust: 'blond', note: 'Qua một khúc cua là tới. Thấy bảng x2 SPEED thì lấy, kẻo dính đèn đỏ!', start: 11, len: 290, lights: [104], turns: 1, pay: 70, need: 0.5, red: .3, gap: 23, bots: .2, time: 60, over: 1, crate: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'barrier'], weather: 'day' },
     { name: 'Trời đổ mưa', cust: 'gym', note: 'Chiều nay có mưa đó. Nhớ mặc áo mưa nha em, cảm lạnh là teo cơ!', start: 17, len: 330, lights: [262], turns: 2, pay: 80, need: 0.36, red: .35, gap: 22, bots: .2, ease: 1.1, over: 1, crate: 1, gate: 1, wx: 'rain', debt: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'ninja', 'balloon', 'barrier', 'tin'], weather: 'dusk' },
     { name: 'Kim xăng chạm đáy', cust: 'non', note: 'Nhà hơi xa, nhớ đổ xăng nha. Đừng dắt bộ như bạn hôm qua!', start: 14, len: 400, lights: [128, 318], turns: 3, pay: 90, need: 0.6, red: .4, gap: 21, bots: .2, time: 70, over: 1, crate: 1, gate: 1, low: 1, debt: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'ninja', 'balloon', 'aunties', 'barrier', 'tin', 'buffalo'], weather: 'day' },
@@ -239,7 +239,7 @@ window.DATA = {
     balloon: { req: [4, 14], alive: 1, w: 0.21, dw: 0.5, v: 3.5, coin: 3, say: ['Bóng bay đê!'], bye: ['Bay hết rồi!'] },
     cart: { req: [5, 16], alive: 1, w: 0.28, dw: 0.72, v: 1, coin: 3, say: ['Bánh mì nóng giòn đây!'], bye: ['Từ từ, đổ xe bánh!'] },
     tin: { req: [9, 99], w: 0.37, dw: 0.92, v: 3, coin: 4, say: ['Tôn sắc lắm nha!'], bye: ['Rớt tôn rồi!'] },
-    barrier: { req: [7, 99], w: 0.35, dw: 0.88, v: 0, coin: 3, say: ['Đào lên rồi lấp lại.'], bye: ['Hết kinh phí, nghỉ!'] },
+    barrier: { req: [7, 99], w: 0.35, dw: 0.88, v: 0, coin: 3, bye: ['Hết kinh phí, nghỉ!'] },
     buffalo: { req: [10, 99], alive: 1, w: 0.3, dw: 0.78, v: .5, coin: 5, say: ['Bòooo... à không, trâu.'], bye: ['Về ruộng đây!'] },
   },
   OVERTAKE: {

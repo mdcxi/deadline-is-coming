@@ -476,7 +476,7 @@
   function tut() {
     const G = D.GUIDE, hp = () => power(...lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
     if (R.tut === 1) { R.tut = 2; say3([G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
-    else if (R.tut === 2 && R.t > 1) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: Math.max(q, R.pow + 3), x: clamp(R.tx, -.5, .5), mid: 1 }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
+    else if (R.tut === 2 && R.t > 1) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: q, x: clamp(R.tx, -.5, .5), mid: 1 }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
     else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.heart, { aim: hp }], [G.foe, { aim: () => { ent(e); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
     else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].add > e.g[1].add ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
       say3([G.board, { aim: () => { ent(e); me(); } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
@@ -597,7 +597,7 @@
   }
   const OUCH = () => [tr`Không sao... chắc vậy!`, tr`Ui, cái lưng của tui!`, tr`Đau hơn bị HR từ chối!`, tr`Fix sau, giao trước!`];
   const mend = n => { R.pow = Math.max(1, R.pow + n); };
-  const bump = n => Math.min(R.o.safe ? R.pow - 1 : R.pow, Math.max(1, Math.round((n || R.pow * .25) * (1 - save.up.dmg * .25)))); // hearts lost in a crash: the number on an obstacle (n), so a stronger one ends the ride unless the gym softens it; a quarter for things without a number
+  const bump = n => Math.min(R.pow, Math.max(1, Math.round((n || R.pow * .25) * (1 - save.up.dmg * .25)))); // hearts lost in a crash: the number on an obstacle (n), so a stronger one ends the ride unless the gym softens it; a quarter for things without a number
   function crash(e, why) {
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
@@ -975,8 +975,8 @@
       if (e.dead) continue; if (e.f > 0) e.f -= dt;
       if (e.t === 'e') {
         const k = D.KINDS[e.k]; e.z -= R.sp * (1 - k.v / KV) * dt; if (e.walk) e.x = clamp(e.x0 + Math.sin(R.t * 1.3 + e.ph) * e.walk, -.9, .9);
-        if (!e.said && e.z < 17 && !e.mute) { e.said = 1; murmur(e, pick(Math.random, k.say)); }
-        if (R.pow >= e.req) { if (near(e, k.w, k.alive ? 1.3 : .7)) defeat(e, k); }
+        if (!e.said && e.z < 17 && !e.mute) { e.said = 1; if (k.say) murmur(e, pick(Math.random, k.say)); }
+        if (R.pow >= e.req && !R.o.minus) { if (near(e, k.w, k.alive ? 1.3 : .7)) defeat(e, k); }
         else if (near(e, k.w, .4) && R.inv <= 0) { const hits = R.hits; crash(e); if (R.state !== 'ride') return; if (R.hits > hits) R.buff.broken = 4; defeat(e, { ...k, coin: 0 }); }
       } else if (e.t === 'hole') { e.z -= R.sp * dt; if (!e.hit && (!R.way || e.way) && Math.abs(e.x - R.x) < .42 && Math.abs(e.z) < .5) { e.hit = 1; R.slow = 1; R.coins = Math.max(0, R.coins - 1); pop('💵 −1', R.x, 0, '#ffb3a8', .9); beep(120, .15, 'square', .05); } }
       else if (e.t === 'light') {

@@ -524,7 +524,6 @@
     'Từ từ, đổ xe bánh!': 'Careful, my baguettes!',
     'Tôn sắc lắm nha!': 'Sheet metal, very sharp!',
     'Rớt tôn rồi!': 'My metal sheets!',
-    'Đào lên rồi lấp lại.': 'Dig it up, fill it in, repeat.',
     'Hết kinh phí, nghỉ!': 'Budget\'s gone, break time!',
     'Bòooo... à không, trâu.': 'Mooo... I mean, buffalo.',
     'Về ruộng đây!': 'Back to the field!',
