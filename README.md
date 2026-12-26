@@ -6,7 +6,8 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 
   | Level | Kiểu chơi |
   |---|---|
-  | 1 tới 5 | Bảng tim: đường thẳng, khúc cua, mưa, cạn xăng, mini boss Robot Tuyển Dụng |
+  | 1 | Làm quen, chỉ ba vật cản. Lần đầu chơi có hướng dẫn: ❤️ của mình, kéo để lái, vật cản nhiều ❤️ hơn thì né, bảng + và −, giao sai khách thì mất giờ |
+  | 2 tới 5 | Bảng tim: khúc cua, mưa, cạn xăng, mini boss Robot Tuyển Dụng |
   | 6 | Làm quen người giúp: tự giới thiệu, rồi bàn tay chỉ vào đúng người ở việc đầu tiên. Việc bên lề đầu tiên (level 7) cũng được chỉ như vậy |
   | 7 tới 10 | Người giúp: bốn việc lẻ, việc cần hai người trong mưa, cạn xăng, bản đồ ngẫu nhiên với boss Xe Lu |
   | 11 tới 20 | Trộn bảng tim và người giúp, thêm bốn người mới và chuyện ngoài phố. Mini boss level 15, boss Bà Nga level 20 |
