@@ -1,0 +1,88 @@
+# Deadline is coming
+
+A portrait-screen browser game in Vietnamese. An IT graduate who lost out to AI rides delivery orders to pay the rent, and sends out CVs at night. Five levels, each one order on one day.
+
+Plain web page: no build, no dependencies, no test suite. Open `index.html` to play. Live at https://mdcxi.github.io/deadline-is-coming/
+
+`README.md` (Vietnamese) holds the detailed rules of each level and the reasons behind the balance. Update it when rules change. This file is the map of the code and of what has been decided.
+
+## Working here
+
+- **Run `./stamp.sh` before every commit.** It writes the first 8 characters of each file's sha1 into the `?v=` links in `index.html`, so browsers never mix old and new files. Never edit those hashes by hand. In a merge they always conflict: take either side, then run the script again.
+- Open one level directly with `index.html?thu=N` (N = 1 to 5). It skips the story and uses its own save.
+- Lines are long and dense on purpose. Match the style: `const` arrow helpers, one short English comment saying why. On-screen text is Vietnamese.
+- Tune numbers in `data.js`, not in `game.js`.
+- After a change to the ride, play levels 1 to 5. Level 1 is the only one with heart boards, and level 5 the only one with a map, so they break separately.
+
+## Files
+
+| File | What is in it |
+|---|---|
+| `index.html` | Page structure (screens `story`, `phone`, `home`, `ride`, plus one `sheet` for dialogs) and the base CSS |
+| `ui.css` | The wood-and-cream look, loaded after the base CSS and overriding it. Images are embedded as `--k-*` variables. They come from the "Cozy UI Pack" by dobo_ui and must not be reused outside this game |
+| `data.js` | `window.DATA`: levels, jobs, helpers, obstacles, all tuning numbers and most of the text |
+| `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` and `late` the story panels, `barrel` the rolling barrel (exported from Spine, no library needed) |
+| `game.js` | Everything else: save, sound, screens, maps, rules, 3D road and drawing |
+
+`art.js` and `ui.css` contain very long base64 lines. Cut the lines when reading or searching them (`cut -c1-200`).
+
+## How the game runs (`game.js`)
+
+**Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After level 5 the rent is due: `payRent`, or the `late` story if there is not enough money.
+
+**State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
+
+**Loop:** `frame` splits real time into steps of about 1/60 s and calls `update`, then `draw`. `DATA.PACE` speeds up everything together. `R.tempo` is the slow-motion while a helper has to be chosen.
+
+**Making a level:** `makeLevel` (fixed by level) → `mix` (random jobs, customer and map, changed by `roll` each time the order is opened) → `plan` (a list of road events `R.ev`, sorted by distance). `spawn` and `place` turn events into things on the road (`R.ents`), and `move` updates them. `e.t` is the kind of thing: `e` obstacle, `job`, `fork` side route or petrol pump, `junc` junction, `tee` alley split, `row` robots with a gap, `gate` and `pow` boards, `pad` speed board, `light`, `wall`, `boss`, `end` and a few more. A new kind needs handling in `place`, `move` and `ent`.
+
+**Coordinates:** x runs from -1 to 1 across the road, z is the distance ahead of the rider. The street has a real shape: `corners` places the turns, `shape` works out the middle line, `spot` gives a point on it, `P` projects to the screen. Everything drawn goes through `P`. After changing `R.turns`, `R.xs`, `R.slim` or `R.winds`, call `shape()`.
+
+**Clock:** one second of riding is one minute on the street clock (`R.clk`). Slowing down to let the player think slows the clock as well. Being stuck, hurt or out of petrol does not.
+
+## The levels
+
+| Level | New | How it works |
+|---|---|---|
+| 1 | Steering, hearts | Heart boards (+ or −), then a roadblock that needs enough hearts |
+| 2 | Helpers | Three single jobs, one corner, a traffic light, a hidden customer |
+| 3 | Rain, side routes | Four jobs, the last two side by side; a locked overpass and tunnel; clothing boards |
+| 4 | Low petrol | 32-minute rests; a broken pump only Chú Tám can fix; a friend who owes money; a hidden customer |
+| 5 | Choosing a road | Random map with two junctions (red, green, purple alley), then the recruiting robot as boss |
+
+Main systems:
+
+- **Hearts** are both strength and health. An obstacle with a number up to yours is knocked away; a higher one costs hearts and breaks the bike for a while. A shield absorbs one crash.
+- **Helpers** (`crew` levels): Cô Ba talks, Chú Tám repairs, Bà Năm calms animals, Anh Gym lifts. Their buttons appear only near a job (`JOB.near`), time slows down (`JOB.tempo`) and a bar counts down to impact. The right person gives time back and then rests. The wrong person, or nobody, costs `JOB.miss` minutes and the ride goes on. Code: `waiting`, `assign`, `doJob`, `miss`, `countdown`.
+- **Job types** (`how` in `JOBS`): blocks the road (none), `gap`, `slow`, `chase`. Jobs with `slot` can also be slipped through without help.
+- **Side routes** (`WAYS`, `LOCKS`): the right helper opens the gate; riding in skips the job. Whoever opens it is never someone who could do that job.
+- **Junctions and alley** (level 5): the lane you are in picks the road (`choose`). The alley is always the middle road, the fastest and the hardest, with three random left/right splits (`nextTee`, `takeTee`).
+- **Traffic lights:** the x2 board makes the green light, the /2 board waits at red.
+- **The customer:** three people wait at the end, and you ride into the right one. Every level repeats the three profile lines there. On `hidden` levels the order shows only the profile, no name or face.
+- **Rewards:** up to 3 stars (right person, on time, no crashes). Money buys vitamins, gym and helmet upgrades and pays the rent.
+- **Looks:** old Saigon shophouses with Vietnamese flags, cartoon effects with dark outlines (`puff`, `SHAPES`, `BITS`, `CREWFX`), a living cat (`catLife`), one exhaust trail (`exhaust`).
+
+## Decisions to keep
+
+- Crew levels never dead-end. A failed job costs minutes, never hearts. Ordinary obstacles and the robot row still cost hearts.
+- `mix` keeps drawing until its rules hold: different pictures, a twist job but never first, helpers needed again at the right moments. When adding a job, check that each helper still has enough choices, or the loop may never end.
+- A job label says what is wrong and what kind of help it needs, never the helper's name. `*word*` highlights a clue.
+- Profile lines each fit two or three people; only all three together fit one. They never name a visible detail.
+- As little text as possible while riding. Don't repeat what is already on screen.
+- Money is the icon, then the number: `💵 110`. No "đ" or "k".
+- No text on obstacles, vehicles or the shipper.
+- One heart drawing for the whole game (`ICONS`).
+- With "reduce motion" on, there are no particles, shaking or swaying. New effects must check `reduce`.
+
+## How it got here
+
+Everything so far was built on 2026-12-26 by two people working in parallel. In order:
+
+1. Puzzle game, reworked into a perspective delivery runner.
+2. Home screen and five levels. Slipper throwing gave way to ramming by strength; strength and health merged into hearts.
+3. Traffic lights, street clock, delivery app, mailbox, unpaid-rent story, versioned files (`stamp.sh`).
+4. On the branch `thu-dung-nguoi-dung-viec` ("right person for the job"): helpers instead of heart boards, first in level 2, then in 3 to 5. Then hidden customers, side routes, openings, the petrol level, the random map, real street corners and the alley.
+5. On `main` at the same time: new pictures for the shipper, other riders, customers and barrel; smoother riding; shophouses, flags, cat, exhaust; the wood-and-cream interface.
+6. The branch merged into `main`. Its last change made helpers appear only near a job, added slow-motion, replaced waiting at a job with a time penalty, and showed the clues at the end of every ride.
+
+Tried and dropped, so don't bring back without asking: helpers who can be used only once, waiting at a job until it clears itself, crates instead of barrels, several exhaust trails, flames replacing the exhaust at speed.
