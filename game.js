@@ -852,10 +852,10 @@
   }
   const KNOBS = { music: 'Nhạc nền', sound: 'Âm thanh' };
   function settings() {
-    sheet(`<div class="bh"><span>${tr`Cài đặt`}</span></div><div class="in setts">${Object.keys(KNOBS).map(k => `<label><b>${tr(KNOBS[k])}</b><input type="range" min="0" max="100" step="5" data-knob="${k}"><output></output></label>`).join('')}
+    sheet(`<div class="bh"><span>${tr`Cài đặt`}</span></div><div class="in setts">${Object.keys(KNOBS).map(k => `<label><b>${tr(KNOBS[k])}</b><input type="range" min="0" max="100" step="5" data-knob="${k}"></label>`).join('')}
       <div class="lang"><b>${tr`Ngôn ngữ`}</b><span role="group" aria-label="${tr`Ngôn ngữ`}"><button data-lang="en" lang="en" aria-label="English">ENG</button><button data-lang="vi" lang="vi" aria-label="Tiếng Việt">VN</button></span></div><button class="btn" id="ok">${tr`Đóng`}</button></div>`);
     document.querySelectorAll('[data-knob]').forEach(q => {
-      const k = q.dataset.knob, shown = () => { q.style.setProperty('--v', q.value + '%'); q.nextElementSibling.textContent = q.value; };
+      const k = q.dataset.knob, shown = () => { q.style.setProperty('--v', q.value + '%'); };
       q.value = Math.round(set[k] * 100); shown(); q.oninput = () => { set[k] = q.value / 100; shown(); volume(); }; q.onchange = () => { keepSet(); if (k === 'sound') beep(620, .14, 'triangle', .06, 900); };
     });
     document.querySelectorAll('[data-lang]').forEach(q => { q.setAttribute('aria-pressed', q.dataset.lang === set.lang); q.onclick = () => { if (q.dataset.lang === set.lang) return; set.lang = q.dataset.lang; keepSet(); speak(); home(); settings(); beep(520, .06); }; });
