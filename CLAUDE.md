@@ -26,6 +26,8 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 | `lang.js` | `window.LANG`: the English for every text, looked up by the Vietnamese one. `set` rewrites the texts in `DATA` and `ART` in place, `tr` translates the ones in `game.js` |
 | `game.js` | Everything else: save, sound, screens, maps, rules, 3D road and drawing |
 
+Every `<button>` gets its tap sound and press animation from one place (`button taps` in `game.js`): do not add a beep or an `:active` style for a plain tap.
+
 `art.js` and `ui.css` contain very long base64 lines. Cut the lines when reading or searching them (`cut -c1-200`).
 
 ## How the game runs (`game.js`)

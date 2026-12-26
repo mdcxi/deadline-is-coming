@@ -35,7 +35,15 @@
   }
   function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = set.music ** 1.5; } }
   let wood = null; // the barrel's cracking sound: decoded once the first tap has allowed audio, then played on demand
-  function loadWood() { wood = 0; ac.decodeAudioData(Uint8Array.from(atob(A.barrel.snd), c => c.charCodeAt(0)).buffer, b => { wood = b; }, () => { /* the beep stands in */ }); }
+  function loadWood() { wood = 0; ac.decodeAudioData(Uint8Array.from(atob(A.barrel.snd), c => c.charCodeAt(0)).buffer, b => { wood = b; }, () => { /* the beep stands in */ });
+    ac.decodeAudioData(Uint8Array.from(atob(A.TAP), c => c.charCodeAt(0)).buffer, b => { tock = b; if (early) tap(); }, () => { /* silent taps */ }); }
+  let tock = null, early = 0; // the button tap; early: tapped before it was decoded
+  function tap() {
+    try {
+      if (!audio()) return; if (!tock) { early = 1; return; } early = 0;
+      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = tock; g.gain.value = .45; s.connect(g).connect(sfx); s.start();
+    } catch (e) { /* no audio */ }
+  }
   function crack() {
     if (!wood) return beep(170, .18, 'square', .06, 60);
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = wood; g.gain.value = .6; s.connect(g).connect(sfx); s.start();
@@ -88,7 +96,7 @@
     $('dots').innerHTML = reel.caps.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
     $('pic').innerHTML = `<img alt="" src="${A.url(reel.pics[i])}">`; $('cap').innerHTML = icons(reel.caps[i]); $('next').textContent = end ? tr(reel.go) : tr`Tiếp`;
   }
-  $('next').onclick = () => { beep(520, .06); page < reel.caps.length - 1 ? story(page + 1) : reel.end(); };
+  $('next').onclick = () => { page < reel.caps.length - 1 ? story(page + 1) : reel.end(); };
   $('pic').onclick = () => $('next').click();
   $('skip').onclick = () => reel.end();
 
@@ -199,14 +207,29 @@
   }
   $('play').onclick = () => { beep(520, .12, 'triangle', .05, 900); save.story ? phone() : story(0, 'intro'); };
   $('back').onclick = () => home(); $('pay').onclick = () => payRent(); $('tale').onclick = () => story(0, 'intro');
-  $('mailb').onclick = () => { beep(500, .05); mailbox(); };
-  $('gear').onclick = () => { beep(500, .05); settings(); };
+  $('mailb').onclick = () => { mailbox(); };
+  $('gear').onclick = () => { settings(); };
   $('feed').onclick = e => { const b = e.target.closest('[data-go]'); if (b) startRide(makeLevel(+b.dataset.go)); };
-  $('lv').onclick = e => { const b = e.target.closest('button'); if (b) { beep(500, .05); home(+b.dataset.lv); } };
+  $('lv').onclick = e => { const b = e.target.closest('button'); if (b) home(+b.dataset.lv); };
   $('ups').onclick = e => {
     const k = e.target.dataset.up; if (!k) return; const p = D.UP[k].price[save.up[k]];
     if (save.money >= p) { save.money -= p; save.up[k]++; persist(); beep(700, .12, 'triangle', .05, 1100); home(); }
   };
+
+  // ---------- button taps ----------
+  // FarmOnline's press: shrinks to .9 while held, springs through 1.08 and .97 when let go. What the button does waits
+  // WAIT ms so the spring is seen before the popup closes; not in the ride (#mini, #team), where it must act at once.
+  const WAIT = 160; let held = null, busyTap = 0;
+  const press = (b, frames, ms, fill) => { const from = getComputedStyle(b).scale; if (b.tapped) b.tapped.cancel(); b.tapped = b.animate([{ scale: from === 'none' ? '1' : from }, ...frames], { duration: ms, easing: 'ease-out', fill }); };
+  const spring = b => { if (!reduce && b.animate) press(b, [{ scale: '1.08', offset: .36 }, { scale: '.97', offset: .68 }, { scale: '1' }], 220, 'none'); };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button:enabled'); if (!b) return; held = b; if (!reduce && b.animate) press(b, [{ scale: '.9' }], 60, 'forwards'); }, true);
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (held) spring(held); held = null; }, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button:enabled'); if (!b || !e.isTrusted || b.closest('#team')) return;
+    if (busyTap) { e.stopImmediatePropagation(); return; }
+    tap(); if (!e.detail) spring(b); if (reduce || b.id === 'mini') return;
+    e.stopImmediatePropagation(); busyTap = 1; setTimeout(() => { busyTap = 0; if (b.isConnected) b.click(); }, WAIT);
+  }, true);
 
   // ---------- map ----------
   function along(rt, t) { let d = clamp(t, 0, 1) * rt.tot; for (let i = 0; i < rt.seg.length; i++) { if (d <= rt.seg[i] || i === rt.seg.length - 1) { const f = Math.min(1, d / rt.seg[i]), a = rt.P[i], b = rt.P[i + 1]; return { x: lerp(a[0], b[0], f), y: lerp(a[1], b[1], f), a: Math.atan2(b[1] - a[1], b[0] - a[0]), i }; } d -= rt.seg[i]; } }
