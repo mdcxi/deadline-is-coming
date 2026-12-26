@@ -440,7 +440,7 @@
     if (want) { const b = $('team').querySelector(`[data-id="${want}"]`); if (b) b.insertAdjacentHTML('beforeend', HAND); }
   }
   function nextTalk() { if (!queue.length || queue[0][2] || queue[0][3] && (queue[0][3].ok || performance.now() - asked < 350)) return; queue.shift(); chat(); } // a finger still busy steering does not skip a lesson
-  function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1); return `<span class="swipe${d ? '' : ' both'}" style="left:${p[0] + d * w / 2}px;top:${Math.min(p[1] + 112, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
+  function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1); return `<span class="swipe${d ? '' : ' both'}" style="left:${p[0] + d * w / 2}px;top:${Math.min(p[1] + 34, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
   // The first ride: standing still until the first swipe, then whose heart that is, the first obstacle, the first boards and the people at the finish, each when it is close.
   function tut() {
     const G = D.GUIDE, me = () => { const p = P(R.x, .62, 0); return [p[0], p[1] - 4, 46]; }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
