@@ -471,7 +471,7 @@
     if (want) { const b = $('team').querySelector(`[data-id="${want}"]`); if (b) b.insertAdjacentHTML('beforeend', HAND); }
   }
   function nextTalk() { if (!queue.length || queue[0][2] || queue[0][3] && (queue[0][3].ok || performance.now() - asked < 350)) return; queue.shift(); chat(); } // a finger still busy steering does not skip a lesson
-  function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1); return `<span class="swipe${d ? '' : ' both'}" style="left:${p[0] + d * w / 2}px;top:${Math.min(p[1] + 34, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
+  function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1), tip = w / 2 + 28, hand = w * .42 + 72, mid = clamp(p[0] + d * w / 2, d < 0 ? hand : tip, cw - (d < 0 ? tip : hand)); /* the hand reaches past the tip of the arrow: all of it stays on screen */ return `<span class="swipe${d ? '' : ' both'}" style="left:${mid}px;top:${Math.min(p[1] + 34, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
   // The first ride: standing still until the first swipe, then at the first obstacle whose heart that is and what a crash costs, the first boards and the people at the finish, each when it is close.
   function tut() {
     const G = D.GUIDE, hp = () => power(...lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
