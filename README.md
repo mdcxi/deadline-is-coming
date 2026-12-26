@@ -15,9 +15,9 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - **Hàng xóm mách (`gossip`, level 11 trở đi):** đơn không cho biết gì về khách. Ai làm đúng việc thì mách một điều (`GOSSIP`), đủ ba điều mới chỉ ra một người. Sai người hoặc bỏ lỡ thì mất manh mối đó.
 - **Người mới:** Minh (công an) giữ trật tự (đánh ghen, quẹt xe, trộm chó), Phúc (tổ trưởng) cả xóm nể (rạp cưới, rước dâu, karaoke), Long (cứu hỏa) dập và xịt (bếp nướng, trụ điện, ong), Ngọc (y tá) sơ cứu (say xỉn, xỉu, dân IT kiệt sức). Mỗi level chọn bốn người (`crew`), ai mới gặp thì tự giới thiệu trước khi chạy (`meet`).
 - **Trước khi chạy**, level nào có người giúp hoặc khách bí ẩn (từ level 6) thì hiện một thẻ ngay trên đường: tối đa ba điều đáng chú ý có ghi tên, ai giúp được, và chọn shipper. Chọn ai thì xe trên đường đổi theo. Xanh trâu hơn (+2 ❤️), Vàng chạy nhanh hơn 7%. Chỉnh hoặc thêm shipper ở `RIDERS`.
-- **Mỗi boss một kỹ năng** (`SKILLS`): level 5 quét laser theo làn, level 10 động đất văng đá chừa một khe, level 15 đóng băng thời gian rồi thả giấy ra cùng lúc, level 20 cúp điện chỉ còn đèn xe.
+- **Mỗi boss một kỹ năng** (`SKILLS`): level 5 quét laser theo làn, level 10 động đất văng đá chừa một khe, level 15 đóng băng thời gian rồi thả giấy ra cùng lúc, level 20 cúp điện chỉ còn đèn xe, và khi còn nửa máu thì xen thêm dép bay (`rage`).
 - Tên nhân vật đổi theo ngôn ngữ: tiếng Việt là Thảo, My, Hùng..., tiếng Anh là Ms. Rosa, Ms. Lily, Mr. Bob...
-- Tiền trọ đóng sau mỗi 5 level: 300, 450, 600, 800 (`RENTS`).
+- Tiền trọ đóng sau mỗi 5 level: 300, 450, 700, 1000 (`RENTS`).
 - Màn hình chính: chọn level, mua đồ nghề, đọc hộp thư xin việc (phong bì bên trái, chấm đỏ là có thư mới), đóng trọ, bấm Play để mở app Giao Lẹ nhận đơn.
 - Kéo ngang để lái. Số tim trên đầu vừa là sức húc vừa là máu: vật cản có số bằng hoặc nhỏ hơn thì húc bay, lớn hơn thì phải né, húc vào là mất gần 1/3 số tim và hư xe.
 - Chọn bảng tim (xanh là +, đỏ là −) để đủ tim phá chốt chặn cuối đường. Thiếu tim hoặc hết tim thì chơi lại đúng level đó.
@@ -40,6 +40,9 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - **Level 7 và 9, "khách giấu tên":** đơn không hiện tên và mặt khách, chỉ có hồ sơ mơ hồ để đọc trước. Tới nơi có ba người, người chơi nhìn từng người, so với hồ sơ rồi đoán. Hồ sơ nằm ở `PROFILE`: mỗi dòng riêng lẻ nên hợp hai, ba người, cả ba dòng mới chỉ ra một người, và không gọi thẳng tên chi tiết nhìn thấy được.
 - Bảng tím là đồ theo thời tiết, bảng xanh đậm là đánh đổi: được một thứ, mất một thứ.
 - Tới nơi có ba người đứng chờ: lái vào đúng người đã đặt món, trước hạn. Ở mọi level, cuối đường hiện lại ba dòng hồ sơ của khách (`clues` trong `game.js`).
+- Tới nơi mà hỏi nhầm người: lần đầu chỉ trễ 6 phút và mất một sao, xe lùi lại cho chọn trong hai người còn lại; nhầm lần hai mới thua.
+- Thua một level từ lần thứ hai: chạy lại được +2 ❤️, thêm mỗi lần thua, tối đa +6. Thắng thì hết.
+- Độ khó: level 1, 2 gần như ai cũng qua, khó dần tới boss rồi thả lỏng một level, level 19 và 20 khó nhất. Level khó khó ở chỗ lấy 3 sao, không phải ở chỗ qua màn.
 - Mỗi level tối đa 3 sao: giao đúng người, đúng giờ, không va chạm. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Nga khóa cửa, phải chạy lại level cũ để kiếm đủ.
 
 ## Quy ước

@@ -44,6 +44,8 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 **Loop:** `frame` splits real time into steps of about 1/60 s and calls `update`, then `draw`. `DATA.PACE` speeds up everything together. `R.tempo` is the slow-motion while a helper has to be chosen.
 
+**Balance:** `need` (share of the best possible hearts the roadblock asks for), `life` (hearts at the start, else `HP`), `time`, `red`, `gap` in `LEVELS`. Aim for a new player winning about 95% of the first tries on level 1 and 70 to 80% on the hardest, with an easier level after each boss; the hard part is the third star. `askAgain` gives a second try after the first wrong person at the finish. `save.lost` counts losses in a row per level and `helped` turns them into extra hearts. Nobody overtakes near the finish or a boss.
+
 **Making a level:** `makeLevel` (fixed by level) → `mix` (random jobs, customer and map, changed by `roll` each time the order is opened) → `plan` (a list of road events `R.ev`, sorted by distance). `spawn` and `place` turn events into things on the road (`R.ents`), and `move` updates them. `e.t` is the kind of thing: `e` obstacle, `job`, `fork` side route or petrol pump, `junc` junction, `tee` alley split, `row` robots with a gap, `gate` and `pow` boards, `pad` speed board, `light`, `wall`, `boss`, `end` and a few more. A new kind needs handling in `place`, `move` and `ent`.
 
 **Coordinates:** x runs from -1 to 1 across the road, z is the distance ahead of the rider. The street has a real shape: `corners` places the turns, `shape` works out the middle line, `spot` gives a point on it, `P` projects to the screen. Everything drawn goes through `P`. After changing `R.turns`, `R.xs`, `R.slim` or `R.winds`, call `shape()`.
@@ -69,7 +71,7 @@ Main systems:
 - **Traffic lights:** the x2 board makes the green light, the /2 board waits at red.
 - **The customer:** three people wait at the end, and you ride into the right one. Every level repeats the three profile lines there. On `hidden` levels the order shows only the profile, no name or face. On `gossip` levels it shows nothing: each job done by the right helper earns one clue (`learn`, `R.tips`), and only those are shown at the end.
 - **Start card**, only on levels with helpers or a mystery customer (6 and up): `startCard` lies over the waiting street and shows at most three labelled things about the road (`sights`), the helpers, and the choice of rider (`RIDERS`: speed, extra hearts, pictures), who changes on the road at once.
-- **Bosses:** each has one skill (`skill` in `LEVELS`, numbers in `SKILLS`, code in `skill`): laser lane, quake, freeze (`R.frozen` stops `update`), blackout (`R.dark`). Dodging wears them out.
+- **Bosses:** each has one skill (`skill` in `LEVELS`, numbers in `SKILLS`, code in `skill`): laser lane, quake, freeze (`R.frozen` stops `update`), blackout (`R.dark`). Mrs. Nga alternates hers with flying slippers once half her patience is gone (`rage`). Dodging wears them out.
 - **Names** are given names, not kinship titles, and follow the language: Thảo is Ms. Rosa in `lang.js`.
 - **Rewards:** up to 3 stars (right person, on time, no crashes). Money buys vitamins, gym and helmet upgrades and pays the rent.
 - **Looks:** old Saigon shophouses with Vietnamese flags, cartoon effects with dark outlines (`puff`, `SHAPES`, `BITS`, `CREWFX`), a living cat (`catLife`), one exhaust trail (`exhaust`).

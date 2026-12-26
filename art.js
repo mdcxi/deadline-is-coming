@@ -143,6 +143,7 @@
     iHole: svg(80, 80, L(40, 48, 35, 19, '#8b93a3') + L(40, 50, 27, 13, '#20242e') + P('M8 40 L2 32 M70 38 L77 30 M40 29 L43 19')),
     iFork: svg(80, 80, P('M40 74 L40 48 Q40 34 16 26 M40 48 Q40 34 64 26 M40 48 L40 10', 'none', 'stroke-width="13"') + P('M40 74 L40 48 Q40 34 16 26 M40 48 Q40 34 64 26 M40 48 L40 10', 'none', 'stroke="#c77bff" stroke-width="7"')),
     iWay: svg(80, 80, P('M4 66 Q40 6 76 66 L62 66 Q40 32 18 66 Z', '#9aa1ad') + P('M14 60 Q40 22 66 60', 'none', 'stroke="#fff" stroke-width="3" stroke-dasharray="7 7"')),
+    slipper: svg(60, 100, P('M30 6 Q54 6 52 36 Q46 52 50 72 Q50 95 30 95 Q10 95 10 72 Q14 52 8 36 Q6 6 30 6 Z', '#fff') + P('M30 6 Q54 6 52 36 Q46 52 50 72 Q50 95 30 95 Q10 95 10 72 Q14 52 8 36 Q6 6 30 6 Z', 'none', 'stroke="#1c78d0" stroke-width="5" transform="translate(4 7) scale(.86)"') + P('M12 52 Q16 32 30 22 Q44 32 48 52', 'none', 'stroke="#1c78d0" stroke-width="8"') + C(30, 22, 4, '#1c78d0')),
     rock: svg(80, 70, P('M8 56 L14 26 L34 8 L58 14 L74 38 L68 62 L20 66 Z', '#9aa1ad') + P('M34 8 L38 30 L14 26 M38 30 L68 62 M38 30 L58 14', 'none', 'stroke-width="2"')),
     ninja, punk, balloon: roof, tin, car1: car('#f4f6f9', 'VỘI'), car2: car('#5ea9e8', 'MỚI LÁI'), bus, chicken, cat, dog, stools, cart, barrier, uncle, aunties, buffalo, bot, bossHR, bossRent, bossRoller,
   };

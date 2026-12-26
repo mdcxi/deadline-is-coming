@@ -2,6 +2,10 @@
 // A text missing here simply stays Vietnamese. {0}, {1} are values filled in by the game; *word* is a highlighted clue.
 {
   const EN = {
+    '<b class="ask">+{0} ❤️</b>Cả xóm tiếp sức cho bạn!': '<b class="ask">+{0} ❤️</b>The whole block is rooting for you!',
+    'Hỏi nhầm rồi! Thử người khác.': 'Wrong person! Try someone else.',
+    'hỏi nhầm người': 'asked the wrong person',
+    'Dép bay!': 'Flying slippers!',
     'Nắng gắt': 'Hot sun',
     'Trời lạnh': 'Cold',
     'Mưa': 'Rain',
@@ -327,7 +331,6 @@
     'Giao nhầm người!': 'Wrong person!',
     'Giao muộn {0}': '{0} late',
     'Giao đúng hẹn!': 'Right on time!',
-    '{0}: “{1}”<br>Mình: “{2}”': '{0}: “{1}”<br>Me: “{2}”',
     'Phí ship': 'Delivery fee',
     'Phí ship (chạy lại)': 'Delivery fee (replay)',
     'Nhặt dọc đường': 'Found on the way',
