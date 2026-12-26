@@ -1,6 +1,6 @@
 # Deadline is coming
 
-A portrait-screen browser game in Vietnamese. An IT graduate who lost out to AI rides delivery orders to pay the rent, and sends out CVs at night. Five levels, each one order on one day.
+A portrait-screen browser game in Vietnamese. An IT graduate who lost out to AI rides delivery orders to pay the rent, and sends out CVs at night. Twenty levels, each one order on one day.
 
 Plain web page: no build, no dependencies, no test suite. Open `index.html` to play. Live at https://mdcxi.github.io/deadline-is-coming/
 
@@ -9,11 +9,11 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 ## Working here
 
 - **Run `./stamp.sh` before every commit.** It writes the first 8 characters of each file's sha1 into the `?v=` links in `index.html`, so browsers never mix old and new files. Never edit those hashes by hand. In a merge they always conflict: take either side, then run the script again.
-- Open one level directly with `index.html?thu=N` (N = 1 to 5). It skips the story and uses its own save.
+- Open one level directly with `index.html?thu=N` (N = 1 to 20). It skips the story and uses its own save.
 - Lines are long and dense on purpose. Match the style: `const` arrow helpers, one short English comment saying why. On-screen text is Vietnamese.
 - The game speaks Vietnamese and English. Write new text in Vietnamese: plain in `data.js` and `art.js`, as tr\`...\` in `game.js` (values inside become `{0}`, `{1}`). Then add the English to `lang.js`; a text missing there stays Vietnamese. When a Vietnamese text changes, change its key in `lang.js` too.
 - Tune numbers in `data.js`, not in `game.js`.
-- After a change to the ride, play levels 1 to 5. Level 1 is the only one with heart boards, and level 5 the only one with a map, so they break separately.
+- After a change to the ride, play one level of each kind: 1 to 5 (heart boards), 6 to 9 (helpers), 10 and 18 (random map), 11 to 20 (both, laid out from `beats`). They break separately.
 
 ## Files
 
@@ -36,9 +36,9 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 ## How the game runs (`game.js`)
 
-**Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After level 5 the rent is due: `payRent`, or the `late` story if there is not enough money.
+**Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After every fifth level the rent is due (`RENTS`, `due`, `owed`): `payRent`, or the `late` story if there is not enough money.
 
-**State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
+**State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `talk` (someone is introducing themselves), `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
 
 **Settings:** the gear on the home screen opens `settings`: music and effects volume, language. They live in `set`, stored under `shipper.deadline.set` and shared by every save. Effects go through the `sfx` knob, music through `tune`. The music is `music.m4a` (BMWRacing's `game_track`, cut to 50 whole bars so that it loops on the beat), streamed by `song` and first loaded at the first tap.
 
@@ -52,23 +52,22 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 ## The levels
 
-| Level | New | How it works |
+| Levels | Kind | How it works |
 |---|---|---|
-| 1 | Steering, hearts | Heart boards (+ or −), then a roadblock that needs enough hearts |
-| 2 | Helpers | Three single jobs, one corner, a traffic light, a hidden customer |
-| 3 | Rain, side routes | Four jobs, the last two side by side; a locked overpass and tunnel; clothing boards |
-| 4 | Low petrol | 32-minute rests; a broken pump only Chú Tám can fix; a friend who owes money; a hidden customer |
-| 5 | Choosing a road | Random map with two junctions (red, green, purple alley), then the recruiting robot as boss |
+| 1 to 5 | Heart boards | Steering; corner and light; rain; low petrol and a friend who owes money; the recruiting robot as mini boss |
+| 6 | First helpers | They introduce themselves, then the hand points at the right one for the first job (`meet`, `lesson`) |
+| 7 to 10 | Helpers | The former levels 2 to 5 of the helper branch; `seed` keeps their roads. 7: three single jobs. 8: rain, side routes. 9: low petrol, broken pump. 10: random map, steamroller boss |
+| 11 to 20 | Both | Laid out from `beats` by `lay` (LastZ's rhythm). Four newer helpers, street scenes, gossip. 13 rush hour, 14 cold with side routes, 15 robot again, 16 potholes, 17 pump, 18 map, 20 Mrs. Sáu, who throws more as she loses patience |
 
 Main systems:
 
 - **Hearts** are both strength and health. An obstacle with a number up to yours is knocked away; a higher one costs hearts and breaks the bike for a while. A shield absorbs one crash.
-- **Helpers** (`crew` levels): Cô Ba talks, Chú Tám repairs, Bà Năm calms animals, Anh Gym lifts. Their buttons appear only near a job (`JOB.near`), time slows down (`JOB.tempo`) and a bar counts down to impact. The right person gives time back and then rests. The wrong person, or nobody, costs `JOB.miss` minutes and the ride goes on. Code: `waiting`, `assign`, `doJob`, `miss`, `countdown`.
+- **Helpers** (`crew`: four per level): Cô Ba talks, Chú Tám repairs, Bà Năm calms animals, Anh Gym lifts; from level 11 also the police officer (order), the block chief (respect), the fireman (puts out, sprays) and the nurse (first aid). A job needs a line in `say` only for people with a joke of their own; the rest use `no` in `CREW`. Their buttons appear only near a job (`JOB.near`), time slows down (`JOB.tempo`) and a bar counts down to impact. The right person gives time back and then rests. The wrong person, or nobody, costs `JOB.miss` minutes and the ride goes on. Code: `waiting`, `assign`, `doJob`, `miss`, `countdown`.
 - **Job types** (`how` in `JOBS`): blocks the road (none), `gap`, `slow`, `chase`. Jobs with `slot` can also be slipped through without help.
 - **Side routes** (`WAYS`, `LOCKS`): the right helper opens the gate; riding in skips the job. Whoever opens it is never someone who could do that job.
-- **Junctions and alley** (level 5): the lane you are in picks the road (`choose`). The alley is always the middle road, the fastest and the hardest, with three random left/right splits (`nextTee`, `takeTee`).
+- **Junctions and alley** (levels 10 and 18): the lane you are in picks the road (`choose`). The alley is always the middle road, the fastest and the hardest, with three random left/right splits (`nextTee`, `takeTee`).
 - **Traffic lights:** the x2 board makes the green light, the /2 board waits at red.
-- **The customer:** three people wait at the end, and you ride into the right one. Every level repeats the three profile lines there. On `hidden` levels the order shows only the profile, no name or face.
+- **The customer:** three people wait at the end, and you ride into the right one. Every level repeats the three profile lines there. On `hidden` levels the order shows only the profile, no name or face. On `gossip` levels it shows nothing: each job done by the right helper earns one clue (`learn`, `R.tips`), and only those are shown at the end.
 - **Rewards:** up to 3 stars (right person, on time, no crashes). Money buys vitamins, gym and helmet upgrades and pays the rent.
 - **Looks:** old Saigon shophouses with Vietnamese flags, cartoon effects with dark outlines (`puff`, `SHAPES`, `BITS`, `CREWFX`), a living cat (`catLife`), one exhaust trail (`exhaust`).
 
@@ -94,5 +93,6 @@ Everything so far was built on 2026-12-26 by two people working in parallel. In 
 4. On the branch `thu-dung-nguoi-dung-viec` ("right person for the job"): helpers instead of heart boards, first in level 2, then in 3 to 5. Then hidden customers, side routes, openings, the petrol level, the random map, real street corners and the alley.
 5. On `main` at the same time: new pictures for the shipper, other riders, customers and barrel; smoother riding; shophouses, flags, cat, exhaust; the wood-and-cream interface.
 6. The branch merged into `main`. Its last change made helpers appear only near a job, added slow-motion, replaced waiting at a job with a time penalty, and showed the clues at the end of every ride.
+7. Twenty levels: the heart-board levels of `main` first, then the helper levels of the branch, then a mix of both paced like LastZ, with new helpers and street scenes.
 
 Tried and dropped, so don't bring back without asking: helpers who can be used only once, waiting at a job until it clears itself, crates instead of barrels, several exhaust trails, flames replacing the exhaust at speed.
