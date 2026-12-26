@@ -105,8 +105,8 @@ body{background:#4a2a26}
 .prof{border:1px solid transparent;border-radius:0;background:none;border-image:var(--k-cardy) 44 36 44 fill/20px 16px 20px;padding:12px 16px 16px;color:var(--ink)}
 /* the lessons of the first ride: the black cat beside a paper note of the kit, or a command in capitals on the street over the swiping hand */
 #talk.tut{background:none;display:none;padding:0}#talk.tut.on{display:block}
-#talk.tut>img{position:absolute;z-index:1;left:15px;top:calc(167px + env(safe-area-inset-top));width:106px;height:95px;animation:face .3s ease-out}
-#talk.tut>div{position:absolute;left:84px;right:8px;top:calc(174px + env(safe-area-inset-top));min-height:82px;display:flex;flex-direction:column;justify-content:center;padding:5px 12px 6px 42px;border:0;border-radius:0;background:var(--k-note) center/100% 100% no-repeat;text-align:center}#talk.tut>div:before{content:none}
+#talk.tut>img{position:absolute;z-index:1;left:12px;top:calc(167px + env(safe-area-inset-top));width:106px;height:95px;animation:face .3s ease-out}
+#talk.tut>div{position:absolute;left:81px;right:12px;top:calc(174px + env(safe-area-inset-top));min-height:82px;display:flex;flex-direction:column;justify-content:center;padding:5px 12px 6px 42px;border:0;border-radius:0;background:var(--k-note) center/100% 100% no-repeat;text-align:center}#talk.tut>div:before{content:none}
 #talk.tut p{margin:0;font-size:15px;font-weight:700;line-height:1.35;text-wrap:balance}#talk.tut small{margin-top:2px;text-align:center;font-size:12px;color:#9a8a84}
 #talk.tut strong.mid{top:50%;translate:0 -60%}
 #talk.tut strong{position:absolute;left:8px;right:8px;top:calc(176px + env(safe-area-inset-top));text-align:center;font:800 clamp(40px,12.5vmin,64px)/1.05 "Baloo 2",sans-serif;text-wrap:balance;color:#fff;-webkit-text-stroke:11px var(--ink);paint-order:stroke fill;animation:cry 1s infinite ease-in-out}@keyframes cry{50%{transform:scale(1.05)}}
