@@ -13,7 +13,7 @@
   function rng(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6d2b79f5; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   // ---------- save ----------
-  const fresh = () => ({ story: 0, money: 0, level: 1, stars: {}, rent: 0, late: 0, read: 0, lost: {}, rider: 'green', met: {}, up: { box: 0, dmg: 0, hat: 0 } }) // level = the furthest one unlocked;
+  const fresh = () => ({ story: 0, money: 0, level: 1, stars: {}, rent: 0, late: 0, read: 0, lost: {}, seen: [], rider: 'green', met: {}, up: { box: 0, dmg: 0, hat: 0 } }) // level = the furthest one unlocked;
   let save = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = { ...save, ...s, up: { ...save.up, ...s.up } }; } catch (e) { /* storage blocked or empty */ }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage blocked */ } };
@@ -134,8 +134,11 @@
     const r = rng('mix' + roll), J = ROADSIDE, shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     if (o.beats) { // jobs for people in turn, so nobody is needed twice in a row; around the petrol pump nobody needs Hùng
       const own = id => pick(r, drawn(o, j => j.ok[0] === id && (o.gossip || j.how !== 'bonus'))), at = o.beats.slice(0, Math.max(0, o.beats.indexOf('pump'))).filter(b => b === 'job').length, near = o.low ? [at - 1, at] : []; let set;
-      do set = shuffle([...o.crew]).slice(0, o.jobN).map(own);
-      while (new Set(set.map(k => J[k].img)).size < set.length || o.jobN > 2 && new Set(set.map(k => J[k].how)).size < 2 || set.filter(k => J[k].how === 'bonus').length > 1 || J[set[0]].twist || !o.gossip && set.some(k => J[k].twist) || near.some(i => J[set[i]].ok[0] === 'tank') || o.meet && o.meet.length <= o.jobN && o.meet.some(id => !set.some(k => J[k].ok[0] === id)));
+      const lure = () => { // levels with `bait`: always one bonus, and that often the roadblock right after it needs the same person, who is resting if they took it. Never with the pump in between: that is a stop, and they would be back
+        const ids = shuffle([...o.crew]).slice(0, o.jobN), fits = ids.map((id, i) => i).filter(i => i < ids.length - 1 && !(o.low && i === at - 1) && drawn(o, j => j.ok[0] === ids[i] && j.how === 'bonus').length); if (!fits.length) return null;
+        const i = pick(r, fits); if (trap) ids[i + 1] = ids[i]; return ids.map((id, n) => pick(r, drawn(o, j => j.ok[0] === id && (j.how === 'bonus') === (n === i)))); };
+      const trap = r() < (o.bait || 0); do set = o.bait ? lure() : shuffle([...o.crew]).slice(0, o.jobN).map(own);
+      while (!set || new Set(set.map(k => J[k].img)).size < set.length || o.jobN > 2 && new Set(set.map(k => J[k].how)).size < 2 || set.filter(k => J[k].how === 'bonus').length > 1 || J[set[0]].twist || !o.gossip && set.some(k => J[k].twist) || near.some(i => J[set[i]].ok[0] === 'tank') || o.meet && o.meet.length <= o.jobN && o.meet.some(id => !set.some(k => J[k].ok[0] === id)));
       o.jobs = set;
     } else if (o.map) {
       let who, set; do { who = shuffle([...o.crew]); set = who.slice(0, 3).map(id => pick(r, drawn(o, j => j.ok[0] === id && j.how !== 'bonus'))); /* each road here is about what stands in the way */ } while (new Set(set.map(k => J[k].img)).size < 3 || new Set(set.map(k => J[k].how)).size < 2 || J[set[0]].ok.includes(who[1]) || J[set[2 - 1]].ok.includes(who[0]));
@@ -155,7 +158,7 @@
       } else do { who = shuffle([...o.crew]); set = [own(who[0], stop), own(who[1], extra), own(who[bait ? 1 : 3], stop), own(who[2], stop)]; } while (alike() || J[set[0]].how === J[set[3]].how); // the bonus in the middle
       o.jobs = set; if (o.ways) o.ways = shuffle(['up', 'down']).slice(0, o.locks.length);
     }
-    if (o.hidden) { const c = shuffle(Object.keys(D.PROFILE)); o.cust = c[0]; o.others = c.slice(1, 3); }
+    if (o.hidden) { const c = shuffle(Object.keys(D.PROFILE)), k = c.find(q => !save.seen.includes(q)); o.cust = k; o.others = c.filter(q => q !== k).slice(0, 2); if (o.gossip) o.told = shuffle([0, 1, 2]); } // never one of the last three hidden customers. told = the order the clues come in
     return o;
   }
   // LastZ's rhythm: something to gain or to solve, a wave of obstacles, the next one, a bigger wave. NEED = clear road before and after each kind.
@@ -176,7 +179,7 @@
   const heard = q => `<span class="clues">${[0, 1, 2].map(i => `<span>${q[i] || '? ? ?'}</span>`).join('')}</span>`; // on `gossip` levels: only what the helpers have told
   const rumours = (q = []) => `<div class="prof"><small>${tr`Khách là ai?`}</small>${heard(q)}<b>${tr`Gọi đúng người giúp, họ mách cho một điều về khách.`}</b></div>`;
   function learn(id) { // the right helper did the job: one more thing known about the customer
-    if (!R.o.gossip || R.tips.length > 2) return; const run = R, line = D.GOSSIP[R.o.cust][R.tips.length]; R.tips.push(line); hudAt = 0;
+    if (!R.o.gossip || R.tips.length > 2) return; const run = R, line = D.GOSSIP[R.o.cust][R.o.told[R.tips.length]]; R.tips.push(line); hudAt = 0;
     setTimeout(() => { if (R === run && R.state === 'ride' && !R.asked) hint(`<b class="ask">${tr`${D.CREW[id].n} mách`}</b>${line}`, 3.4); }, 1100);
   }
   const custOf = o => A.CUST.find(c => c.id === o.cust);
@@ -411,6 +414,7 @@
   }
   function idle() { queue = []; $('talk').classList.remove('on'); $('plan').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
   function startRide(o) {
+    if (o.hidden) { save.seen = [o.cust, ...save.seen.filter(q => q !== o.cust)].slice(0, 3); persist(); }
     queue = []; newRide(o, plan(o)); chat();
     hideSheet(); show('ride'); resize(); hudAt = 0; hush(); $('buffs').innerHTML = ''; $('plan').classList.remove('on'); hud();
     const go = () => { const h = helped(o); hint(h ? tr`<b class="ask">+${h} ❤️</b>Cả xóm tiếp sức cho bạn!` : o.tip, 4); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
@@ -424,18 +428,23 @@
     const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q);
     if (!q) { if (R && R.state === 'talk') R.state = 'ride'; return; }
     const [who, text, want] = q; box.classList.toggle('point', !!want); team();
-    box.innerHTML = `<i style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></i><div><b>${D.CREW[who].n}</b><p>${clue(text)}</p>${want ? '' : `<small>${tr`Chạm để tiếp tục`}</small>`}</div>`; beep(560, .09, 'triangle', .05, 820);
+    box.innerHTML = `<i style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></i><div><b>${D.CREW[who].n}</b><p>${icons(clue(text))}</p>${want ? '' : `<small>${tr`Chạm để tiếp tục`}</small>`}</div>`; beep(560, .09, 'triangle', .05, 820);
     if (want) { const b = $('team').querySelector(`[data-id="${want}"]`); if (b) b.insertAdjacentHTML('beforeend', HAND); }
   }
   function nextTalk() { if (!queue.length || queue[0][2]) return; queue.shift(); chat(); }
   function meet(o) { // before the ride: only those not met yet
-    const fresh = (o.meet || []).filter(id => !save.met[id]); if (!fresh.length) return; fresh.forEach(id => { save.met[id] = 1; }); persist();
-    if (fresh.length === 4) R.lesson = 1; talk(...fresh.map(id => [id, D.CREW[id].hi]), ...(o.gossip && fresh.includes('chief') ? [['chief', D.GUIDE.gossip]] : []));
+    if (o.crew && !save.met.bonus) R.gift = 1; const fresh = (o.meet || []).filter(id => !save.met[id]), first = (o.meet || []).length === 4; if (first && (fresh.length === 4 || !save.met.job && save.level <= o.n)) R.lesson = 1; if (!fresh.length) return; fresh.forEach(id => { save.met[id] = 1; }); persist();
+    talk(...fresh.map(id => [id, D.CREW[id].hi]), ...(o.gossip && fresh.includes('chief') ? [['chief', D.GUIDE.gossip]] : []));
   }
   function lesson() { // the first job ever: stop in front of it and point at the right person, then explain the rest they need
     if (R.right && R.lesson < 3) { R.guide = R.guide || D.JOBS[R.did[0]].ok[0]; R.lesson = 3; R.restAt = R.t + 1.2; }
     else if (R.lesson === 1) { const e = waiting(); if (!e || e.t !== 'job' || !calling() || e.z > D.JOB.near - 1 && !tails(e)) return; const id = D.JOBS[e.k].ok[0]; R.lesson = 2; R.guide = id; talk([id, D.GUIDE.call, id]); }
-    else if (R.lesson === 3 && R.t > R.restAt) { R.lesson = 0; talk([R.guide, D.GUIDE.rest]); }
+    else if (R.lesson === 3 && R.t > R.restAt) { R.lesson = 0; save.met.job = 1; persist(); talk([R.guide, D.GUIDE.rest]); } // only now is it learned: someone who quits before gets it again
+  }
+  function gift() { // the first roadside job ever: say that it is extra, let them try it, then warn about the rest. Where it may be bait nobody is pushed into it
+    if (R.gift === 1) { const e = jobs().find(q => aside(q) && !q.id && q.z < D.JOB.near - 1); if (!e || !calling() || R.lesson) return; const id = D.JOBS[e.k].ok[0]; R.gift = 2; R.present = e; R.guide = id; save.met.bonus = 1; persist(); talk([id, D.GUIDE.bonus], ...(!R.o.bait && !away(id) && waiting() === e ? [[id, D.GUIDE.try, id]] : [])); }
+    else if (R.gift === 2) { if (R.won) { R.gift = 3; R.restAt = R.t + 1.2; } else if (R.present.skip) R.gift = 0; }
+    else if (R.t > R.restAt) { R.gift = 0; talk([R.guide, D.GUIDE.saved]); }
   }
   $('talk').addEventListener('click', () => { tap(); nextTalk(); });
   addEventListener('keydown', e => { if (queue.length && [' ', 'Enter'].includes(e.key)) { e.preventDefault(); nextTalk(); } });
@@ -768,6 +777,7 @@
     const o = R.o, held = !!R.boss; let calm = R.asked ? .5 : 1, sp = V * rider().speed * (R.asked ? .5 : 1) * (R.way ? D.WAY.fast : 1) * (R.nar > .5 ? D.ROADS.alley.fast : 1) * (R.scrape > 0 ? D.ROADS.alley.scrape[0] : R.flow > 0 ? D.ROADS.alley.clean[0] : 1) * (R.slow > 0 ? .4 : 1) * (R.buff.half ? .5 : R.buff.boost ? 1.9 : R.buff.speed ? 1.35 : 1) * (R.buff.jam || R.buff.broken ? .7 : 1) * (R.fuel > 0 ? 1 : .55) * (R.buff.sick || R.buff.sun || R.buff.cold ? .62 : 1);
     // a light starts counting when it is close: riding normally just misses the green, the speed pad makes it
     if (R.lesson) { lesson(); if (R.state !== 'ride') return; }
+    if (R.gift) { gift(); if (R.state !== 'ride') return; }
     const lamp = R.ents.find(e => e.t === 'light' && e.z > 1);
     if (lamp && lamp.z < 44) {
       if (lamp.go > 0) lamp.go -= dt; else if (lamp.stop > 0) { lamp.stop -= dt; if (lamp.stop <= 0 && lamp.held) beep(660, .15, 'triangle', .06, 990); }
@@ -1351,8 +1361,8 @@
     else if (e.t === 'job') {
       const j = D.JOBS[e.k], how = howOf(e), x1 = e.thin ? 1.06 * THIN : 1.06, duo = e.mate && !e.mate.dead;
       if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .3, e.z + .5, '#ffcf33'); if (slotted(e) && how !== 'gap' && !e.id && !e.tried) { const c = slotX(e); strip(c - .15, c + .15, e.z - .5, e.z + .6, '#3fdc6a'); } if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
-      if (e.done || e.skip) return; const p = P(aside(e) ? e.x : 0, .95, e.z), s = clamp(48 * p[2], 18, 27) * (e.mate ? .82 : 1), low = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : 0), calling() ? FOOT + s * (low ? 2.7 : 1.25) : 0), t = e.id ? '' : aside(e) ? '❤️⛽ ' + wording(j, R.o) : wording(j, R.o); // what is wrong, until someone takes it. Yellow with a heart and a pump in front: a bonus, not in the way
-      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, aside(e) ? '#ffdc84' : '#fffdee')); }
+      if (e.done || e.skip) return; const p = P(aside(e) ? e.x : 0, .95, e.z), s = clamp(48 * p[2], 18, 27) * (e.mate ? .82 : 1), low = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : 0), calling() ? FOOT + s * (low ? 2.7 : 1.25) : 0), t = e.id ? '' : aside(e) ? '❤️⛽ ' + wording(j, R.o) : wording(j, R.o); // what is wrong, until someone takes it. A heart and a pump in front: a bonus, not in the way. Yellow too, but not on the last five levels
+      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, aside(e) && tier(R.o) < 3 ? '#ffdc84' : '#fffdee')); }
     }
     else if (e.t === 'wall') { strip(-1.06, 1.06, e.z - .3, e.z + .5, '#ffcf33'); [-.66, 0, .66].forEach((x, i) => sprite(e.k, x, e.z, .7, { flash: e.f > 0, rot: Math.sin(R.t * 5 + i) * .025 })); if (e.f > 0) e.f -= STEP; const p = P(0, .55, e.z); power(e.need, p[0], p[1], clamp(64 * p[2], 24, 50)); }
     else if (e.t === 'gate' || e.t === 'pow') e.g.forEach((q, i) => {
