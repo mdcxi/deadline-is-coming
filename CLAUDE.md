@@ -56,7 +56,7 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 **Coordinates:** x runs from -1 to 1 across the road, z is the distance ahead of the rider. The street has a real shape: `corners` places the turns, `shape` works out the middle line, `spot` gives a point on it, `P` projects to the screen. Everything drawn goes through `P`. After changing `R.turns`, `R.xs`, `R.slim` or `R.winds`, call `shape()`.
 
-**Speed:** `swift(n)` is the riding speed of a level (`R.top`): level 1 and 2 at `V`, then 3% faster per level up to 10 and 1.5% after that. Lights and overtakers follow it; deadlines are still worked out from `V`, so faster levels leave a little more time.
+**Speed:** `swift(n)` is the riding speed of a level (`R.top`): 1.2 times `V` on level 1, 3% of `V` more per level up to 10 and 1% after that. Lights and overtakers follow it; deadlines are still worked out from `V`, so faster levels leave a little more time.
 
 **Clock:** one second of riding is one minute on the street clock (`R.clk`). Slowing down to let the player think slows the clock as well. Being stuck, hurt or out of petrol does not.
 
@@ -64,7 +64,7 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 | Levels | Kind | How it works |
 |---|---|---|
-| 1 to 5 | Heart boards, laid by hand | One new thing each (the user's rule: never crowd the first ten levels). 1: steering, + and − boards. 2: more of the same, straight, cannot be lost whatever is hit. 3: x2 and /2 heart boards, speed boards and a light. 4: little robots, vehicles from behind (`passing` explains them once). 5: corners, the recruiting robot as mini boss |
+| 1 to 5 | Heart boards, laid by hand | One new thing each (the user's rule: never crowd the first ten levels). 1: steering, + and − boards. 2: more of the same, straight, cannot be lost whatever is hit. 3: speed boards and a light (`lights` explains them once). 4: little robots, vehicles from behind (`passing` explains them once). 5: corners, one x2 heart board, the recruiting robot as mini boss |
 | 6 | First helpers | They introduce themselves, then the hand points at the right one for the first job (`meet`, `lesson`) |
 | 7 to 10 | Helpers | 7: a customer who hides (also potholes, a crate). 8: rain (also a bonus at the roadside, `gifts`). 9: low petrol (also one chaser). 10: random map, steamroller boss. Roadblocks, trade boards without rain, side routes and combo jobs wait until 11 and later |
 | 11 to 20 | Both | Long roads, longer from level to level, laid out from `beats` by `lay` (LastZ's rhythm), except 18 (map). 16 and 17 have two orders, 18 to 20 three. Four newer helpers, street scenes, gossip. 13 rush hour, 14 like 8 but cold, 15 the robot with demands, 16 potholes, 17 pump, 18 map, 20 Mrs. Nga, who throws more as she loses patience |

@@ -8,7 +8,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
   |---|---|
   | 1 | Làm quen, không thể thua: một vật cản, một cặp bảng, một vật cản nữa rồi tới ba người khách, không có chốt chặn. Lần đầu chơi có hướng dẫn: xe đứng yên chờ vuốt để lái, ❤️ của mình, vật cản nhiều ❤️ hơn thì né, bảng + và −, giao sai khách thì mất giờ |
   | 2 | Đường thẳng, chỉ có rào công trình và bảng + −, nhiều hơn level 1. Đụng hết mọi thứ vẫn còn tim, không thể thua |
-  | 3 | Bảng nhân x2 và chia /2, bảng tốc độ và đèn đỏ |
+  | 3 | Bảng tốc độ x2 /2 và đèn đỏ (mèo đen giải thích lần đầu). Bảng tim chỉ có + − |
   | 4 | Robot nhỏ và xe vượt lên từ phía sau (mèo đen giải thích lần đầu) |
   | 5 | Khúc cua và mini boss Robot Tuyển Dụng |
   | 6 | Làm quen người giúp: tự giới thiệu, rồi bàn tay chỉ vào đúng người ở việc đầu tiên. Việc bên lề đầu tiên (level 8) cũng được chỉ như vậy |
@@ -55,7 +55,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - Tới nơi có ba người đứng chờ: lái vào đúng người đã đặt món, trước hạn. Ở mọi level, cuối đường hiện lại ba dòng hồ sơ của khách (`clues` trong `game.js`).
 - Tới nơi mà hỏi nhầm người: lần đầu chỉ trễ tối đa 6 phút (luôn chừa đủ giờ để chọn lại) và mất một sao, xe lùi lại cho chọn trong hai người còn lại; nhầm lần hai mới thua.
 - Thua một level từ lần thứ hai: chạy lại được +2 ❤️ và +4 phút, thêm mỗi lần thua, tối đa +6 ❤️ và +12 phút. Thắng thì hết.
-- Tốc độ: từ level 3, mỗi level chạy nhanh hơn 3%, từ level 11 thì thêm 1,5% mỗi level (`swift` trong `game.js`): level 10 nhanh hơn 24%, level 20 nhanh hơn 39%.
+- Tốc độ (`swift` trong `game.js`): level 1 bằng 1,2 lần `V`, mỗi level nhanh thêm 3% của `V`, từ level 11 thì 1%: level 10 là 1,47 lần, level 20 là 1,57 lần.
 - Độ khó: level 1, 2 gần như ai cũng qua, khó dần tới boss rồi thả lỏng một level, level 19 và 20 khó nhất. Level khó khó ở chỗ lấy 3 sao, không phải ở chỗ qua màn.
 - Hết giờ mà chưa giao xong là thua ngay, phải chơi lại level đó.
 - Mỗi level tối đa 3 sao: không va chạm và không hỏi nhầm ai là 3 sao, một hai lần là 2 sao, nhiều hơn là 1 sao. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Nga khóa cửa, phải chạy lại level cũ để kiếm đủ.

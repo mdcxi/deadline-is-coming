@@ -344,7 +344,7 @@
   // V is the riding speed; speeds in DATA.KINDS are written against KV, so changing V keeps traffic in proportion.
   // Road space: x -1..1 across, z forward from the lead rider. Speeds are units per second.
   const TANK = 520, V = 6.3, KV = 9, FAR = 52, STEP = 1 / 60; let CAM = 9; // how deep the picture is: less = the street stretches away faster, see view()
-  const swift = n => V * (1 + .03 * clamp(n - 2, 0, 8) + .015 * Math.max(0, n - 10)); // from level 3 on every level rides a little faster: 3% each up to level 10, then 1.5%
+  const swift = n => V * (1.2 + .03 * Math.min(n - 1, 9) + .01 * Math.max(0, n - 10)); // every level rides a little faster: 3% of V each up to level 10, then 1%
   let R = null, cw = 0, ch = 0, dpr = 1;
   const cv = $('cv'), ctx = cv.getContext('2d');
   function resize() { const b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; if (R && R.state !== 'home') seat(b); }
@@ -486,7 +486,12 @@
   }
   function passing() { // the first time a vehicle comes up from behind, the cat explains it once
     const e = R.ents.find(q => q.t === 'over' && !q.dead && q.z > -1.7); if (!e || R.choice || calling()) return; save.met.over = 1; persist();
-    talk(['guide', D.GUIDE.over, 0, { aim: () => { const n = tops.length; ent(e); R.hero(); power(...lives()); tops.splice(n).forEach(f => f()); } }]);
+    talk(['guide', D.GUIDE.over, 0, { aim: lit(e) }]);
+  }
+  const lit = (...es) => () => { const n = tops.length; es.forEach(ent); R.hero(); power(...lives()); tops.splice(n).forEach(f => f()); }; // these and the rider, on top of the dark street
+  function lights() { // the first traffic light, when the speed boards before it are close: what is coming, what the boards do, then the right side
+    const e = R.ents.find(q => q.t === 'pad' && !q.dead && q.z < 9), l = R.ents.find(q => q.t === 'light' && !q.past); if (!e || !l || R.choice || calling()) return; save.met.light = 1; persist(); const G = D.GUIDE, d = e.fast ? 1 : -1;
+    talk(['guide', G.light, 0, { aim: () => { const p = P(1.15, 1.35, l.z); /* larger, growing downwards: the note is above */ ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(2.2, 2.2); ctx.translate(-p[0], -p[1]); const n = tops.length; ent(l); tops.splice(n).forEach(f => f()); ctx.restore(); R.hero(); power(...lives()); } }], ['guide', G.pad, 0, { aim: lit(e) }], ['guide', G.fast, 0, { way: () => d, ok: () => R.x * d > .2 }]);
   }
   function shade(aim) { ctx.fillStyle = 'rgba(40,16,12,.62)'; ctx.fillRect(-9, 0, cw + 18, ch); aim(); } // dark all over, then the things the lesson is about once more on top
   function meet(o) { // before the ride: only those not met yet
@@ -858,6 +863,7 @@
     if (R.tut) { tut(); if (R.state !== 'ride') return; }
     if (R.gift) { gift(); if (R.state !== 'ride') return; }
     if (R.fork) { forks(); if (R.state !== 'ride') return; }
+    if (!save.met.light && R.o.n <= 10 && !R.lesson) { lights(); if (R.state !== 'ride') return; }
     if (!save.met.over && R.o.n <= 10 && !R.lesson) { passing(); if (R.state !== 'ride') return; }
     const lamp = R.ents.find(e => e.t === 'light' && e.z > 1);
     if (lamp && lamp.z < 44) {
@@ -918,7 +924,7 @@
       ids.sort(() => R.r() - .5); R.end = { t: 'end', s: R.base + o.len, z: togo(), ids }; R.end.born = -9; R.ents.push(R.end); beep(660, .1); setTimeout(() => beep(880, .14), 120);
     }
     move(dt); if (R.o.crew) arrive(); hud();
-    if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; if (!R.tut) hint(wanted(o), 12); } // once the roadblock is gone, so nothing covers it
+    if (R.end && !R.asked && R.pz.open && R.end.z < (o.n < 3 ? 22 : 32)) { R.asked = 1; if (!R.tut) hint(wanted(o), 12); } // once the roadblock is gone, so nothing covers it
     if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && (!R.wrong || o.safe)) askAgain(got); else if (got === o.cust && R.legs[R.leg + 1]) handOver(); else { R.got = got; finish(true); } }
     const left = o.time + R.extra - R.clk; if (left < D.HURRY && !R.warned && !R.asked) { R.warned = 1; hint(`<b class="ask">${tr`Sắp trễ giờ!`}</b>`, 1.6); }
     if (left < 0 && R.state === 'ride' && !o.safe) { R.late = 1; finish(false); }
