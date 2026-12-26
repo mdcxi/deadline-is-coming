@@ -9,11 +9,14 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
   | 1 tới 5 | Bảng tim: đường thẳng, khúc cua, mưa, cạn xăng, mini boss Robot Tuyển Dụng |
   | 6 | Làm quen người giúp: tự giới thiệu, rồi bàn tay chỉ vào đúng người ở việc đầu tiên |
   | 7 tới 10 | Người giúp: ba việc lẻ, bốn việc trong mưa, cạn xăng, bản đồ ngẫu nhiên với boss Xe Lu |
-  | 11 tới 20 | Trộn bảng tim và người giúp, thêm bốn người mới và chuyện ngoài phố. Mini boss level 15, boss Bà Sáu level 20 |
+  | 11 tới 20 | Trộn bảng tim và người giúp, thêm bốn người mới và chuyện ngoài phố. Mini boss level 15, boss Bà Nga level 20 |
 
 - Nhịp level 11 trở đi theo LastZ (`beats` trong `LEVELS`, xếp bằng `lay()`): thứ để gom hoặc việc phải giải, một đợt vật cản, rồi đợt sau đông hơn. Sau boss là một level dễ thở.
 - **Hàng xóm mách (`gossip`, level 11 trở đi):** đơn không cho biết gì về khách. Ai làm đúng việc thì mách một điều (`GOSSIP`), đủ ba điều mới chỉ ra một người. Sai người hoặc bỏ lỡ thì mất manh mối đó.
-- **Người mới:** Anh Công An giữ trật tự (đánh ghen, quẹt xe, trộm chó), Tổ Trưởng cả xóm nể (rạp cưới, rước dâu, karaoke), Chú Cứu Hỏa dập và xịt (bếp nướng, trụ điện, ong), Chị Y Tá sơ cứu (say xỉn, xỉu, dân IT kiệt sức). Mỗi level chọn bốn người (`crew`), ai mới gặp thì tự giới thiệu trước khi chạy (`meet`).
+- **Người mới:** Minh (công an) giữ trật tự (đánh ghen, quẹt xe, trộm chó), Phúc (tổ trưởng) cả xóm nể (rạp cưới, rước dâu, karaoke), Long (cứu hỏa) dập và xịt (bếp nướng, trụ điện, ong), Ngọc (y tá) sơ cứu (say xỉn, xỉu, dân IT kiệt sức). Mỗi level chọn bốn người (`crew`), ai mới gặp thì tự giới thiệu trước khi chạy (`meet`).
+- **Trước khi chạy**, level nào có người giúp hoặc khách bí ẩn (từ level 6) thì có hai thẻ, chủ yếu là hình: tuyến đường (vật cản, boss, ai giúp được) rồi chọn shipper. Xanh trâu hơn (+2 ❤️), Vàng chạy nhanh hơn 7%. Chỉnh hoặc thêm shipper ở `RIDERS`.
+- **Mỗi boss một kỹ năng** (`SKILLS`): level 5 quét laser theo làn, level 10 động đất văng đá chừa một khe, level 15 đóng băng thời gian rồi thả giấy ra cùng lúc, level 20 cúp điện chỉ còn đèn xe.
+- Tên nhân vật đổi theo ngôn ngữ: tiếng Việt là Thảo, My, Hùng..., tiếng Anh là Ms. Rosa, Ms. Lily, Mr. Bob...
 - Tiền trọ đóng sau mỗi 5 level: 300, 450, 600, 800 (`RENTS`).
 - Màn hình chính: chọn level, mua đồ nghề, đọc hộp thư xin việc (phong bì bên trái, chấm đỏ là có thư mới), đóng trọ, bấm Play để mở app Giao Lẹ nhận đơn.
 - Kéo ngang để lái. Số tim trên đầu vừa là sức húc vừa là máu: vật cản có số bằng hoặc nhỏ hơn thì húc bay, lớn hơn thì phải né, húc vào là mất gần 1/3 số tim và hư xe.
@@ -25,19 +28,19 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
   - Đường tránh ở Level 8 (`WAYS`): trước việc thứ hai và trước hai việc cuối có cầu vượt (phí 💵 5, xuống dốc chạy nhanh) hoặc hầm chui (miễn phí, tối, có ổ gà và xe). Cổng nào cũng khóa: lái sát mép đường về phía cổng rồi chạm đúng người để mở (`LOCKS`, người mở cổng chỉ nghỉ 10 phút), sau đó chạy vô là né luôn việc đó, chạy nhanh hơn và thêm 3 phút (chỉnh ở `WAY`). Người mở được cổng không bao giờ là người làm được việc bị né, nên hết người này thì còn cách khác. Đường tránh lời hơn đứng đợi người nghỉ xong, và lời hơn hẳn sai người.
   - Lách không cần người giúp: trâu đứng lì, hội nhảy, đàn vịt và cầu gãy (`slot` trong `JOBS`) có một khe hở trượt qua trượt lại, canh đúng lúc thì chui lọt, được 💵 3 nhưng không được cộng phút. Hụt thì bị phạt phút như thường, không mất ❤️. Chỉ có khi việc đó chiếm cả đường. Ở Level 8, đường thường có thêm một hàng robot phải lách, thấy được từ xa; đi đường tránh thì khỏi gặp. Độ khó nằm ở `SLOT` và `slotX()`.
   - Không bao giờ kẹt cứng: hết người giúp thì đụng, chịu phạt phút rồi đi tiếp.
-  - Level 9, tính trước (`low`, `rest: 32`): nghỉ lâu hơn, nên có chỗ cần lại một người khi người đó chưa nghỉ xong. Xăng chỉ đủ khoảng 3/4 đường; cây xăng hư máy bơm, chỉ Chú Tám sửa được (`PUMP`), mà việc ngay sau cũng cần Chú Tám. Người mở đường tránh đầu cũng là người làm được việc cuối, và cũng không kịp nghỉ. Còn người làm việc đầu thì vừa kịp nghỉ để mở đường tránh cuối. Luôn có một cách xếp người giải được hết; xếp dở thì trễ chứ không kẹt.
+  - Level 9, tính trước (`low`, `rest: 32`): nghỉ lâu hơn, nên có chỗ cần lại một người khi người đó chưa nghỉ xong. Xăng chỉ đủ khoảng 3/4 đường; cây xăng hư máy bơm, chỉ Hùng sửa được (`PUMP`), mà việc ngay sau cũng cần Hùng. Người mở đường tránh đầu cũng là người làm được việc cuối, và cũng không kịp nghỉ. Còn người làm việc đầu thì vừa kịp nghỉ để mở đường tránh cuối. Luôn có một cách xếp người giải được hết; xếp dở thì trễ chứ không kẹt.
   - Level 10, chọn đường (`map: 1`): mỗi lần mở đơn là một bản đồ mới, luôn vẽ từ dưới lên nên trái trên bản đồ là trái trên đường, xem trước được trên đơn, trên bản đồ nhỏ và trong điện thoại. Có hai ngã ba, lái sang trái, giữa hoặc phải để chọn. Đường đỏ ngắn mà đông và có việc chặn; đường xanh dài mà vắng; hẻm tím tắt, hẹp, nhiều ngã rẽ và có cổng khóa. Bảng ở ngã ba chỉ ghi hướng, muốn biết đường nào thì coi bản đồ. Loại đường nằm ở `ROADS`, hình dạng ở `makeMap()`, đồ trên đường ở `roadside()`.
   - Level 10, hẻm tím luôn là đường ở giữa; đường đỏ và đường xanh nằm hai bên, đổi bên ngẫu nhiên.
   - Level 10, hẻm tím là đường nhanh nhất mà khó nhất: chạy nhanh hơn (`fast`). Bên trong có ba ngã rẽ (`splits`), mỗi lần chọn trái hoặc phải, bảng cho biết bên nào có gì: việc chặn đường cần người giúp, hai vật cản mạnh, hoặc đường vòng thêm hai góc cua. Tất cả ngẫu nhiên mỗi lần chạy (`nextTee()`, `takeTee()` trong `game.js`). Làm việc trong hẻm chỉ nghỉ 10 phút (`rest`). Góc cua đẩy xe ra tường ngoài (`skid`): ôm phía trong thì vọt lên (`clean`), quẹt tường thì chậm lại (`scrape`), không mất ❤️.
   - Level 10, đường xanh: đi một lần thì vừa kịp, đi hai lần là trễ dù làm đúng hết (`len` trong `ROADS.chill`, `time` của level).
   - Chạm trễ vẫn tính: đúng người mà xe đã tới cổng thì cổng mở liền; việc chặn đường thì chỉ cần gửi trước lúc đụng, người đó làm xong mới tính.
   - Level 10, nghỉ 30 phút (`rest: 30`): người làm việc ở đường đỏ 1 chưa kịp nghỉ để mở hẻm 2; người mở hẻm 1 thì kịp nghỉ để làm việc ở đường đỏ 2. Đường xanh lúc nào cũng đi được.
-  - Có việc bẫy: nhìn giống việc khác nhưng cần người khác, ví dụ trâu đứng lì cần Bà Năm, trâu ngủ say cần Cô Ba. Anh Gym luôn làm được việc ngay trước việc cần đúng ảnh, nên gọi sớm thì lát nữa phải đợi ảnh nghỉ xong hoặc gửi đại người khác.
+  - Có việc bẫy: nhìn giống việc khác nhưng cần người khác, ví dụ trâu đứng lì cần Hoa, trâu ngủ say cần Thảo. Dũng luôn làm được việc ngay trước việc cần đúng ảnh, nên gọi sớm thì lát nữa phải đợi ảnh nghỉ xong hoặc gửi đại người khác.
   - Mỗi lần mở đơn là một bộ việc và một khách khác, trên cùng một con đường. Nội dung nằm ở `CREW`, `JOBS`, `JOB` trong `data.js`, cách xáo nằm ở `mix()` trong `game.js`.
 - **Level 7 và 9, "khách giấu tên":** đơn không hiện tên và mặt khách, chỉ có hồ sơ mơ hồ để đọc trước. Tới nơi có ba người, người chơi nhìn từng người, so với hồ sơ rồi đoán. Hồ sơ nằm ở `PROFILE`: mỗi dòng riêng lẻ nên hợp hai, ba người, cả ba dòng mới chỉ ra một người, và không gọi thẳng tên chi tiết nhìn thấy được.
 - Bảng tím là đồ theo thời tiết, bảng xanh đậm là đánh đổi: được một thứ, mất một thứ.
 - Tới nơi có ba người đứng chờ: lái vào đúng người đã đặt món, trước hạn. Ở mọi level, cuối đường hiện lại ba dòng hồ sơ của khách (`clues` trong `game.js`).
-- Mỗi level tối đa 3 sao: giao đúng người, đúng giờ, không va chạm. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Sáu khóa cửa, phải chạy lại level cũ để kiếm đủ.
+- Mỗi level tối đa 3 sao: giao đúng người, đúng giờ, không va chạm. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Nga khóa cửa, phải chạy lại level cũ để kiếm đủ.
 
 ## Quy ước
 

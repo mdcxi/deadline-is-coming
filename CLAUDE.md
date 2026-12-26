@@ -36,7 +36,7 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 ## How the game runs (`game.js`)
 
-**Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After every fifth level the rent is due (`RENTS`, `due`, `owed`): `payRent`, or the `late` story if there is not enough money.
+**Flow:** `home` → `phone` (the order) → `brief` → `pickRider` → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After every fifth level the rent is due (`RENTS`, `due`, `owed`): `payRent`, or the `late` story if there is not enough money.
 
 **State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `talk` (someone is introducing themselves), `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
 
@@ -57,17 +57,20 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 | 1 to 5 | Heart boards | Steering; corner and light; rain; low petrol and a friend who owes money; the recruiting robot as mini boss |
 | 6 | First helpers | They introduce themselves, then the hand points at the right one for the first job (`meet`, `lesson`) |
 | 7 to 10 | Helpers | The former levels 2 to 5 of the helper branch; `seed` keeps their roads. 7: three single jobs. 8: rain, side routes. 9: low petrol, broken pump. 10: random map, steamroller boss |
-| 11 to 20 | Both | Laid out from `beats` by `lay` (LastZ's rhythm). Four newer helpers, street scenes, gossip. 13 rush hour, 14 cold with side routes, 15 robot again, 16 potholes, 17 pump, 18 map, 20 Mrs. Sáu, who throws more as she loses patience |
+| 11 to 20 | Both | Laid out from `beats` by `lay` (LastZ's rhythm). Four newer helpers, street scenes, gossip. 13 rush hour, 14 cold with side routes, 15 robot again, 16 potholes, 17 pump, 18 map, 20 Mrs. Nga, who throws more as she loses patience |
 
 Main systems:
 
 - **Hearts** are both strength and health. An obstacle with a number up to yours is knocked away; a higher one costs hearts and breaks the bike for a while. A shield absorbs one crash.
-- **Helpers** (`crew`: four per level): Cô Ba talks, Chú Tám repairs, Bà Năm calms animals, Anh Gym lifts; from level 11 also the police officer (order), the block chief (respect), the fireman (puts out, sprays) and the nurse (first aid). A job needs a line in `say` only for people with a joke of their own; the rest use `no` in `CREW`. Their buttons appear only near a job (`JOB.near`), time slows down (`JOB.tempo`) and a bar counts down to impact. The right person gives time back and then rests. The wrong person, or nobody, costs `JOB.miss` minutes and the ride goes on. Code: `waiting`, `assign`, `doJob`, `miss`, `countdown`.
+- **Helpers** (`crew`: four per level): Thảo talks, Hùng repairs, Hoa calms animals, Dũng lifts; from level 11 also the police officer (order), the block chief (respect), the fireman (puts out, sprays) and the nurse (first aid). A job needs a line in `say` only for people with a joke of their own; the rest use `no` in `CREW`. Their buttons appear only near a job (`JOB.near`), time slows down (`JOB.tempo`) and a bar counts down to impact. The right person gives time back and then rests. The wrong person, or nobody, costs `JOB.miss` minutes and the ride goes on. Code: `waiting`, `assign`, `doJob`, `miss`, `countdown`.
 - **Job types** (`how` in `JOBS`): blocks the road (none), `gap`, `slow`, `chase`. Jobs with `slot` can also be slipped through without help.
 - **Side routes** (`WAYS`, `LOCKS`): the right helper opens the gate; riding in skips the job. Whoever opens it is never someone who could do that job.
 - **Junctions and alley** (levels 10 and 18): the lane you are in picks the road (`choose`). The alley is always the middle road, the fastest and the hardest, with three random left/right splits (`nextTee`, `takeTee`).
 - **Traffic lights:** the x2 board makes the green light, the /2 board waits at red.
 - **The customer:** three people wait at the end, and you ride into the right one. Every level repeats the three profile lines there. On `hidden` levels the order shows only the profile, no name or face. On `gossip` levels it shows nothing: each job done by the right helper earns one clue (`learn`, `R.tips`), and only those are shown at the end.
+- **Before the ride**, only on levels with helpers or a mystery customer (6 and up): `brief` shows the road in pictures, `pickRider` chooses who rides (`RIDERS`: speed, extra hearts, pictures). Keep words out of these cards.
+- **Bosses:** each has one skill (`skill` in `LEVELS`, numbers in `SKILLS`, code in `skill`): laser lane, quake, freeze (`R.frozen` stops `update`), blackout (`R.dark`). Dodging wears them out.
+- **Names** are given names, not kinship titles, and follow the language: Thảo is Ms. Rosa in `lang.js`.
 - **Rewards:** up to 3 stars (right person, on time, no crashes). Money buys vitamins, gym and helmet upgrades and pays the rent.
 - **Looks:** old Saigon shophouses with Vietnamese flags, cartoon effects with dark outlines (`puff`, `SHAPES`, `BITS`, `CREWFX`), a living cat (`catLife`), one exhaust trail (`exhaust`).
 
