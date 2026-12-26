@@ -323,7 +323,7 @@
     R.px = R.px.filter(p => p.a < p.life && p.z > -3); if (R.glow && (R.glow.a -= dt * .9) <= 0) R.glow = null;
     if (R.state !== 'ride' || reduce || R.way && R.way.k === 'down') return;
     if (R.scrape > 0) puff(R.x + Math.sign(R.x) * .1, .12, .1, 1, { s: 'line', me: 1, v: .5, up: .9, life: .3, r: .05, dx: -Math.sign(R.x) * .7 }); // sparks along the wall
-    if ((R.dust = (R.dust || 0) - dt) <= 0 && go > 1) { const fast = quick(); const turning = Math.abs(R.bend) > .5; R.dust = fast ? .035 : turning ? .08 : .2; puff(R.x - R.bend * .03, .05, -.2, 1, { s: fast ? 'flame' : 'dust', c: fast ? ['#ff8f2e', '#ffb02e', '#e8352c'] : ['#e9e2d2'], v: .18, up: fast ? -.25 : .28, g: fast ? .6 : .2, life: fast ? .26 : .3, r: fast ? .055 : turning ? .05 : .026 });
+    if ((R.dust = (R.dust || 0) - dt) <= 0 && go > 1) { const fast = quick(), turning = Math.abs(R.bend) > .5; R.dust = fast ? .035 : .08; if (fast) puff(R.x - R.bend * .03, .05, -.2, 1, { s: 'flame', c: ['#ff8f2e', '#ffb02e', '#e8352c'], v: .18, up: -.25, g: .6, life: .26, r: .055 });
       if (turning) R.px.push({ s: 'skid', x: R.x, y: .01, z: -.2, vx: 0, vy: 0, g: 0, a: 0, life: .8, r: 1, rot: 0, spin: 0 }); } // tyre marks in a corner
     if (R.o.time + R.extra - R.clk < D.HURRY && (R.sweat = (R.sweat || 0) - dt) <= 0) { R.sweat = .32; for (const s of [-1, 1]) puff(R.x + s * .15, .5, 0, 1, { s: 'drop', me: 1, c: ['#a8dcff'], v: .15, dx: s * .5, up: .8, g: 2.6, life: .5, r: .035 }); } // sweating over the deadline
   }
