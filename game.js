@@ -450,8 +450,8 @@
     else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.foe, { aim: () => { ent(e); glow(e.tag); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
     else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].add > e.g[1].add ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
       say3([G.board, { aim: () => { ent(e); me(); } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
-    else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; save.met.end = 1; persist(); // the description comes with the last note; one tap closes both and the ride goes on
-      say3([G.wrong, { aim: me, clock: 1 }], [G.find, { aim: () => { ent(e); me(); }, card: wanted(R.o) }]); }
+    else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; save.met.end = 1; persist(); // the description comes with the note; then the cat's guess, and the ride goes on
+      say3([G.wrong, { aim: me, clock: 1 }], [G.find, { aim: () => { ent(e); me(); }, card: wanted(R.o) }], [G.spot[e.ids.indexOf(R.o.cust)], { aim: () => { ent({ ...e, only: 1, ids: e.ids.map(id => id === R.o.cust && id) }); me(); } }]); }
   }
   function shade(aim) { ctx.fillStyle = 'rgba(40,16,12,.62)'; ctx.fillRect(-9, 0, cw + 18, ch); aim(); } // dark all over, then the things the lesson is about once more on top
   function meet(o) { // before the ride: only those not met yet
@@ -470,7 +470,7 @@
   }
   $('talk').addEventListener('click', () => { tap(); nextTalk(); });
   addEventListener('keydown', e => { if (queue.length && [' ', 'Enter'].includes(e.key)) { e.preventDefault(); nextTalk(); } });
-  const wanted = o => (mystery(o) ? tr`<b class="ask">Ai là khách? Lái tới người đó!</b>` : `<b class="ask">${custOf(o).n}</b>${custOf(o).d}`) + (o.gossip ? heard(R.tips) : clues(o)); // who to look for at the finish
+  const wanted = o => tr`<b class="ask">VỊ KHÁCH CẦN GIAO</b>` + (o.gossip ? heard(R.tips) : clues(o)); // who to look for at the finish: habits only, never the name or the looks
   let hintT = 0;
   function hint(t, s = 2) { $('hint').innerHTML = icons(t); $('hint').classList.add('on'); $('hint').classList.toggle('top', t.includes('class="ask"')); clearTimeout(hintT); hintT = setTimeout(hush, s * 1000); }
   function hush() { $('hint').classList.remove('on'); }
@@ -1405,7 +1405,7 @@
       if (!bd.up) { const z = fit(bd.big, f, h * .42); label(bd.big, mx, t[1] + h * .5 + z * .34, z); }
       else { label(bd.big, mx, t[1] + h * .4, fit(bd.big, f, h * .28)); if (h > 36) { row('▲ ' + bd.up, .67, '#9dffb4', .15); row('▼ ' + bd.down, .87, '#ffb9ae', .15); } }
     });
-    else if (e.t === 'end') { strip(-1.06, 1.06, e.z, e.z + .7, '#12924f'); e.ids.forEach((id, i) => { if (!id) return; const q = sprite('c_' + id, (i - 1) * .66, e.z + .5, (.44 + Math.min(.06, e.z * .003)) * girth(id), { rot: Math.sin(R.t * 6 + i * 2) * .04 }); }); }
+    else if (e.t === 'end') { if (!e.only) strip(-1.06, 1.06, e.z, e.z + .7, '#12924f'); e.ids.forEach((id, i) => { if (!id) return; const q = sprite('c_' + id, (i - 1) * .66, e.z + .5, (.44 + Math.min(.06, e.z * .003)) * girth(id), { rot: Math.sin(R.t * 6 + i * 2) * .04 }); }); }
   }
   function bubble(b) {
     const e = b.e, kind = D.KINDS[e.k] || D.OVERTAKE[e.k] || D.BOSSES[e.k], h = e.h || (e.t === 'debt' ? .72 : 0) || (e.t === 'boss' ? 1.35 : kind ? kind.dw * (e.t === 'over' ? A.img[e.k].naturalHeight / A.img[e.k].naturalWidth * even(e.z) : .95) : .55), p = P(e.x, h, Math.max(-2.4, e.z));

@@ -3,6 +3,9 @@
 {
   const EN = {
     'Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!': 'Only *one* of these three is your *customer*. Read the *description*, then pick!',
+    'Có vẻ là vị khách *ngoài cùng bên trái* đấy!': 'Looks like the one *on the far left*!',
+    'Có vẻ là vị khách *đứng chính giữa* đấy!': 'Looks like the one *in the middle*!',
+    'Có vẻ là vị khách *ngoài cùng bên phải* đấy!': 'Looks like the one *on the far right*!',
     'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!': 'Wrong person? *6 minutes* gone. Deliver late, they complain and you\'re *fired*!',
     'Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!': 'This is your *HP*! Hit 0 and you *fail* the delivery!',
     'VUỐT NGANG ĐỂ LÁI!': 'SWIPE TO STEER!',
@@ -316,7 +319,7 @@
     'Xe ơi, cố lên xe!': 'Come on, little bike!',
     'Quẹt tường!': 'Scraped the wall!',
     'Cua đẹp!': 'Clean corner!',
-    '<b class="ask">Ai là khách? Lái tới người đó!</b>': '<b class="ask">Who ordered? Ride to them!</b>',
+    '<b class="ask">VỊ KHÁCH CẦN GIAO</b>': '<b class="ask">CUSTOMER HINT</b>',
     'Chạy nhanh!': 'Speed up!',
     'Cần ❤️ {0}!': 'Needs ❤️ {0}!',
     'Cổng còn khóa!': 'Gate still locked!',

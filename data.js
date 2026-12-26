@@ -87,7 +87,7 @@ window.DATA = {
   GUIDE: { heart: 'Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!', swipe: 'VUỐT NGANG ĐỂ LÁI!',
     foe: 'Tông vào vật cản là bị *trừ HP* đấy!', dodge: 'NÉ ĐI!',
     board: 'Bảng *xanh cộng HP*, bảng *đỏ trừ HP*. Chọn cho khéo đấy!', side: 'QUA BẢNG XANH!',
-    find: 'Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!', wrong: 'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!',
+    find: 'Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!', spot: ['Có vẻ là vị khách *ngoài cùng bên trái* đấy!', 'Có vẻ là vị khách *đứng chính giữa* đấy!', 'Có vẻ là vị khách *ngoài cùng bên phải* đấy!'], wrong: 'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!',
     call: 'Có chuyện rồi! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy bảng ❤️⛽ bên lề không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
     gossip: 'À mà ai giúp đúng việc sẽ mách một điều về khách. Đủ ba điều là đoán ra liền!' },
   // hi: how they introduce themselves the first time (`meet` in LEVELS). no: what they say about a job that is not theirs and has no line of its own.
