@@ -122,7 +122,7 @@
   }
   const share = (P, len) => { const s = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), t = s.reduce((a, b) => a + b, 0); return s.map(q => q / t * len); }; // spreads a length over a line
   function follow(o, picks) { // the line through the map for the roads picked so far; the short road stands in for the rest
-    const m = o.map, P = [m.start], seg = [COMMON[0]]; m.parts.forEach((q, i) => { const n = picks[i] == null ? q.roads.findIndex(e => e.type === 'short') : picks[i]; P.push(...q.roads[n].P); seg.push(...q.roads[n].seg, COMMON[i + 1]); }); P.push(m.parts[1].next);
+    const m = o.map, C = o.common || COMMON, P = [m.start], seg = [C[0]]; m.parts.forEach((q, i) => { const n = picks[i] == null ? q.roads.findIndex(e => e.type === 'short') : picks[i]; P.push(...q.roads[n].P); seg.push(...q.roads[n].seg, C[i + 1]); }); P.push(m.parts[1].next);
     o.route = measure(P, seg); o.len = o.route.tot;
   }
   let roll = Math.random(); // changes each time an order is opened: same road, new customer and new jobs
@@ -130,17 +130,30 @@
   const tier = o => Math.max(1, Math.ceil(o.n / 5) - 1); // how hard the jobs are: 1 on levels 6-10, 2 on 11-15, 3 on 16-20
   const wording = (j, o, id = j.ok && j.ok[0]) => { const t = o.meet && o.meet.includes(id) ? 1 : tier(o); return t > 2 && j.n3 || t > 1 && j.n2 || j.n; }; // the label of a job or a gate, vaguer from block to block. Whoever has just introduced themselves gets a plain one
   const drawn = (o, fit) => Object.keys(ROADSIDE).filter(k => (ROADSIDE[k].from || 1) <= tier(o) && fit(ROADSIDE[k])).flatMap(k => ROADSIDE[k].from === tier(o) ? [k, k, k] : [k]); // the jobs to pick from: those new in this block of levels three times as often
-  function mix(o) {
-    const r = rng('mix' + roll), J = ROADSIDE, shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    if (o.beats) { // jobs for people in turn, so nobody is needed twice in a row; around the petrol pump nobody needs Hùng
-      const own = id => pick(r, drawn(o, j => j.ok[0] === id && (o.gossip || j.how !== 'bonus'))), at = o.beats.slice(0, Math.max(0, o.beats.indexOf('pump'))).filter(b => b === 'job').length, near = o.low ? [at - 1, at] : []; let set;
-      const lure = () => { // levels with `bait`: always one bonus, and that often the roadblock right after it needs the same person, who is resting if they took it. Never with the pump in between: that is a stop, and they would be back
-        const ids = shuffle([...o.crew]).slice(0, o.jobN), fits = ids.map((id, i) => i).filter(i => i < ids.length - 1 && !(o.low && i === at - 1) && drawn(o, j => j.ok[0] === ids[i] && j.how === 'bonus').length); if (!fits.length) return null;
-        const i = pick(r, fits); if (trap) ids[i + 1] = ids[i]; return ids.map((id, n) => pick(r, drawn(o, j => j.ok[0] === id && (j.how === 'bonus') === (n === i)))); };
-      const trap = r() < (o.bait || 0); do set = o.bait ? lure() : shuffle([...o.crew]).slice(0, o.jobN).map(own);
-      while (!set || new Set(set.map(k => J[k].img)).size < set.length || o.jobN > 2 && new Set(set.map(k => J[k].how)).size < 2 || set.filter(k => J[k].how === 'bonus').length > 1 || J[set[0]].twist || !o.gossip && set.some(k => J[k].twist) || near.some(i => J[set[i]].ok[0] === 'tank') || o.meet && o.meet.length <= o.jobN && o.meet.some(id => !set.some(k => J[k].ok[0] === id)));
-      o.jobs = set;
-    } else if (o.map) {
+  // Levels laid out from `beats`: the jobs for every stop on the road. Whoever helps sits out the next stop, so nobody is needed twice in a row, except where a bonus is bait.
+  // One bonus at most in every four stops: always with `bait`, half the time without. o.tasks = one for each stop: { k: jobs, way, lock }, o.jobs = all of them in a row
+  function cast(o, r, past) { // past: jobs of the orders before this one, not drawn again if it can be helped
+    const J = ROADSIDE, stops = o.beats.filter(b => STOPS.includes(b)), own = (id, fit) => pick(r, drawn(o, j => j.ok[0] === id && fit(j))), extra = j => j.how === 'bonus', gives = id => drawn(o, j => j.ok[0] === id && extra(j)).length;
+    for (let tries = 0; ; tries++) {
+      const used = {}, gifts = new Set(), tasks = []; let prev = [], bait = null;
+      if (o.gossip) for (let i = 0; i < stops.length; i += 4) if (o.bait || r() < .5) { const at = [0, 1, 2, 3].map(q => i + q).filter(q => stops[q] === 'job' && stops[q + 1] === 'job' && !gifts.has(q - 1)); if (at.length) gifts.add(pick(r, at)); }
+      stops.forEach((b, i) => {
+        if (b === 'pump') { prev = ['tank']; return; } const free = o.crew.filter(id => !prev.includes(id) && !(id === 'tank' && stops[i + 1] === 'pump')), least = a => a.map(id => [(used[id] || 0) + r() * 1.6, id]).sort((x, y) => x[0] - y[0]).map(q => q[1])[0]; // everyone gets about as much to do
+        if (b === 'combo') { const x = least(free.filter(id => id === 'tank' || id === 'gym')), y = least(free.filter(id => id === 'curl' || id === 'non')); tasks.push({ k: [own(x, j => j.base), own(y, j => j.on)] }); prev = [x, y]; }
+        else { const gift = gifts.has(i), id = bait || least(gift ? free.filter(gives) : free), t = { k: [own(id, j => extra(j) === gift)] }; prev = [id]; bait = gift && r() < (o.bait || 0) ? id : null;
+          if (b === 'way') { t.way = pick(r, ['up', 'down']); t.lock = pick(r, free.filter(q => q !== id)); if (stops[i + 1] !== 'combo') prev.push(t.lock); } tasks.push(t); } // before a combo job the gate may cost one of the two people it needs
+        prev.forEach(id => { used[id] = (used[id] || 0) + 1; });
+      });
+      const set = tasks.flatMap(t => t.k), pics = set.map(k => J[k] && J[k].img);
+      if (pics.includes(undefined) || tasks.some(t => t.way && !t.lock) || new Set(pics).size < set.length || tries < 200 && set.some(k => past.includes(k)) || set.length > 2 && new Set(set.map(k => J[k].how)).size < 2 || J[set[0]].twist || !o.gossip && set.some(k => J[k].twist) || !o.leg && o.meet && o.meet.length <= set.length && o.meet.some(id => !set.some(k => J[k].ok[0] === id))) continue;
+      o.tasks = tasks; o.jobs = set; const ways = tasks.filter(t => t.way); if (ways.length) { o.ways = ways.map(t => t.way); o.locks = ways.map(t => t.lock); } return;
+    }
+  }
+  const STOPS = ['job', 'combo', 'way', 'pump']; // the beats that need a helper
+  function mix(o, before = []) { // before: the orders delivered earlier on the same ride
+    const r = rng('mix' + roll + (o.leg || '')), J = ROADSIDE, shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    if (o.beats) cast(o, r, before.flatMap(q => q.jobs));
+    else if (o.map) {
       let who, set; do { who = shuffle([...o.crew]); set = who.slice(0, 3).map(id => pick(r, drawn(o, j => j.ok[0] === id && j.how !== 'bonus'))); /* each road here is about what stands in the way */ } while (new Set(set.map(k => J[k].img)).size < 3 || new Set(set.map(k => J[k].how)).size < 2 || J[set[0]].ok.includes(who[1]) || J[set[2 - 1]].ok.includes(who[0]));
       o.jobs = [set[0], set[2], set[1]]; o.locks = [who[1], who[0]]; // first red road, shared road, second red road; each alley needs the person of the other red road
       o.map = makeMap(r); follow(o, []);
@@ -158,21 +171,30 @@
       } else do { who = shuffle([...o.crew]); set = [own(who[0], stop), own(who[1], extra), own(who[bait ? 1 : 3], stop), own(who[2], stop)]; } while (alike() || J[set[0]].how === J[set[3]].how); // the bonus in the middle
       o.jobs = set; if (o.ways) o.ways = shuffle(['up', 'down']).slice(0, o.locks.length);
     }
-    if (o.hidden) { const c = shuffle(Object.keys(D.PROFILE)), k = c.find(q => !save.seen.includes(q)); o.cust = k; o.others = []; for (const q of c) if (o.others.length < 2 && q !== k && ![k, ...o.others].some(p => alike(p, q))) o.others.push(q); if (o.gossip) o.told = shuffle([0, 1, 2]); } // never one of the last three hidden customers. told = the order the clues come in
+    if (o.hidden) { const c = shuffle(Object.keys(D.PROFILE)), had = before.map(q => q.cust), k = c.find(q => !save.seen.includes(q) && !had.includes(q)); o.cust = k; o.others = []; for (const q of c) if (o.others.length < 2 && q !== k && !had.includes(q) && ![k, ...o.others].some(p => alike(p, q))) o.others.push(q); if (o.gossip) o.told = shuffle([0, 1, 2]); } // never one of the last three hidden customers. told = the order the clues come in
     return o;
   }
   // LastZ's rhythm: something to gain or to solve, a wave of obstacles, the next one, a bigger wave. NEED = clear road before and after each kind.
-  const NEED = { pow: [14, 15], gate: [14, 15], crate: [10, 10], job: [46, 10], pad: [12, 44], pump: [46, 8], wall: [24, 14], boss: [32, 0] };
+  const NEED = { pow: [14, 15], gate: [14, 15], crate: [10, 10], job: [46, 10], pad: [12, 44], pump: [46, 8], wall: [24, 14], boss: [32, 0], combo: [46, 10], way: [50, 24], row: [24, 12], wave: [0, 58], hunt: [0, 42] }; // wave: nothing but obstacles, hunt: the same with something coming from behind
   function lay(lv) {
     if (!lv.beats) return lv; let s = 14; const spots = [], lights = [];
-    lv.beats.forEach((b, i) => { const [a, z] = NEED[b === 'light' ? 'pad' : b]; s += a + 8 + 14 * i / lv.beats.length; if (b === 'light') lights.push(Math.round(s)); else spots.push([s, b]); s += z; });
+    lv.beats.forEach((b, i) => { const [a, z] = NEED[b === 'light' ? 'pad' : b]; s += a + 8 + 14 * i / lv.beats.length; if (b === 'light') lights.push(Math.round(s)); else if (b !== 'wave') spots.push([s, b]); s += z; });
     const gate = spots.find(q => q[1] === 'gate'); return { ...lv, spots, lights, len: Math.round(s + 50), stops: { gate: gate ? gate[0] / Math.round(s + 50) : undefined } };
   }
-  function makeLevel(n) { // one order per level, always the same road so a retry can be planned
-    const lv = lay(D.LEVELS[n - 1]), id = 'level' + (lv.seed || n), r = rng(id), k = Math.floor(r() * D.ITEMS.length);
-    return mix({ ...lv, id, n, item: D.ITEMS[k], shop: D.SHOPS[k], from: tr`Số ${1 + Math.floor(r() * 90)} ${pick(r, D.STREETS)}`, to: tr`Số ${1 + Math.floor(r() * 90)} ${pick(r, D.STREETS)}`,
-      time: lv.time || Math.ceil((lv.len / V * lv.ease + 2.5 + (lv.boss ? 11 : 0) + lv.lights.length * 3) / (lv.beats ? 1 : 5)) * (lv.beats ? 1 : 5), route: route(r, lv.turns) });
+  // One order per level, always the same road so a retry can be planned. With a list of lists in `beats`, or `drops` on a map, it is one ride with an order for each: o.more = those after the first.
+  // After a delivery the ride goes on from there (checkpoint): the orders already done keep their customer and jobs, and the one to ride now is returned.
+  const point = n => save.point && save.point.n === n ? save.point : null;
+  function makeLevel(n) {
+    const pt = point(n), lv = D.LEVELS[n - 1], many = lv.beats && Array.isArray(lv.beats[0]) ? lv.beats.map(beats => ({ beats })) : Array.from({ length: lv.drops || 1 }, () => ({})), all = [];
+    many.forEach((q, leg) => { const o = order(lay({ ...lv, ...q, ...(Array.isArray(lv.time) ? { time: lv.time[leg] } : {}) }), n, leg, all); if (leg) o.time += all[leg - 1].time; if (pt && pt.done[leg]) Object.assign(o, pt.done[leg]); all.push(o); }); // every deadline counts from setting off
+    const long = all.reduce((q, o) => q + o.len, 0); all.forEach(o => { if (o.beats && long > TANK * .9) o.tank = long * 1.15; }); all.forEach((o, i) => { o.more = all.slice(i + 1); o.all = all; }); return all[pt ? pt.done.length : 0]; // a bigger tank for a longer ride
   }
+  function order(lv, n, leg, before) {
+    const id = 'level' + (lv.seed || n) + (leg ? '-' + leg : ''), r = rng(id), k = Math.floor(r() * D.ITEMS.length);
+    return mix({ ...lv, id, n, leg, item: D.ITEMS[k], shop: D.SHOPS[k], from: tr`Số ${1 + Math.floor(r() * 90)} ${pick(r, D.STREETS)}`, to: tr`Số ${1 + Math.floor(r() * 90)} ${pick(r, D.STREETS)}`,
+      time: lv.time || Math.ceil((lv.len / V * lv.ease + 2.5 + (lv.boss ? 11 : 0) + lv.lights.length * 3) / (lv.beats ? 1 : 5)) * (lv.beats ? 1 : 5), route: route(r, lv.turns) }, before);
+  }
+  const orders = o => 1 + (o.more || []).length; // how many customers on this ride
   const mystery = o => o.hidden ? D.PROFILE[o.cust] : null, about = o => o.gossip ? rumours(R ? R.tips : []) : profile(mystery(o)); // the profile, when the customer has to be deduced
   const profile = q => `<div class="prof"><small>${tr`Hồ sơ khách`}</small>${q.map(r => `<p><span>${r[0]}</span>${clue(r[1])}</p>`).join('')}<b>${tr`Nhớ kỹ nha! Tới nơi có ba người, nhìn xem ai hợp với thói quen này.`}</b></div>`;
   const clues = o => `<span class="clues">${D.PROFILE[o.cust].map(r => `<span>${clue(r[1])}</span>`).join('')}</span>`; // the same profile, short, for the end of every ride
@@ -220,18 +242,18 @@
   const rest = id => !away(id) || (R.used[id] - R.stop === 1 && !calling()) ? '' : R.used[id] === Infinity ? tr`đang giúp` : sits(id); // on the phone: between two stops, whoever sat out the last one is free
   function crewCard(o, off, did) { // the pause screen: the jobs on the way, in order, and who can help
     const face = (id, k) => `<i style="background-image:url(&quot;${A.url(A.src[k + id]).replace(/'/g, '%27')}&quot;)"></i>`;
-    return `<div class="crew"><small>${tr`Việc trên đường`}</small><ol style="grid-template-columns:repeat(${o.jobs.length > 4 ? 3 : o.jobs.length},1fr)">${o.jobs.map((k, i) => `<li class="${did.includes(k) ? 'off' : ''}">${face(D.JOBS[k].img, '')}<b>${clue(wording(D.JOBS[k], o))}</b>${o.combo && i > o.jobs.length - 3 ? tr`<em>cần cả hai</em>` : ''}${!o.map && D.JOBS[k].how === 'bonus' ? `<em class="gift">+${D.JOB.heart} ❤️ +⛽</em>` : ''}${o.map ? `<em style="background:${i === 1 ? '#dfe3ea' : '#ffc9c2'}">${[tr`đường đỏ 1`, tr`đường chung`, tr`đường đỏ 2`][i]}</em>` : ''}</li>`).join('')}</ol>${o.map ? `<p class="ways">${tr`Cổng <b>hẻm tím 1</b>: ${clue(wording(D.LOCKS[o.locks[0]], o, o.locks[0]))}. Cổng <b>hẻm tím 2</b>: ${clue(wording(D.LOCKS[o.locks[1]], o, o.locks[1]))}. Trong hẻm có mấy ngã rẽ, mỗi lần một khác.`}</p>` : ''}${!o.ways ? '' : `<p class="ways">${tr`Đường tránh: ${o.ways.map((w, i) => tr`<b>${D.WAYS[w].n.toLowerCase()}</b> trước ${i ? tr`việc cuối` : tr`việc thứ ba`} (${clue(wording(D.LOCKS[o.locks[i]], o, o.locks[i]))})`).join(', ')}. Nhờ đúng người mở cổng là né được việc, thêm ${D.WAY.bonus} phút.`}</p>`}
+    return `<div class="crew"><small>${tr`Việc trên đường`}</small><ol style="grid-template-columns:repeat(${o.jobs.length > 4 ? 3 : o.jobs.length},1fr)">${o.jobs.map((k, i) => `<li class="${did.includes(k) ? 'off' : ''}">${face(D.JOBS[k].img, '')}<b>${clue(wording(D.JOBS[k], o))}</b>${(o.tasks ? o.tasks.some(t => t.k[1] && t.k.includes(k)) : o.combo && i > o.jobs.length - 3) ? tr`<em>cần cả hai</em>` : ''}${!o.map && D.JOBS[k].how === 'bonus' ? `<em class="gift">+${D.JOB.heart} ❤️ +⛽</em>` : ''}${o.map ? `<em style="background:${i === 1 ? '#dfe3ea' : '#ffc9c2'}">${[tr`đường đỏ 1`, tr`đường chung`, tr`đường đỏ 2`][i]}</em>` : ''}</li>`).join('')}</ol>${o.map ? `<p class="ways">${tr`Cổng <b>hẻm tím 1</b>: ${clue(wording(D.LOCKS[o.locks[0]], o, o.locks[0]))}. Cổng <b>hẻm tím 2</b>: ${clue(wording(D.LOCKS[o.locks[1]], o, o.locks[1]))}. Trong hẻm có mấy ngã rẽ, mỗi lần một khác.`}</p>` : ''}${!o.ways ? '' : `<p class="ways">${tr`Đường tránh: ${o.ways.map((w, i) => tr`<b>${D.WAYS[w].n.toLowerCase()}</b> trước ${o.tasks ? tr`việc thứ ${o.jobs.indexOf(o.tasks.filter(t => t.way)[i].k[0]) + 1}` : i ? tr`việc cuối` : tr`việc thứ ba`} (${clue(wording(D.LOCKS[o.locks[i]], o, o.locks[i]))})`).join(', ')}. Nhờ đúng người mở cổng là né được việc, thêm ${D.WAY.bonus} phút.`}</p>`}
       ${o.low ? `<p class="ways">${tr`<b>Xăng</b> không đủ tới nơi. Giữa đường có cây xăng, mà hư máy bơm.`}</p>` : ''}<small>${tr`Người giúp, làm xong thì nghỉ một lượt`}</small><ul style="grid-template-columns:repeat(${o.crew.length},1fr)">${o.crew.map(id => `<li class="${off(id) ? 'off' : ''}">${face(id, 'c_')}<b>${D.CREW[id].n}</b><span>${off(id) || clue(D.CREW[id].skill)}</span></li>`).join('')}</ul></div>`;
   }
   const home0 = () => home();
   function phone(n) { // the delivery app: only this level's order
     R = null; roll = Math.random(); show('phone'); hideSheet(); sel = Math.min(n || sel || save.level, save.level, LAST);
-    $('pnow').textContent = clock(D.LEVELS[sel - 1], 0); // the hour this order comes in
+    $('pnow').textContent = clock(D.LEVELS[sel - 1], point(sel) ? point(sel).has.clk : 0); // the hour this order comes in
     const f = $('feed'); f.scrollTop = 0;
-    const o = makeLevel(sel), again = sel < save.level;
-    f.innerHTML = `<article class="card${o.crew ? ' brief' : ''}${o.map ? ' plan' : ''}"><div class="oh"><div class="who">${mystery(o) ? '<i class="anon">?</i>' : `<i style="background-image:url(&quot;${A.url(A.src['c_' + o.cust]).replace(/'/g, '%27')}&quot;)"></i>`}<div><span class="fine">${tr`Người đặt`}</span><b>${mystery(o) ? tr`Khách giấu tên` : custOf(o).n}</b></div></div><span class="pay">${icons(cash(again ? o.pay / 2 : o.pay))}</span></div><h3>${o.item}</h3>
+    const o = makeLevel(sel), old = sel < save.level;
+    f.innerHTML = `<article class="card${o.crew ? ' brief' : ''}${o.map ? ' plan' : ''}"><div class="oh"><div class="who">${mystery(o) ? '<i class="anon">?</i>' : `<i style="background-image:url(&quot;${A.url(A.src['c_' + o.cust]).replace(/'/g, '%27')}&quot;)"></i>`}<div><span class="fine">${tr`Người đặt`}</span><b>${orders(o) > 1 ? tr`${orders(o)} khách giấu tên` : mystery(o) ? tr`Khách giấu tên` : custOf(o).n}</b></div></div><span class="pay">${icons(cash(old ? o.pay / 2 : o.pay))}</span></div><h3>${o.item}</h3>
         <canvas id="omap" width="640" height="${o.map ? 600 : 400}"></canvas>${o.map ? legend() : ''}<p class="pt"><b>${o.shop}</b><span>${o.from}</span></p><p class="pt to"><b>${tr`Giao tới`}</b><span>${o.to}</span></p>
-        <p class="tip"><small>${tr`Ghi chú của khách`}</small>“${o.note}”</p>${mystery(o) ? about(o) : ''}<div class="ft"><span class="fine">${tr`Giao trước ${clock(o, o.time)}`}</span><button class="btn" data-go="${sel}">${tr`Nhận đơn`}${save.level < 2 ? HAND : ''}</button></div></article>`;
+        <p class="tip"><small>${tr`Ghi chú của khách`}</small>“${o.note}”</p>${mystery(o) ? about(o) : ''}<div class="ft"><span class="fine">${tr`Giao trước ${clock(o, o.time)}`}</span><button class="btn" data-go="${sel}">${tr`Nhận đơn`}${save.level < 2 ? HAND : ''}</button></div>${o.leg ? `<button class="btn line" data-anew="${sel}" style="order:3">${tr`Chạy lại từ đơn 1`}</button>` : ''}</article>`;
     drawMap(f.querySelector('canvas'), o, 0);
   }
   $('play').onclick = () => {
@@ -241,12 +263,12 @@
   $('back').onclick = () => cut(home0); $('pay').onclick = () => payRent(); $('tale').onclick = () => story(0, 'intro');
   $('mailb').onclick = () => { mailbox(); };
   $('gear').onclick = () => { settings(); };
-  $('feed').onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; const o = makeLevel(+b.dataset.go); cut(() => startRide(o)); };
+  $('feed').onclick = e => { const a = e.target.closest('[data-anew]'); if (a) { delete save.point; persist(); return cut(() => phone(+a.dataset.anew)); } const b = e.target.closest('[data-go]'); if (!b) return; const o = makeLevel(+b.dataset.go); cut(() => startRide(o)); };
   // The card at the start of a level with helpers or a mystery customer: the few things that matter on this road, who can help, who rides.
   // It lies over the waiting street, so that the rider picked is seen changing on the road.
   function sights(o) { // at most three, the most important first
     const wx = o.wx && { rain: tr`Mưa`, heat: tr`Nắng gắt`, cold: tr`Trời lạnh` }[o.wx];
-    return [o.boss && [o.boss, 'Boss'], o.map && ['iFork', tr`Ngã rẽ`], o.low && ['pump', tr`Cạn xăng`], o.rush && ['car2', tr`Đông xe`], o.holes && ['iHole', tr`Ổ gà`], wx && ['i' + D.WEATHER[o.wx].wear, wx], o.ways && ['iWay', tr`Đường tránh`], o.beats && o.beats.includes('wall') && ['barrier', tr`Chốt chặn`], o.lights.length && ['iLight', tr`Đèn đỏ`], ['iHole', tr`Ổ gà`]].filter(Boolean).slice(0, 3);
+    return [o.boss && [o.boss, 'Boss'], orders(o) > 1 && ['boxes', tr`Giao ${orders(o)} đơn`], o.map && ['iFork', tr`Ngã rẽ`], o.low && ['pump', tr`Cạn xăng`], o.rush && ['car2', tr`Đông xe`], o.holes && ['iHole', tr`Ổ gà`], wx && ['i' + D.WEATHER[o.wx].wear, wx], o.ways && ['iWay', tr`Đường tránh`], [o, ...(o.more || [])].some(q => q.beats && q.beats.includes('wall')) && ['barrier', tr`Chốt chặn`], o.lights.length && ['iLight', tr`Đèn đỏ`], ['iHole', tr`Ổ gà`]].filter(Boolean).slice(0, 3);
   }
   function startCard(o, go) {
     const level = (q, f) => { const all = D.RIDERS.map(f), a = Math.min(...all), b = Math.max(...all); return b > a ? Math.round(3 + 2 * (f(q) - a) / (b - a)) : 3; }, bar = v => `<span class="pips">${[1, 2, 3, 4, 5].map(i => `<u class="${i <= v ? 'on' : ''}"></u>`).join('')}</span>`;
@@ -329,24 +351,25 @@
   }
   window.addEventListener('resize', resize);
 
-  // Three boards, two sides each: plus or minus hearts. The roadblock needs o.need of what a perfect run collects,
+  // Three boards or more, two sides each: plus or minus hearts. The roadblock needs o.need of what a perfect run collects,
   // so early levels forgive a wrong side and later ones only a crash.
   const add = (p, n) => Math.max(1, p + n), runPath = (g, path, p) => path.reduce((q, c, i) => add(q, g[i][c].add), p);
   function puzzle(o) {
-    const r = rng(o.id + 'puzzle'), W = D.POWER, best = [];
-    const g = [0, 1, 2].map(i => { const a = 4 + i + Math.floor(r() * 4), b = r() < .5 ? -1 - Math.floor(r() * 3) : 1 + Math.floor(r() * (a - 2)), left = r() < .5; best.push(left ? 0 : 1); return left ? [W(a), W(b)] : [W(b), W(a)]; });
+    const r = rng(o.id + 'puzzle'), W = D.POWER, best = [], many = Math.max(3, (o.beats || []).filter(b => b === 'pow').length);
+    const g = Array.from({ length: many }, (_, i) => { const a = 4 + Math.min(i, 4) + Math.floor(r() * 4), b = r() < .5 ? -1 - Math.floor(r() * 3) : 1 + Math.floor(r() * (a - 2)), left = r() < .5; best.push(left ? 0 : 1); return left ? [W(a), W(b)] : [W(b), W(a)]; });
     return { g, need: o.beats && !o.beats.includes('wall') ? 0 : Math.floor(runPath(g, best, HP(o)) * o.need), best, wall: pick(r, Object.keys(D.WALLS)) };
   }
   const mixed = o => !!o.beats && o.beats.includes('pow'), HP = o => o.life || (mixed(o) ? 3 : o.crew ? 5 : 2); // hearts at the start: crew levels have no heart boards to grow from
   // Every obstacle needs a strength (req): strong enough drives it off the road, otherwise it has to be dodged.
-  const kindFor = (r, o, req) => { const fit = o.kinds.filter(k => D.KINDS[k].req[0] <= req && req <= D.KINDS[k].req[1]); return pick(r, fit.length ? fit : o.kinds); };
+  const kindFor = (r, o, req) => { const fit = o.kinds.filter(k => { const [a, b] = D.KINDS[k].req; return a <= req && (req <= b || o.beats && o.n > 10 && b > 9); }); /* on the long roads hearts grow past what most could carry: keep the mix */ return pick(r, fit.length ? fit : o.kinds); };
   // What stands on one road of a map level. at = where it starts.
   function stretch(o, i, at) { // the shared stretches
-    const r = rng('shared' + i + roll), any = (s, hard) => { const req = hard ? 6 + Math.floor(r() * 3) : 1 + Math.floor(r() * 4); return { s: at + s, t: 'e', k: kindFor(r, o, req), req, x: r() * 1.4 - .7 }; };
-    return [[any(28), any(44, 1)], [{ s: at + 42, t: 'job', k: [o.jobs[1]] }, { s: at + 44, t: 'hunt' }], [o.boss ? { s: at + 54, t: 'boss' } : any(50, 1), any(32, 1), ...(o.boss ? [{ s: at + 16, t: 'crate', c: 'mend' }] : [])]][i];
+    const r = rng('shared' + i + roll + (o.leg || '')), long = [], end = (o.common || COMMON)[i], any = (s, hard) => { const req = hard ? 6 + Math.floor(r() * 3) : 1 + Math.floor(r() * 4); return { s: at + s, t: 'e', k: kindFor(r, o, req), req, x: r() * 1.4 - .7 }; };
+    for (let s = [64, 68, 74][i], n = i; s < end - 32; s += 19, n++) long.push(n % 3 === 1 ? { s: at + s, t: 'row' } : n % 3 === 2 && i < 2 ? { s: at + s, t: 'crate' } : any(s, 1)); // `common` makes them longer: more on the way
+    return [[any(28), any(44, 1)], [{ s: at + 42, t: 'job', k: [o.jobs[1]] }, { s: at + 44, t: 'hunt' }], [o.boss ? { s: at + 54, t: 'boss' } : any(50, 1), any(32, 1), ...(o.boss ? [{ s: at + 16, t: 'crate', c: 'mend' }] : [])]][i].concat(long);
   }
   function roadside(o, i, type, at, len) {
-    const r = rng(type + i + roll), ev = [], put = (s, k, req, x) => ev.push({ s: at + s, t: 'e', k, req, x });
+    const r = rng(type + i + roll + (o.leg || '')), ev = [], put = (s, k, req, x) => ev.push({ s: at + s, t: 'e', k, req, x });
     if (type === 'short') {
       for (const s of [12, 26, 40]) { const req = 6 + Math.floor(r() * 4); put(s, kindFor(r, o, req), req, r() * 1.2 - .6); }
       ev.push({ s: at + 60, t: 'job', k: [o.jobs[i * 2]] }, { s: at + 60 + D.SLOT.row.after, t: 'row' });
@@ -357,16 +380,16 @@
     return ev;
   }
   function plan(o) {
-    if (o.map) return { ev: [...stretch(o, 0, 0), { s: COMMON[0], t: 'junc', i: 0 }], r: rng('ride' + roll), pz: { jobs: o.jobs, g: [], best: [], need: 0 }, picks: [] };
+    if (o.map) return { ev: [...stretch(o, 0, 0), { s: (o.common || COMMON)[0], t: 'junc', i: 0 }], r: rng('ride' + roll + (o.leg || '')), pz: { jobs: o.jobs, g: [], best: [], need: 0 }, picks: [] };
     const r = rng(o.id + 'plan'), ev = [], L = o.len, pz = mixed(o) ? { ...puzzle(o), jobs: o.jobs } : o.crew ? { jobs: o.jobs, g: [], best: [], need: 0 } : puzzle(o), st = o.stops || {}, mid = (st.gate || .43) * L;
     const spots = o.spots ? o.spots.map(q => [q[0] / L, q[1]]) : o.crew ? [...st.job.map(s => [s, 'job']), o.gate && [st.gate, 'gate'], o.crate && [st.crate, 'crate'], st.pump && [st.pump, 'pump']] : [[.13, 'pow'], [.28, 'pow'], o.gate && [.43, 'gate'], [.58, 'pow'], o.crate && [.665, 'crate'], [.75, 'wall']];
-    const fixed = spots.filter(Boolean).map(f => ({ s: f[0] * L, t: f[1] })).concat(o.lights.flatMap(p => [{ s: p, t: 'pad', x: r() < .5 ? 0 : 1 }, { s: p + 34, t: 'light' }])).sort((a, b) => a.s - b.s);
+    const chase = spots.filter(f => f && f[1] === 'hunt').map(f => f[0]), fixed = spots.filter(f => f && f[1] !== 'hunt').map(f => ({ s: f[0] * L, t: STOPS.includes(f[1]) && f[1] !== 'pump' ? 'job' : f[1], way: f[1] === 'way' })).concat(o.lights.flatMap(p => [{ s: p, t: 'pad', x: r() < .5 ? 0 : 1 }, { s: p + 34, t: 'light' }])).sort((a, b) => a.s - b.s);
     // keep a clear stretch around boards so there is time to choose a side, then dodge
-    const CLEAR = { pump: [12, 6], job: [D.JOB.see, o.ways ? 20 : 8], gate: [12, 15], pow: [12, 15], crate: [9, 10], wall: [13, 14], boss: [26, 60], pad: [9, 34], light: [0, 8] }, free = x => { for (const f of fixed) if (x > f.s - CLEAR[f.t][0] && x < f.s + CLEAR[f.t][1]) return f.s + CLEAR[f.t][1]; return x; };
-    let nth = 0; fixed.forEach(f => ev.push({ s: f.s, t: f.t, x: f.x, wx: f.t === 'gate' && o.wx, low: f.t === 'gate' && o.low, g: f.t === 'pow' ? pz.g[nth++] : null }));
-    ev.filter(e => e.t === 'job').forEach((e, i, all) => { e.k = o.beats || i < all.length - 1 ? [o.jobs[i]] : o.jobs.slice(i); const w = o.ways ? o.ways[i - all.length + o.ways.length + (o.combo ? 1 : 0)] : 0; if (w) { e.way = w; e.lock = o.locks[o.ways.indexOf(w)]; } });
+    const CLEAR = { combo: [D.JOB.see, 8], pump: [12, 6], job: [D.JOB.see, o.ways ? 20 : 8], gate: [12, 15], pow: [12, 15], crate: [9, 10], wall: [13, 14], boss: [26, 60], pad: [9, 34], light: [0, 8], row: [15, 9], way: [D.JOB.see, 22] }, free = x => { for (const f of fixed) { const [a, b] = CLEAR[o.beats && f.t === 'job' ? f.way ? 'way' : 'combo' : f.t]; if (x > f.s - a && x < f.s + b) return f.s + b; } return x; };
+    let nth = 0, dressed = o.leg; /* the weather changes once in a ride */ fixed.forEach(f => ev.push({ s: f.s, t: f.t, x: f.x, wx: f.t === 'gate' && !dressed && o.wx && (dressed = 1, o.wx), low: f.t === 'gate' && o.low, g: f.t === 'pow' ? pz.g[nth++] : null }));
+    ev.filter(e => e.t === 'job').forEach((e, i, all) => { if (o.tasks) { Object.assign(e, o.tasks[i]); return; } e.k = i < all.length - 1 ? [o.jobs[i]] : o.jobs.slice(i); const w = o.ways ? o.ways[i - all.length + o.ways.length + (o.combo ? 1 : 0)] : 0; if (w) { e.way = w; e.lock = o.locks[o.ways.indexOf(w)]; } });
     if (o.ways) ev.filter(e => e.way).forEach(e => ev.push({ s: e.s + D.SLOT.row.after, t: 'row' })); // the normal road has one more thing on it, seen from afar
-    if (o.wx) ev.push({ s: mid - 64, t: 'wx' });
+    if (o.wx && !o.leg) ev.push({ s: mid - 64, t: 'wx' });
     const boards = fixed.filter(f => f.t === 'pow'), power = x => runPath(pz.g, pz.best.slice(0, boards.filter(b => b.s < x).length), HP(o));
     let s = 26;
     while (s < L - 26) { // leave the last stretch free for spotting the customer
@@ -378,9 +401,10 @@
       s += o.gap * (o.beats ? 1.1 - .3 * s / L : 1) + r() * 4; // the waves get thicker towards the end
     }
     if (o.boss && !o.beats) ev.push({ s: L * .84, t: 'boss' });
-    for (const p of o.hunts || []) ev.push({ s: p * L, t: 'hunt' });
-    if (o.debt) ev.push({ s: st.debt ? st.debt * L : mid + FAR + 4, t: 'debt' }); // shows up only after the middle board is behind
-    if (o.over) for (let p = L * (.08 + r() * .06); p < Math.min(L * .9, L - 62); p += V * (o.rush ? 5 + r() * 4 : 9 + r() * 6)) if (!fixed.some(f => f.t !== 'crate' && f.t !== 'light' && f.s > p + 8 && f.s < p + 30) && !(o.boss && !o.beats && p > L * .84 - 84)) ev.push({ s: p, t: 'over', k: pick(r, Object.keys(D.OVERTAKE)), aim: r() < .7, x: r() * 1.4 - .7 });
+    for (const p of [...(o.hunts || []), ...chase]) ev.push({ s: p * L, t: 'hunt' });
+    if (o.debt && !o.leg) ev.push({ s: st.debt ? st.debt * L : mid + FAR + 4, t: 'debt' }); // shows up only after the middle board is behind
+    const wide = x => o.beats && o.n > 10 && ev.some(e => e.t === 'e' && D.KINDS[e.k].w > .27 && e.req > power(e.s) && e.s > x + 5 && e.s < x + 26); // an overtaker would draw level just where a wide one leaves a single gap
+    if (o.over) for (let p = L * (.08 + r() * .06); p < Math.min(L * .9, L - 62); p += V * (o.rush ? 5 + r() * 4 : 9 + r() * 6)) if (!fixed.some(f => f.t !== 'crate' && f.t !== 'light' && f.s > p + 8 && f.s < p + 30) && !wide(p) && !(o.boss && !o.beats && p > L * .84 - 84)) ev.push({ s: p, t: 'over', k: pick(r, Object.keys(D.OVERTAKE)), aim: r() < .7, x: r() * 1.4 - .7 });
     ev.sort((a, b) => a.s - b.s);
     return { ev, r, pz };
   }
@@ -390,7 +414,7 @@
   const K = 4, RAD = 1.72 * K, ARC = RAD * Math.PI / 2, THIN = .56;
   const arc = q => q.r * Math.PI / 2; // length of one corner; those in an alley are tighter
   function corners(o, ev) { // moves the corners of a normal level to where nothing needs a straight view, and the map along with them
-    const L = o.len, need = { job: [26, o.ways ? 19 : 7], gate: [15, 5], pow: [15, 5], pad: [15, 36], light: [30, 5], pump: [15, 5], debt: [15, 6], wall: [15, 5], boss: [30, 40] }, clear = a => a > 11 && a + ARC < L - 38 && ev.every(e => !need[e.t] || a + ARC < e.s - need[e.t][0] || a > e.s + need[e.t][1]);
+    const L = o.len, need = { job: [26, o.ways ? 19 : 7], gate: [15, 5], pow: [15, 5], pad: [15, 36], light: [30, 5], pump: [15, 5], debt: [15, 6], wall: [15, 5], boss: [30, 40], row: [18, 5] }, clear = a => a > 11 && a + ARC < L - 38 && ev.every(e => !need[e.t] || a + ARC < e.s - need[e.t][0] || a > e.s + need[e.t][1]);
     let last = 0; const turns = o.route.turns.map(q => { const want = q.at * L; let best = null; for (let a = 12; a < L; a++) if (a > last + (last ? 24 : 0) && clear(a) && (best == null || Math.abs(a - want) < Math.abs(best - want))) best = a; last = best == null ? want : best; return { s: last, dir: q.dir, r: RAD, bad: best == null }; });
     const cut = [0, ...turns.map(q => q.s), L], tot = o.route.tot; o.route = { ...o.route, seg: cut.slice(1).map((s, i) => (s - cut[i]) / L * tot) };
     return turns;
@@ -411,13 +435,14 @@
   const rider = () => D.RIDERS.find(q => q.id === save.rider) || D.RIDERS[0], heroPic = () => rider().pic + (R ? R.wear : '');
   const helped = o => 2 * clamp((save.lost[o.n] || 0) - 1, 0, 3); // extra hearts, and twice as many minutes, from the second loss on the same level, so nobody stays stuck
   function newRide(o, p) {
-    R = { o: { ...o }, ...p, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp + helped(o), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / TANK : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: helped(o) * 2, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
+    R = { o: { ...o }, ...p, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp + helped(o), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: helped(o) * 2, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
   function idle() { queue = []; $('talk').classList.remove('on'); $('plan').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
   function startRide(o) {
-    if (o.hidden) { save.seen = [o.cust, ...save.seen.filter(q => q !== o.cust)].slice(0, 3); persist(); }
-    queue = []; newRide(o, plan(o)); chat();
+    if (o.hidden) { const who = [o, ...o.more].map(q => q.cust); save.seen = [...who, ...save.seen.filter(q => !who.includes(q))].slice(0, 3); persist(); }
+    queue = []; const pt = o.leg ? point(o.n) : null; if (pt) o = { ...o, life: Math.max(3, Math.round(pt.pow * D.DROP.keep)) };
+    newRide(o, plan(o)); if (pt) Object.assign(R, pt.has, { pow: Math.max(1, pt.pow - pt.own) + save.up.box + rider().hp + helped(o), shield: Math.max(pt.shield, save.up.hat), extra: pt.extra + helped(o) * 2 }); chat(); // as it was at the checkpoint, with anything bought since
     hideSheet(); show('ride'); resize(); hudAt = 0; hush(); $('buffs').innerHTML = ''; $('plan').classList.remove('on'); hud();
     const go = () => { const h = helped(o); hint(h ? tr`<b class="ask">+${h} ❤️ +${h * 2} phút</b>Cả xóm tiếp sức cho bạn!` : o.tip, 4); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
     if (o.crew || o.hidden) startCard(o, go); else go();
@@ -639,15 +664,14 @@
   }
   const line = (j, id) => j.say[id] || pick(Math.random, D.CREW[id].no);
   function doJob(e) { // right person: the road opens and they rest a while. Wrong person or nobody by the time the rider gets there: a penalty, see miss(), or at the roadside just no heart, see pass()
-    const near = tails(e) ? !!e.on : e.z < (aside(e) ? .2 : 1.5), last = near && aside(e) /* riding past: now or never */, j = D.JOBS[e.k], how = howOf(e);
+    const near = tails(e) ? !!e.on : e.z < (aside(e) ? .2 : 1.5), j = D.JOBS[e.k], how = howOf(e), ok = !!e.id && j.ok.includes(e.id), last = near && (aside(e) || ok); // last: riding past someone at the roadside is now or never, and a job the right person is on clears the moment the rider touches it, so nobody waits
     if (!e.id) { if (near && !(slotted(e) && slip(e))) (aside(e) ? pass : miss)(e); return; }
     if (ran(e) < 1 && !last) return;
-    const ok = j.ok.includes(e.id);
     if (!e.told || R.t - (e.fuss || 0) > .16 && ok) { e.fuss = R.t; const z = Math.max(.6, e.z), x = e.x; puff(x, .15, z, ok ? 2 : 1, { s: 'dust', c: ok ? ['#efe9dc', '#fff'] : ['#8b93a3'], w: .5, v: .5, up: .6, g: .3, life: .45, r: .1 }); if (ok || Math.random() < .4) bits(CREWFX[e.id], x, .5, z, 1, { w: .5, v: .5 }); } // busy at work
     if (!e.told) { e.told = R.t; R.bubbles = []; say(e.id === 'me' ? { get x() { return R.x; }, z: 0, h: .695 } : { x: e.x, get z() { return e.dead ? 3 : runZ(e); }, h: .72 }, line(j, e.id), 2.8); if (!ok) beep(260, .3, 'triangle', .06, 120); }
     if (ok) {
       if (R.t - e.told < .7 && !last) return;
-      spend(e.id, e); R.right++; learn(e.id); if (how === 'bonus') { R.won = (R.won || 0) + 1; mend(D.JOB.heart); R.fuel = Math.min(1, R.fuel + D.JOB.fuel); pop(`+${D.JOB.heart} ❤️ +⛽`, R.x, 0, '#b8ffcb', .95); } else R.extra += D.JOB.bonus; { const z = Math.max(.6, e.z); glow('#54cf7a'); ring(e.x, .4, z, '#b8ffcb'); bam(e.x, .36, z, .42, '#54cf7a'); bits(BITS[j.img], e.x, .35, z, 9, { w: .8, v: 1.2 }); bits(CREWFX[e.id], e.x, .6, z, 4, { w: .5 }); puff(e.x, .4, z, 3, { w: .8, v: 1.2 }); puff(e.x, .6, z, 14, { s: 'conf', c: PARTY, w: .8, up: 1.7, life: 1.1, r: .05 }); } hint(how === 'bonus' ? tr`Đúng người! +${D.JOB.heart} ❤️ +⛽` : tr`Đúng người! +${D.JOB.bonus} phút`, 1.8); // minutes for anything in the way, a heart and petrol at the roadside
+      spend(e.id, e); R.right++; learn(e.id); if (how === 'bonus') { R.won = (R.won || 0) + 1; mend(D.JOB.heart); R.fuel = Math.min(1, R.fuel + D.JOB.fuel * (R.o.beats && R.o.tank ? TANK / R.o.tank : 1)); /* the same distance from any tank */ pop(`+${D.JOB.heart} ❤️ +⛽`, R.x, 0, '#b8ffcb', .95); } else R.extra += D.JOB.bonus; { const z = Math.max(.6, e.z); glow('#54cf7a'); ring(e.x, .4, z, '#b8ffcb'); bam(e.x, .36, z, .42, '#54cf7a'); bits(BITS[j.img], e.x, .35, z, 9, { w: .8, v: 1.2 }); bits(CREWFX[e.id], e.x, .6, z, 4, { w: .5 }); puff(e.x, .4, z, 3, { w: .8, v: 1.2 }); puff(e.x, .6, z, 14, { s: 'conf', c: PARTY, w: .8, up: 1.7, life: 1.1, r: .05 }); } hint(how === 'bonus' ? tr`Đúng người! +${D.JOB.heart} ❤️ +⛽` : tr`Đúng người! +${D.JOB.bonus} phút`, 1.8); // minutes for anything in the way, a heart and petrol at the roadside
       beep(523, .12, 'triangle', .06); setTimeout(() => beep(784, .2, 'triangle', .06), 110); openRoad(e);
     } else if (last || near && R.t - e.told > .7) (aside(e) ? pass : miss)(e); // after they have said their line
   }
@@ -688,7 +712,7 @@
     if (!R.maze) { R.ev.push(...roadside(R.o, e.i, q.type, at, q.len)); beyond(e.i, end); }
     hint(shut ? tr`Hẻm còn khóa! Đi đường xanh.` : w.tip || w.n, 2); beep(520, .2, 'triangle', .06, 900);
   }
-  function beyond(i, end) { R.ev.push(...stretch(R.o, i + 1, end)); if (!i) R.ev.push({ s: end + COMMON[1], t: 'junc', i: 1 }); } // what comes after the roads of a junction
+  function beyond(i, end) { R.ev.push(...stretch(R.o, i + 1, end)); if (!i) R.ev.push({ s: end + (R.o.common || COMMON)[1], t: 'junc', i: 1 }); } // what comes after the roads of a junction
   // Inside an alley the street splits left and right a few times. What waits on each side is drawn at random every time, and shown on the boards:
   // job = a roadblock for one of the crew, mess = two strong obstacles to dodge, bend = a clear way round with two more corners.
   function nextTee(s) {
@@ -788,7 +812,8 @@
         if (!lamp.held) { lamp.held = 1; beep(300, .25, 'triangle', .05, 200); say({ x: R.x, z: 0, h: .695 }, pick(Math.random, [tr`Đèn này dài hơn sprint!`, tr`Trễ giờ cũng không vượt đèn!`, tr`Đứng chờ, tranh thủ check mail...`]), 2.4); }
       }
     }
-    R.stuck = jobs().some(e => !tails(e) && !aside(e) && e.z < 1.5); if (R.stuck) sp = 0; else if (jobs().some(e => e.on)) sp *= D.JOB.drag; else if (waiting() || R.ents.some(e => e.t === 'tee' && !e.past && e.z < 15)) { sp *= D.JOB.slow; calm *= D.JOB.slow; }
+    R.stuck = jobs().some(e => !tails(e) && !aside(e) && e.z < 1.5); if (R.stuck) sp = 0; else if (jobs().some(e => e.on)) sp *= D.JOB.drag; else if (R.ents.some(e => e.t === 'tee' && !e.past && e.z < 15)) { sp *= D.JOB.slow; calm *= D.JOB.slow; }
+    if (R.stay > 0) { sp = calm = 0; R.inv = Math.max(R.inv, .6); if ((R.stay -= dt) <= 0) rideOn(); } // handing over the food: the street and the clock wait
     R.clk += dt * calm; // slowing down to give time to think slows the clock just as much; being stuck, held up or hurt does not
     if (R.flash > 0) R.flash -= dt * 1.5;
     if (R.buff.sick || R.buff.sun || R.buff.cold) { if ((R.cough -= dt) <= 0) { R.cough = 3.4; say({ x: R.x, z: 0, h: .695 }, pick(Math.random, D.WEATHER[R.o.wx].moan), 1.5); beep(700, .12, 'sawtooth', .03, 200); } }
@@ -833,19 +858,34 @@
       spawn(e, z); return false;
     });
     // finish line: three people wait, only one ordered
-    if (!R.end && !held && !R.ev.some(e => e.t === 'boss') && o.len - R.dist < FAR) {
+    if (!R.end && !held && !R.stay && !R.ev.some(e => e.t === 'boss') && togo() < FAR) {
       const ids = [o.cust, ...(o.others || [])]; while (ids.length < 3) { const q = pick(R.r, A.CUST).id; if (!ids.some(p => p === q || alike(p, q))) ids.push(q); }
-      ids.sort(() => R.r() - .5); R.end = { t: 'end', z: o.len - R.dist, ids }; R.end.born = -9; R.ents.push(R.end); beep(660, .1); setTimeout(() => beep(880, .14), 120);
+      ids.sort(() => R.r() - .5); R.end = { t: 'end', s: R.base + o.len, z: togo(), ids }; R.end.born = -9; R.ents.push(R.end); beep(660, .1); setTimeout(() => beep(880, .14), 120);
     }
     move(dt); if (R.o.crew) arrive(); hud();
     if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; hint((mystery(o) ? tr`<b class="ask">Ai là khách? Lái tới người đó!</b>` : `<b class="ask">${custOf(o).n}</b>${custOf(o).d}`) + (o.gossip ? heard(R.tips) : clues(o)), 12); } // once the roadblock is gone, so nothing covers it
-    if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && !R.wrong) askAgain(got); else { R.got = got; finish(true); } }
+    if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && !R.wrong) askAgain(got); else if (got === o.cust && R.legs[R.leg + 1]) handOver(); else { R.got = got; finish(true); } }
     const left = o.time + R.extra - R.clk; if (left < D.HURRY && !R.warned && !R.asked) { R.warned = 1; hint(`<b class="ask">${tr`Sắp trễ giờ!`}</b>`, 1.6); }
     if (left < 0 && R.state === 'ride') { R.late = 1; finish(false); }
   }
+  const gone = () => R.dist - R.base, togo = () => R.base + R.o.len - R.dist; // how far on the way to this customer, and what is left of it
+  // Several orders on one ride: the right customer has theirs, and the same street goes on to the next one with new jobs, new clues and a new deadline.
+  function handOver() {
+    const o = R.o, e = R.end, i = e.ids.indexOf(o.cust), next = R.legs[++R.leg], G = D.DROP, who = { x: (i - 1) * .66, get z() { return e.z + .5; }, h: .75 };
+    mend(G.hp); R.stay = G.stay; R.bubbles = [{ e: who, t: pick(Math.random, D.TALK[o.cust].ok)[0], d: G.stay }]; hush(); glow('#54cf7a', .6); pop(`+${G.hp} ❤️`, R.x, 0, '#b8ffcb', .95); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 12, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); beep(523, .2, 'triangle', .07, 1046);
+    R.served = e; R.end = null; R.base = e.s; Object.assign(R, { asked: 0, wrong: 0, warned: 0, wall: null, road: null, maze: null, used: {}, did: [], tips: [], path: [] }); // everyone is rested again
+    R.o = { ...next, life: Math.max(3, Math.round(R.pow * G.keep)) }; const p = plan(R.o), turns = R.o.map ? [] : corners(R.o, p.ev), on = q => ({ ...q, s: q.s + R.base }); // the road is planned for the hearts the rider has by now
+    Object.assign(R, { ...p, ev: p.ev.map(on) }); R.turns.push(...turns.map(on)); shape(); hudAt = 0;
+    const { clk, fuel, coins, hits, wrongs, won, right, wear, sky } = R; delete save.lost[o.n]; // the checkpoint. own: hearts that come from upgrades and the rider, counted again on the next try
+    save.point = { n: o.n, done: R.legs.slice(0, R.leg).map(q => ({ cust: q.cust, jobs: q.jobs })), pow: R.pow, own: save.up.box + rider().hp, shield: R.shield, extra: R.extra, has: { clk, fuel, coins, hits, wrongs, won, right, wear, sky } }; persist();
+  }
+  function rideOn() { // the three step aside
+    const e = R.served; R.stay = 0; e.dead = 1; e.ids.forEach((id, i) => { if (id) R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: e.z + .5, fly: i ? 1.2 : -1.2, soft: 1, a: 0, y: 0, dw: .46 * girth(id) }); });
+    const n = R.legs.length - R.leg; hint(`<b class="ask">${tr`Còn ${n} đơn, chạy tiếp!`}</b>`, 2.2); clip('engine', 0, 180, .3, 'sawtooth', .03, 420);
+  }
 
   function askAgain(id) { // the first wrong person at the finish only costs time and a star: they leave, the scooter rolls back and there are two left to choose from. Always leaves time for that second try
-    const i = R.end.ids.indexOf(id), lost = Math.round(clamp(R.o.time + R.extra - R.clk - 5, 0, D.JOB.miss)); R.end.ids[i] = null; R.wrong = 1; R.back = 20; R.clk += lost; R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: R.end.z + .5, fly: 1, a: 0, y: 0, dw: .5 * girth(id) });
+    const i = R.end.ids.indexOf(id), lost = Math.round(clamp(R.o.time + R.extra - R.clk - 5, 0, D.JOB.miss)); R.end.ids[i] = null; R.wrong = 1; R.wrongs++; R.back = 20; R.clk += lost; R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: R.end.z + .5, fly: 1, a: 0, y: 0, dw: .5 * girth(id) });
     glow('#e8352c'); beep(300, .25, 'triangle', .07, 150); if (lost) pop(tr`−${lost} phút`, R.x, 0, '#ffb3a8', .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
   }
   const asksFor = id => Object.keys(D.JOBS).find(q => D.JOBS[q].boss === R.o.boss && D.JOBS[q].ok[0] === id); // what this boss can demand of this person, if anything
@@ -918,7 +958,7 @@
       else if (e.t === 'wall') { e.z -= R.sp * dt; if (e.z < 1.1) breakWall(e); }
       else if (e.t === 'crate') { e.z -= (R.sp + .6) * dt; // it rolls towards the rider
         if (near(e, .24, .5)) openCrate(e); }
-      else if (e.t === 'end') e.z = R.o.len - R.dist;
+      else if (e.t === 'end') e.z = e.s - R.dist;
       else if (e.t === 'over') {
         // peek in slowly at the bottom edge, draw level, then pull ahead
         const past = e.z > .9; e.v = Math.min(past ? 7 : 1.8, e.v + dt * (past ? 3 : .4)); e.z += (e.v + (V - R.sp) * .6) * dt; // others keep rolling when we slow down
@@ -960,13 +1000,13 @@
     const o = R.o, left = o.time + R.extra - R.clk, t = $('time');
     t.innerHTML = `<span><small>${tr`Bây giờ`}</small>${clock(o, R.clk)}</span><span><small>${tr`Giao trước`}</small>${clock(o, o.time + R.extra)}</span>`; t.classList.toggle('hot', left < 10);
     $('turn').textContent = R.boss ? D.BOSSES[R.o.boss].n : R.junc < 70 ? tr`Ngã ba · ${meters(Math.max(0, R.junc))} m` : R.road && R.road.type === 'alley' && (R.wind || !R.next || R.next.d > 20) ? (R.wind ? arrow(R.wind) : '') : R.next ? arrow(R.next.dir) + (R.next.d < 8 ? '' : ` ${meters(R.next.d)} m`) : ''; // empty on a straight road: the pin on the horizon has the distance
-    $('title').textContent = 'LEVEL ' + o.n;
+    $('title').textContent = 'LEVEL ' + o.n + (R.legs[1] ? ` · ${R.leg + 1}/${R.legs.length}` : ''); // which order of how many
     $('hpbox').innerHTML = R.shield ? icons(`<b>🛡️ ${R.shield}</b>`) : ''; cv.setAttribute('aria-label', tr`Đường phố. Còn ${R.pow} tim`);
     $('fuelBar').style.width = R.fuel * 100 + '%'; $('fuel').className = R.fuel < .25 ? 'low' : R.fuel < .55 ? 'mid' : ''; $('fuel').setAttribute('aria-label', tr`Bình xăng còn ${Math.round(R.fuel * 100)}%`);
     $('buffs').innerHTML = (o.gossip ? `<span class="tips" role="img" aria-label="${tr`Manh mối ${R.tips.length}/3`}">${[0, 1, 2].map(i => `<i class="${i < R.tips.length ? 'on' : ''}">${i < R.tips.length ? '✓' : '?'}</i>`).join('')}</span>` : '') + Object.entries(R.buff).map(([k, v]) => `<span class="${D.BUFFS[k][1] ? '' : 'bad'}">${D.BUFFS[k][0]} · ${Math.ceil(v)}s</span>`).join('');
-    $('prog').firstElementChild.style.width = clamp(R.dist / o.len * 100, 0, 100) + '%';
+    $('prog').firstElementChild.style.width = clamp(gone() / o.len * 100, 0, 100) + '%';
     team();
-    drawMap($('mapS'), o, Math.max(.001, R.dist / o.len), 1.7);
+    drawMap($('mapS'), o, Math.max(.001, gone() / o.len), 1.7);
   }
   // The crew, right above the job: tap to send, grey while they help or rest, glowing while a job waits.
   function team() {
@@ -980,15 +1020,16 @@
   function openPhone() {
     if (!R || R.state !== 'ride') return; R.state = 'pause'; const o = R.o, c = custOf(o), late = o.time + R.extra - R.clk;
     sheet(`<div class="bh"><span>Level ${o.n}</span><span>${cash(save.money)}</span></div><canvas id="big" width="740" height="${o.map ? 700 : 440}"></canvas>${o.map ? legend() : ''}<div class="in"><h2>${mystery(o) ? tr`Khách là ai đây?` : 'Giao cho ' + c.n}</h2><b>${o.to}</b><p class="q">“${o.note}”</p>
-      ${mystery(o) ? about(o) : `<div class="kv"><span>${tr`Nhận diện`}</span><b style="white-space:normal;text-align:right">${c.d}</b></div>`}${o.crew ? crewCard(o, rest, R.did) : ''}${o.crew && !mixed(o) || !R.pz.need || !R.wall && R.dist > o.len * .9 || !o.crew && R.pz.open ? '' : `<div class="kv"><span>${tr`${D.WALLS[R.pz.wall].n} cuối đường`}</span><b>${R.pow >= R.pz.need ? tr`đủ ❤️ phá` : tr`thiếu ${R.pz.need - R.pow} ❤️`}</b></div>`}<div class="kv"><span>${tr`Còn lại`}</span><b>${meters(Math.max(0, o.len - R.dist))} m</b></div><div class="kv"><span>${tr`Bây giờ`}</span><b>${clock(o, R.clk)}</b></div><div class="kv"><span>${tr`Giao trước`}</span><b class="${late < 10 ? 'neg' : ''}">${clock(o, o.time + R.extra)}</b></div>
+      ${mystery(o) ? about(o) : `<div class="kv"><span>${tr`Nhận diện`}</span><b style="white-space:normal;text-align:right">${c.d}</b></div>`}${o.crew ? crewCard(o, rest, R.did) : ''}${o.crew && !mixed(o) || !R.pz.need || !R.wall && gone() > o.len * .9 || !o.crew && R.pz.open ? '' : `<div class="kv"><span>${tr`${D.WALLS[R.pz.wall].n} cuối đường`}</span><b>${R.pow >= R.pz.need ? tr`đủ ❤️ phá` : tr`thiếu ${R.pz.need - R.pow} ❤️`}</b></div>`}<div class="kv"><span>${tr`Còn lại`}</span><b>${meters(Math.max(0, togo()))} m</b></div><div class="kv"><span>${tr`Bây giờ`}</span><b>${clock(o, R.clk)}</b></div><div class="kv"><span>${tr`Giao trước`}</span><b class="${late < 10 ? 'neg' : ''}">${clock(o, o.time + R.extra)}</b></div>
       <button class="btn" id="go">${tr`Chạy tiếp`}</button><button class="btn line" id="quit">${tr`Về nhà`}</button></div>`);
-    drawMap($('big'), o, Math.max(.001, R.dist / o.len));
+    drawMap($('big'), o, Math.max(.001, gone() / o.len));
     $('go').onclick = () => { hideSheet(); R.state = 'ride'; }; $('quit').onclick = () => cut(home0);
   }
   $('mini').onclick = openPhone;
   document.addEventListener('visibilitychange', () => { if (document.hidden) openPhone(); });
 
   // ---------- results ----------
+  const again = o => o.leg ? tr`Chạy lại đơn ${o.leg + 1}` : tr`Chơi lại level ${o.n}`; // lost: from the order they were on
   function finish(ok, wall) {
     if (R.state === 'over') return; R.state = 'over'; $('hint').classList.remove('on');
     if (!ok || R.got !== R.o.cust) { save.lost[R.o.n] = (save.lost[R.o.n] || 0) + 1; persist(); } else delete save.lost[R.o.n];
@@ -997,26 +1038,26 @@
       setTimeout(() => { if (R !== run) return;
         sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : heroPic()])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : run.late ? tr`Trễ giờ rồi!` : tr`Hết ❤️ rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : run.late ? tr`Đồ nguội hết, khách hủy đơn. Thử lại nha!` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
           ${wall ? `<div class="kv"><span>${tr`❤️ của bạn`}</span><b class="neg">${R.pow}</b></div><div class="kv"><span>${tr`Cần có`}</span><b>${R.pz.need}</b></div><div class="kv"><span>${tr`Đã chọn`}</span><b style="white-space:normal;text-align:right">${R.path.join(', ')}</b></div><p class="q">${tr`Các bảng vẫn y như cũ. Thử đổi một lựa chọn xem!`}</p>` : ''}
-          <button class="btn" id="again">${tr`Chơi lại level ${run.o.n}`}</button><button class="btn line" id="give">${tr`Về nhà`}</button></div>`);
+          <button class="btn" id="again">${again(run.o)}</button><button class="btn line" id="give">${tr`Về nhà`}</button></div>`);
         $('again').onclick = () => cut(() => run.o.crew ? phone(run.o.n) : startRide(run.o)); $('give').onclick = () => cut(home0);
       }, 900); return;
     }
     const o = R.o, right = R.got === o.cust, first = o.n >= save.level, rows = [], face = `<img class="cust" alt="" src="${A.url(A.src['c_' + R.got])}">`;
     const title = !right ? tr`Giao nhầm người!` : tr`Giao đúng hẹn!`, talk = pick(Math.random, D.TALK[R.got][right ? 'ok' : 'wrong']);
-    const chat = [[{ x: (R.end.ids.indexOf(R.got) - 1) * .66, z: R.end.z + .5, h: .75 }, talk[0]], [{ x: R.x, z: 0, h: .695 }, talk[1]]], slips = R.hits + (R.wrong ? 1 : 0), stars = !right ? 0 : slips ? slips < 3 ? 2 : 1 : 3;
+    const chat = [[{ x: (R.end.ids.indexOf(R.got) - 1) * .66, z: R.end.z + .5, h: .75 }, talk[0]], [{ x: R.x, z: 0, h: .695 }, talk[1]]], slips = R.hits + R.wrongs, stars = !right ? 0 : slips ? slips < 3 ? 2 : 1 : 3;
     if (right) {
-      const pay = first ? o.pay : Math.round(o.pay / 2); rows.push([first ? tr`Phí ship` : tr`Phí ship (chạy lại)`, pay]);
+      const pay = first ? o.pay : Math.round(o.pay / 2); rows.push([first ? R.legs[1] ? tr`Phí ship (${R.legs.length} đơn)` : tr`Phí ship` : tr`Phí ship (chạy lại)`, pay]);
       if (Math.round(R.coins)) rows.push([R.coins > 0 ? tr`Nhặt dọc đường` : tr`Tiêu dọc đường`, Math.round(R.coins)]);
       if (R.won) rows.push([tr`Thưởng giúp người: ${R.won}`, R.won * D.JOB.pay]);
       rows.push([tr`Tip đúng giờ`, 5]);
-      save.stars[o.n] = Math.max(save.stars[o.n] || 0, stars); if (first) save.level = o.n + 1;
+      save.stars[o.n] = Math.max(save.stars[o.n] || 0, stars); if (first) save.level = o.n + 1; if (point(o.n)) delete save.point;
     }
     const sum = rows.reduce((q, w) => q + w[1], 0); save.money = Math.max(0, save.money + sum); persist();
     if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); puff(R.x, .6, 0, 8, { s: 'dust', c: ['#5b6270', '#8b93a3'], up: .8, g: .2, life: .9, r: .1 }); }
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
-      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[R.hits ? tr`bị va chạm` : '', R.wrong ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? tr`Chơi lại level ${o.n}` : first ? tr`Về phòng trọ` : next ? tr`Tới level ${o.n + 1}` : tr`Về nhà`}</button></div>`);
+      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[R.hits ? tr`bị va chạm` : '', R.wrongs ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again(o) : first ? tr`Về phòng trọ` : next ? tr`Tới level ${o.n + 1}` : tr`Về nhà`}</button></div>`);
       $('ok').onclick = () => right && first ? night(o.n) : cut(() => !right ? (o.crew || o.hidden ? phone(o.n) : startRide(o)) : home(next ? o.n + 1 : o.n));
     };
     R.bubbles = [];
@@ -1182,7 +1223,7 @@
     tops = []; list.sort((a, b) => b.z - a.z).forEach(q => { if (q.z > -3.6) q.f(); }); tops.forEach(f => f());
     if (dark > 0) { const a = 1 - Math.abs(2 * dark - 1); if (a > 0) { ctx.fillStyle = `rgba(16,18,28,${a})`; ctx.fillRect(-9, 0, cw + 18, ch); } }
     // destination pin on the horizon
-    if (!R.end && R.state !== 'home' && !inside) { const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = '#12924f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, R.o.len - R.dist)) + ' m', p[0], y - 41, 15); }
+    if (!R.end && R.state !== 'home' && !inside) { const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = '#12924f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); }
     if (R.state !== 'home') drawPx(); SX = SY = 0; // everything below belongs to the rider
     for (const f of R.fx) if (f.loot && f.a < .6) { // what was inside flies over to the rider
       const k = (f.a / .6) ** 2, p = P(f.x + (R.x - f.x) * k, .78 - .3 * k + Math.sin(k * Math.PI) * .3, f.z * (1 - k)); loot(f.loot, p[0], p[1], half * .17 * (1 - k * .5));
