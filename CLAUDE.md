@@ -12,7 +12,7 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 - Open one level directly with `index.html?thu=N` (N = 1 to 5). It skips the story and uses its own save.
 - Lines are long and dense on purpose. Match the style: `const` arrow helpers, one short English comment saying why. On-screen text is Vietnamese.
 - Tune numbers in `data.js`, not in `game.js`.
-- After a change to the ride, play levels 1 to 5. Level 1 is the only one with heart boards, and level 5 the only one with a map, so they break separately.
+- After a change to the ride, play levels 1 to 5. Level 1 has two helpers and no rests (`easy`), and level 5 is the only one with a map, so they break separately.
 
 ## Files
 
@@ -44,17 +44,21 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 
 | Level | New | How it works |
 |---|---|---|
-| 1 | Steering, hearts | Heart boards (+ or −), then a roadblock that needs enough hearts |
-| 2 | Helpers | Three single jobs, one corner, a traffic light, a hidden customer |
-| 3 | Rain, side routes | Four jobs, the last two side by side; a locked overpass and tunnel; clothing boards |
-| 4 | Low petrol | 32-minute rests; a broken pump only Chú Tám can fix; a friend who owes money; a hidden customer |
-| 5 | Choosing a road | Random map with two junctions (red, green, purple alley), then the recruiting robot as boss |
+| 1 | Steering, hearts, two helpers | One plain roadblock each for Chú Tám and Bà Năm, no rests. Heart boards and the final roadblock are no longer used by any level, but the code still supports them |
+| 2 | Four helpers who rest | Four single jobs, one of them a bonus that is always safe to take, one corner, a traffic light, a hidden customer |
+| 3 | Rain, side routes | Three single jobs, then one combo job that needs two people; one bonus, bait about half the time; one locked side route that is a trap (overpass or tunnel); clothing boards |
+| 4 | Low petrol | One bonus at the start, bait about half the time; people are needed again while they sit out; a broken pump only Chú Tám can fix; a friend who owes money; a hidden customer |
+| 5 | Choosing a road | Random map with two junctions (red, green, purple alley), then the recruiting robot as boss, who makes demands only the right person can answer |
 
 Main systems:
 
 - **Hearts** are both strength and health. An obstacle with a number up to yours is knocked away; a higher one costs hearts and breaks the bike for a while. A shield absorbs one crash.
-- **Helpers** (`crew` levels): Cô Ba talks, Chú Tám repairs, Bà Năm calms animals, Anh Gym lifts. Their buttons appear only near a job (`JOB.near`), time slows down (`JOB.tempo`) and a bar counts down to impact. The right person gives time back and then rests. The wrong person, or nobody, costs `JOB.miss` minutes and the ride goes on. Code: `waiting`, `assign`, `doJob`, `miss`, `countdown`.
-- **Job types** (`how` in `JOBS`): blocks the road (none), `gap`, `slow`, `chase`. Jobs with `slot` can also be slipped through without help.
+- **Helpers** (`crew` levels): Cô Ba talks, Chú Tám repairs, Bà Năm calms animals, Anh Gym lifts. Their buttons appear only near a job (`JOB.near`), right above it on screen (`seat`), while the shipper rides low (`view`), and each choice gets `JOB.pick` real seconds: time slows down just enough for the impact to come when the bar runs out. The right person clears the way and then sits out the next stop (`R.stop`; a gate and the job behind it are one stop). Rest is counted in stops, not minutes, because the buttons are not on screen all the time. The wrong person, or nobody, costs `JOB.miss` minutes and the ride goes on (`miss`). A job at the roadside (`bonus`) is the only thing that gives a bonus (`JOB.bonus` minutes, `JOB.pay` money), and has no penalty: without the right person the rider just passes by (`pass`). Code: `waiting`, `assign`, `doJob`, `pass`, `miss`, `pace`, `arrive`.
+- **Combo job** (`combo` in `LEVELS`, level 3): one roadblock made of two jobs, a person or animal (`on`) standing on a machine or heavy thing (`base`). They are two `job` entities linked by `mate`. It needs both people, in any order, within one shared bar of `JOB.both` seconds. Each half left unsolved costs `JOB.miss`. `assign` sends everyone to the half they can do.
+- **Job types** (`how` in `JOBS`): blocks the road (none), `gap`, `slow`, `bonus` (at the roadside, in nobody's way). Jobs with `slot` can also be slipped through without help. Jobs with `boss` are the robot's demands and are never drawn for the road (`ROADSIDE` leaves them out).
+- **Chasers** (`HUNT`, `hunts` in `LEVELS`, `hunt` entities): come from behind, line up with the rider, mark their lane red, then shoot forward. No helper and no bonus, only dodging; a hit is an ordinary crash. They wait for a stretch with nothing to choose.
+- **Boss** (`asks` in `BOSSES`, level 5): `bossTurn` works through `steps`: papers to dodge (`toss`), then a demand (`demand`), which is an ordinary `job` marked `toss`, so the helpers, the bar and the penalty work as always. The last demand rests the whole crew and adds the shipper's own button (`me` in `CREW`, `squad`). Every step ends hit or missed, so the fight cannot hang.
+- **Bonuses and traps** (levels 2 to 4, set up in `mix`): each ride has one roadside job. Usually the next stop needs somebody else, so helping is a plain win. Only some are bait (`bait` in `LEVELS`: never on level 2, half the rides on 3 and 4): the roadblock right after needs the same person, who is then sitting out. Level 3 also always has a side route whose opener is half of the combo job behind it. Every trap can be avoided by leaving the bonus or the route; the order lists all jobs in order and marks the bonus ones, so it can be planned. Keep a trap's two halves right after each other: one stop in between and the helper is back.
 - **Side routes** (`WAYS`, `LOCKS`): the right helper opens the gate; riding in skips the job. Whoever opens it is never someone who could do that job.
 - **Junctions and alley** (level 5): the lane you are in picks the road (`choose`). The alley is always the middle road, the fastest and the hardest, with three random left/right splits (`nextTee`, `takeTee`).
 - **Traffic lights:** the x2 board makes the green light, the /2 board waits at red.
@@ -64,10 +68,12 @@ Main systems:
 
 ## Decisions to keep
 
-- Crew levels never dead-end. A failed job costs minutes, never hearts. Ordinary obstacles and the robot row still cost hearts.
-- `mix` keeps drawing until its rules hold: different pictures, a twist job but never first, helpers needed again at the right moments. When adding a job, check that each helper still has enough choices, or the loop may never end.
+- Crew levels never dead-end. A failed job costs minutes, never hearts. Roadside jobs are the only source of a bonus, and ignoring them costs nothing. Only some of them are bait: if every bonus were a trap, players would learn never to help. What chases the rider is only there to be dodged: it never needs a helper and never pays. Roadblocks, combo jobs and side routes give no bonus.
+- `mix` keeps drawing until its rules hold: different pictures, the right person for each stop, helpers needed again at the right moments. When adding a job, check that each helper still has enough choices, or the loop may never end.
+- One look at a job tells who is needed: people = Cô Ba, machines = Chú Tám, animals = Bà Năm, heavy things = Anh Gym. One right person per job, no trick jobs. A combo job shows both things at once, so it needs both people.
+- Two jobs at once are always one combo job, never two obstacles side by side.
 - A job label says what is wrong and what kind of help it needs, never the helper's name. `*word*` highlights a clue.
-- Profile lines each fit two or three people; only all three together fit one. They never name a visible detail.
+- Profile lines are habits. Each leads in one easy step to something seen in that customer's picture, and fits only that one person.
 - As little text as possible while riding. Don't repeat what is already on screen.
 - Money is the icon, then the number: `💵 110`. No "đ" or "k".
 - No text on obstacles, vehicles or the shipper.

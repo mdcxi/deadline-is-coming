@@ -43,8 +43,8 @@ body{background:#4a2a26}
 #hint{text-wrap:balance;background:none;border:1px solid transparent;border-radius:0;color:var(--ink);border-image:var(--k-cream) 30 30 50 fill/12px 12px 18px;padding:10px 16px 16px}
 /* the crew, and what the order says about the road and the customer */
 .crew,.prof{border-color:#e3b99f;background:#fff7e4}.prof{border-color:var(--wood)}.crew small,.prof small{color:#98523f}.crew i{background-color:#f9e3cd}.crew ul i{background-color:#f3cfb2}.card .ft{background:var(--cream);bottom:-22px;padding:8px 0 14px}.who .anon{color:#ffd23c}
-#team button{background:none;border:1px solid transparent;border-radius:14px;color:var(--cream);border-image:var(--k-slot) 40 34 44 fill/17px 15px 19px;padding:6px 4px 9px}
+#team button{background:none;border:1px solid transparent;border-radius:14px;color:var(--cream);border-image:var(--k-slot) 40 34 44 fill/13px 11px 15px;padding:4px 1px 6px}
 #team span{color:#ffe3c8}#team i{background-color:#ffe3cf;box-shadow:0 0 0 2px var(--woodd)}
-#team.call button:not(:disabled){background:none;color:var(--ink);border-image:var(--k-sel) 40 34 44 fill/19px 16px 21px}#team.call button:not(:disabled) span{color:var(--ink)}
-#team button:disabled{border-image:none;border:3px solid var(--woodd);background:linear-gradient(0deg,var(--wood) var(--p),#8d6a60 var(--p));padding:4px 2px 7px;opacity:.8}
+#team.call button:not(:disabled){background:none;color:var(--ink);border-image:var(--k-sel) 40 34 44 fill/14px 12px 16px}#team.call button:not(:disabled) span{color:var(--ink)}
+#team button:disabled{border-image:none;border:3px solid var(--woodd);background:#8d6a60;padding:2px 0 4px;opacity:.8}
 .hrt{display:inline-block;background:var(--k-heart) center/contain no-repeat}
