@@ -43,7 +43,7 @@
   }
   let engine = null; // the start-up being heard, cut short when the ride is left
   function clip(name, wait, ...beeps) { // beeps: what to play while the file is not there
-    const c = CLIPS[name]; if (!c.buf) return beep(...beeps); audio();
+    const c = CLIPS[name]; if (!c.buf) { if (beeps.length) beep(...beeps); return; } audio();
     const s = ac.createBufferSource(), g = ac.createGain(), at = ac.currentTime + wait; s.buffer = c.buf; g.gain.value = c.vol; s.connect(g).connect(sfx); s.start(at, c.from);
     if (name === 'engine') { hushEngine(); engine = { s, g }; s.onended = () => { if (engine && engine.s === s) engine = null; }; }
   }
@@ -437,7 +437,7 @@
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
     if (R.shield > 0) { ring(R.x, .3, 0, '#78dcff', 1); puff(R.x, .3, 0, 10, { s: 'glass', me: 1, c: ['#78dcff', '#c8f1ff'], v: 1.1 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
-    R.slow = 1.2; R.hits++; const lost = bump(); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
+    R.slow = 1.2; R.hits++; const lost = bump(); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
     say({ x: R.x, z: 0, h: .695 }, OUCH()[R.hits % OUCH().length], 1.4);
@@ -521,7 +521,7 @@
   function miss(e) { // ran into it without the right person: it costs minutes, then the ride goes on
     const again = R.t - (R.missAt || -9) < .3 ? R.missed : 0, lost = D.JOB.miss; R.missAt = R.t; R.missed = again + lost; // two side by side add up
     R.clk += lost; R.slow = 1; R.inv = Math.max(R.inv, 1.3); R.shake = reduce ? 0 : .35; R.dizzy = R.t + 1.6; for (const b of ['speed', 'boost']) delete R.buff[b];
-    glow('#e8352c'); bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); clip('crash', 0, 150, .3, 'sawtooth', .06, 70); pop(tr`−${R.missed} phút`, R.x, 0, '#ffb3a8', .95);
+    glow('#e8352c'); bam(R.x, .34, 0, .4, '#ff8f2e', 1); puff(R.x, .3, 0, 6, { me: 1, v: 1.2 }); clip('crash', 0, 150, .3, 'sawtooth', .06, 70); clip('dead', .15); pop(tr`−${R.missed} phút`, R.x, 0, '#ffb3a8', .95);
     hint(tr`${e.id ? tr`Sai người!` : tr`Đụng rồi!`} Trễ thêm ${R.missed} phút.`, 2.4); if (e.id) R.used[e.id] = 0; openRoad(e);
   }
   function doJob(e) { // right person: the road opens and they rest a while. Wrong person or nobody by the time the rider gets there: a penalty, see miss()
