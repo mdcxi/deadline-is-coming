@@ -40,7 +40,7 @@ body{background:#4a2a26}
 #hmid{background:none;border:1px solid transparent;border-radius:0;border-image:var(--k-slot) 40 34 44 fill/17px 15px 19px;padding:11px 16px 15px}
 #time small{color:#ffe3c8}#time.hot span:last-child{color:#ffd23c}#prog{background:#6b2a21}
 #fuel{background:#a24d3c;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--woodd);margin:8px 2px 0;padding:3px 6px}#fuel div{background:#6b2a21}#fuel.low{box-shadow:0 0 0 3px #ff4b3a}
-#hint{background:none;border:1px solid transparent;border-radius:0;color:var(--ink);border-image:var(--k-cream) 30 30 50 fill/12px 12px 18px;padding:10px 16px 16px}
+#hint{text-wrap:balance;background:none;border:1px solid transparent;border-radius:0;color:var(--ink);border-image:var(--k-cream) 30 30 50 fill/12px 12px 18px;padding:10px 16px 16px}
 .hrt{display:inline-block;background:var(--k-heart) center/contain no-repeat}
 
 /* helpers, clues and jobs */

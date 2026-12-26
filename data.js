@@ -46,31 +46,32 @@ window.DATA = {
   },
   // Levels with `crew` have jobs on the road instead of heart boards: tap a person to send them. After a job done right they rest a while.
   CREW: {
-    curl: { n: 'Cô Ba', skill: 'Nói to, nói dai' },
-    tank: { n: 'Chú Tám', skill: 'Rành máy móc' },
-    non: { n: 'Bà Năm', skill: 'Dịu với thú' },
-    gym: { n: 'Anh Gym', skill: 'Khỏe như trâu' },
+    curl: { n: 'Cô Ba', skill: '*Nói* to, *nói* dai' },
+    tank: { n: 'Chú Tám', skill: 'Rành *máy móc*' },
+    non: { n: 'Bà Năm', skill: '*Dịu* với *thú*' },
+    gym: { n: 'Anh Gym', skill: '*Khỏe* như trâu' },
   },
   // One job = one roadblock. Every ride draws three or four, each made for a different person (ok[0]); anyone else in ok can do it too, but is needed elsewhere.
   // how = what it does to the rider. Nothing: blocks the road. gap: a hole across the road, the helper makes a way over. slow: crawls along in front.
   // chase: creeps up from behind and hangs on. xs, dw = where its drawings stand and how wide they are.
   // slot = has a small opening that slides from side to side: hard, but it can be ridden through without any help (only where it fills the whole road).
+  // n = the label on the road: what is wrong, then what kind of help it needs. Never the name of a helper. *word* = drawn in another colour, a clue to who can help.
   // twist = looks like another job but needs someone else, so read it first. img = drawing from art.js. say = what each person says once there.
   JOBS: {
-    cart: { img: 'cart', n: 'Xe bánh mì chết máy', ok: ['tank', 'gym'], say: { tank: 'Bugi dơ thôi con, chú lau cái là nổ!', gym: 'Để anh đẩy! Xong, anh về tập tiếp nha.', non: 'Xe này không ăn cỏ hả con?', curl: 'Sẵn đây cho cô ổ bánh mì nhiều pa tê!' } },
-    cartHole: { img: 'cart', twist: 1, n: 'Xe bánh mì lọt ổ gà', ok: ['gym'], say: { gym: 'Một, hai, lên! Nhẹ như tạ khởi động!', tank: 'Máy còn tốt mà con, chú sửa gì giờ?', non: 'Bà vỗ vỗ mà nó không chịu lên...', curl: 'Cô la nó nãy giờ mà nó có lên đâu!' } },
-    buffalo: { img: 'buffalo', slot: 1, n: 'Đàn trâu đứng lì', ok: ['non', 'gym'], say: { non: 'Hò ơi... Về ruộng nghe mấy đứa!', gym: 'Vật tay với trâu, dễ ẹc! Anh về nha.', tank: 'Trâu này đời mấy, chạy xăng hay dầu?', curl: 'Cô nói nãy giờ mà nó nhai cỏ tỉnh bơ!' } },
-    buffaloZ: { img: 'buffalo', twist: 1, zzz: 1, n: 'Đàn trâu ngủ say', ok: ['curl'], say: { curl: 'DẬY! DẬY! TRƯA TRỜI TRƯA TRẬT RỒI!', non: 'Tụi nó ngủ ngon quá, bà không nỡ kêu...', gym: 'Ngủ say nặng gấp đôi, anh đẩy không nổi!', tank: 'Chú tìm hoài không thấy nút khởi động.' } },
-    barrier: { img: 'barrier', n: 'Rào công trình nặng', ok: ['gym'], say: { gym: 'Nhấc cái rào này coi như khởi động!', tank: 'Rào này đâu có máy cho chú sửa...', non: 'Bà già rồi, sao khiêng nổi con ơi!', curl: 'Cô hỏi rồi, tới 2045 họ mới xong.' } },
-    barrierE: { img: 'barrier', twist: 1, n: 'Rào điện kẹt mô-tơ', ok: ['tank'], say: { tank: 'Chạm dây thôi. Đó, nó mở rồi kìa!', gym: 'Ui da! Có điện! Anh không đụng nữa đâu!', non: 'Bà không rành đồ điện đâu con.', curl: 'Cô la mà nó cứ kêu è è lại cô!' } },
-    aunties: { img: 'aunties', slot: 1, n: 'Hội nhảy giành đường', ok: ['curl'], say: { curl: 'Mấy bà ơi, vô đây tui kể chuyện này!', gym: 'Ủa... mấy cô kéo anh vô nhảy luôn rồi!', tank: 'Chú sửa cái loa, giờ nó còn to hơn...', non: 'Nhạc vui quá, bà nhảy một bài đã!' } },
-    dog: { img: 'dog', twist: 1, n: 'Chó dữ đang ngủ', ok: ['non'], say: { non: 'Suỵt... ngoan, qua đây bà cho cục xương.', curl: 'DẬY ĐI... Ối, nó dậy thiệt! Nó rượt cô!', gym: 'Anh... anh sợ chó từ nhỏ...', tank: 'Con này không có dây sạc hả?' } },
-    bridge: { img: 'signGap', slot: 1, how: 'gap', xs: [-.92, .92], dw: .34, n: 'Cầu gãy một nhịp', ok: ['gym'], say: { gym: 'Anh đỡ tấm ván cho, em phóng qua đi!', tank: 'Cầu này hết bảo hành rồi con!', non: 'Hồi xưa bà bơi qua không đó con.', curl: 'Cô la xuống dưới mà không ai trả lời!' } },
-    flood: { img: 'signFlood', how: 'gap', xs: [-.92, .92], dw: .34, n: 'Đường ngập nước', ok: ['tank', 'gym'], say: { tank: 'Có máy bơm của chú đây, rút cái ào!', gym: 'Anh tát nước! Coi như tập vai!', non: 'Nước này thả vịt là hợp nè con.', curl: 'Ướt hết dép cô rồi nè trời!' } },
-    ducks: { img: 'duck', slot: 1, how: 'slow', xs: [-.6, -.3, 0, .3, .6], dw: .3, n: 'Đàn vịt đi dạo', ok: ['non', 'gym'], say: { non: 'Vịt vịt vịt... theo bà vô lề nào!', gym: 'Mười con hai tay, bồng hết vô lề!', tank: 'Bấm kèn tụi nó tưởng chú chào.', curl: 'Cô nói chuyện với nó, nó cãi lại cô!' } },
-    tinSlow: { img: 'tin', how: 'slow', xs: [0], dw: 1, n: 'Xe tôn chạy như rùa', ok: ['tank', 'gym'], say: { tank: 'Nghẹt xăng thôi. Đó, vọt được rồi!', gym: 'Anh đẩy phụ cho nó lẹ!', non: 'Chậm mà chắc con ơi.', curl: 'Ổng bật nhạc to quá, đâu nghe cô nói!' } },
-    geese: { img: 'goose', how: 'chase', xs: [-.42, .42, 0], dw: .34, n: 'Bầy ngỗng rượt theo', ok: ['non'], say: { non: 'Ngoan, về chuồng bà cho ăn thóc!', gym: 'Á! Nó mổ bắp chân anh!', tank: 'Con này tắt máy chỗ nào vậy con?', curl: 'Cô la một, nó la mười!' } },
-    candy: { img: 'candy', how: 'chase', xs: [.5], dw: .44, n: 'Xe kẹo kéo bám đuôi', ok: ['curl'], say: { curl: 'Bớt đi em! Mười ngàn ba cây, không thì thôi!', gym: 'Anh đang kiêng đường mà nó cứ mời...', tank: 'Loa hay ghê, để chú hát một bài!', non: 'Tội nghiệp, bà mua hai chục cây nha.' } },
+    cart: { img: 'cart', n: 'Xe chết *máy*, cần *sửa*', ok: ['tank', 'gym'], say: { tank: 'Bugi dơ thôi con, chú lau cái là nổ!', gym: 'Để anh đẩy! Xong, anh về tập tiếp nha.', non: 'Xe này không ăn cỏ hả con?', curl: 'Sẵn đây cho cô ổ bánh mì nhiều pa tê!' } },
+    cartHole: { img: 'cart', twist: 1, n: 'Xe lọt ổ gà, cần *khiêng*', ok: ['gym'], say: { gym: 'Một, hai, lên! Nhẹ như tạ khởi động!', tank: 'Máy còn tốt mà con, chú sửa gì giờ?', non: 'Bà vỗ vỗ mà nó không chịu lên...', curl: 'Cô la nó nãy giờ mà nó có lên đâu!' } },
+    buffalo: { img: 'buffalo', slot: 1, n: '*Trâu* đứng lì, cần *dỗ*', ok: ['non', 'gym'], say: { non: 'Hò ơi... Về ruộng nghe mấy đứa!', gym: 'Vật tay với trâu, dễ ẹc! Anh về nha.', tank: 'Trâu này đời mấy, chạy xăng hay dầu?', curl: 'Cô nói nãy giờ mà nó nhai cỏ tỉnh bơ!' } },
+    buffaloZ: { img: 'buffalo', twist: 1, zzz: 1, n: 'Trâu ngủ say, cần *gọi dậy*', ok: ['curl'], say: { curl: 'DẬY! DẬY! TRƯA TRỜI TRƯA TRẬT RỒI!', non: 'Tụi nó ngủ ngon quá, bà không nỡ kêu...', gym: 'Ngủ say nặng gấp đôi, anh đẩy không nổi!', tank: 'Chú tìm hoài không thấy nút khởi động.' } },
+    barrier: { img: 'barrier', n: 'Rào *nặng*, cần *khiêng*', ok: ['gym'], say: { gym: 'Nhấc cái rào này coi như khởi động!', tank: 'Rào này đâu có máy cho chú sửa...', non: 'Bà già rồi, sao khiêng nổi con ơi!', curl: 'Cô hỏi rồi, tới 2045 họ mới xong.' } },
+    barrierE: { img: 'barrier', twist: 1, n: 'Rào *điện* hư, cần *sửa*', ok: ['tank'], say: { tank: 'Chạm dây thôi. Đó, nó mở rồi kìa!', gym: 'Ui da! Có điện! Anh không đụng nữa đâu!', non: 'Bà không rành đồ điện đâu con.', curl: 'Cô la mà nó cứ kêu è è lại cô!' } },
+    aunties: { img: 'aunties', slot: 1, n: 'Hội nhảy, cần *rủ tán chuyện*', ok: ['curl'], say: { curl: 'Mấy bà ơi, vô đây tui kể chuyện này!', gym: 'Ủa... mấy cô kéo anh vô nhảy luôn rồi!', tank: 'Chú sửa cái loa, giờ nó còn to hơn...', non: 'Nhạc vui quá, bà nhảy một bài đã!' } },
+    dog: { img: 'dog', twist: 1, n: '*Chó* dữ ngủ, cần *dỗ* nhẹ', ok: ['non'], say: { non: 'Suỵt... ngoan, qua đây bà cho cục xương.', curl: 'DẬY ĐI... Ối, nó dậy thiệt! Nó rượt cô!', gym: 'Anh... anh sợ chó từ nhỏ...', tank: 'Con này không có dây sạc hả?' } },
+    bridge: { img: 'signGap', slot: 1, how: 'gap', xs: [-.92, .92], dw: .34, n: 'Cầu gãy, cần *khiêng* ván', ok: ['gym'], say: { gym: 'Anh đỡ tấm ván cho, em phóng qua đi!', tank: 'Cầu này hết bảo hành rồi con!', non: 'Hồi xưa bà bơi qua không đó con.', curl: 'Cô la xuống dưới mà không ai trả lời!' } },
+    flood: { img: 'signFlood', how: 'gap', xs: [-.92, .92], dw: .34, n: 'Ngập nước, cần *bơm*', ok: ['tank', 'gym'], say: { tank: 'Có máy bơm của chú đây, rút cái ào!', gym: 'Anh tát nước! Coi như tập vai!', non: 'Nước này thả vịt là hợp nè con.', curl: 'Ướt hết dép cô rồi nè trời!' } },
+    ducks: { img: 'duck', slot: 1, how: 'slow', xs: [-.6, -.3, 0, .3, .6], dw: .3, n: '*Vịt* cản đường, cần *dỗ*', ok: ['non', 'gym'], say: { non: 'Vịt vịt vịt... theo bà vô lề nào!', gym: 'Mười con hai tay, bồng hết vô lề!', tank: 'Bấm kèn tụi nó tưởng chú chào.', curl: 'Cô nói chuyện với nó, nó cãi lại cô!' } },
+    tinSlow: { img: 'tin', how: 'slow', xs: [0], dw: 1, n: 'Xe tôn nghẹt *máy*, cần *sửa*', ok: ['tank', 'gym'], say: { tank: 'Nghẹt xăng thôi. Đó, vọt được rồi!', gym: 'Anh đẩy phụ cho nó lẹ!', non: 'Chậm mà chắc con ơi.', curl: 'Ổng bật nhạc to quá, đâu nghe cô nói!' } },
+    geese: { img: 'goose', how: 'chase', xs: [-.42, .42, 0], dw: .34, n: '*Ngỗng* rượt, cần *dỗ*', ok: ['non'], say: { non: 'Ngoan, về chuồng bà cho ăn thóc!', gym: 'Á! Nó mổ bắp chân anh!', tank: 'Con này tắt máy chỗ nào vậy con?', curl: 'Cô la một, nó la mười!' } },
+    candy: { img: 'candy', how: 'chase', xs: [.5], dw: .44, n: 'Xe kẹo kéo, cần *trả giá*', ok: ['curl'], say: { curl: 'Bớt đi em! Mười ngàn ba cây, không thì thôi!', gym: 'Anh đang kiêng đường mà nó cứ mời...', tank: 'Loa hay ghê, để chú hát một bài!', non: 'Tội nghiệp, bà mua hai chục cây nha.' } },
   },
   // Openings: half = how far off the middle the rider may be, a miss only means being stuck. row = the line of robots on the normal road behind an obstacle.
   SLOT: { half: .13, prize: 3, row: { img: 'bot', dw: .36, half: .17, after: 13, n: 'Lách qua khe!' } },
@@ -93,17 +94,16 @@ window.DATA = {
   },
   // keyed by the person who opens it. n = what is wrong with the gate, say = what each person says there
   LOCKS: {
-    curl: { n: 'bảo vệ không cho qua', say: { curl: 'Chú bảo vệ ơi, nghe tui nói nè... Đó, mở rồi!', tank: 'Cổng đâu có hư, tại ổng không chịu mở.', non: 'Bà năn nỉ mà ổng lắc đầu hoài.', gym: 'Ổng đô con hơn anh nữa...' } },
-    tank: { n: 'cổng kẹt mô-tơ', say: { tank: 'Vặn con ốc này lại là mở liền!', curl: 'Cô la mà cái máy nó không nghe!', non: 'Bà không rành đồ điện đâu con.', gym: 'Kéo muốn rớt tay mà nó không nhúc nhích!' } },
-    non: { n: 'chó giữ cổng', img: 'dog', say: { non: 'Cún ngoan, bà cho cục xương nè!', curl: 'Cô la, nó sủa lại to hơn!', tank: 'Nó cắn ống quần chú rồi!', gym: 'Anh... anh sợ chó từ nhỏ...' } },
-    gym: { n: 'cổng sắt nặng trịch', say: { gym: 'Kéo một tay là xong!', tank: 'Cổng này đâu có máy cho chú sửa.', non: 'Nặng quá, bà kéo không nổi!', curl: 'Cô kêu nó mở mà nó im re!' } },
+    curl: { n: 'bảo vệ, cần *nói* giùm', say: { curl: 'Chú bảo vệ ơi, nghe tui nói nè... Đó, mở rồi!', tank: 'Cổng đâu có hư, tại ổng không chịu mở.', non: 'Bà năn nỉ mà ổng lắc đầu hoài.', gym: 'Ổng đô con hơn anh nữa...' } },
+    tank: { n: 'cổng hư *máy*, cần *sửa*', say: { tank: 'Vặn con ốc này lại là mở liền!', curl: 'Cô la mà cái máy nó không nghe!', non: 'Bà không rành đồ điện đâu con.', gym: 'Kéo muốn rớt tay mà nó không nhúc nhích!' } },
+    non: { n: '*chó* giữ, cần *dỗ*', img: 'dog', say: { non: 'Cún ngoan, bà cho cục xương nè!', curl: 'Cô la, nó sủa lại to hơn!', tank: 'Nó cắn ống quần chú rồi!', gym: 'Anh... anh sợ chó từ nhỏ...' } },
+    gym: { n: 'cổng *nặng*, cần *kéo*', say: { gym: 'Kéo một tay là xong!', tank: 'Cổng này đâu có máy cho chú sửa.', non: 'Nặng quá, bà kéo không nổi!', curl: 'Cô kêu nó mở mà nó im re!' } },
   },
   // The broken pump on a level with `low` (share of the road the fuel lasts): only Chú Tám can fix it, and the very next job needs him too.
-  PUMP: { n: 'Cây xăng hư máy bơm', say: { tank: 'Máy bơm kẹt rơ-le. Xong, đầy bình luôn!', curl: 'Cô kêu nó ra xăng mà nó im ru!', non: 'Hồi xưa xăng bán bằng chai không hà.', gym: 'Anh bóp hoài mà không ra giọt nào!' } },
+  PUMP: { n: '*Máy* bơm xăng hư, cần *sửa*', say: { tank: 'Máy bơm kẹt rơ-le. Xong, đầy bình luôn!', curl: 'Cô kêu nó ra xăng mà nó im ru!', non: 'Hồi xưa xăng bán bằng chai không hà.', gym: 'Anh bóp hoài mà không ra giọt nào!' } },
   WAY: { at: 14, len: 30, fast: 1.5, bonus: 3, rest: 10, again: 3 }, // fast = riding speed on it, bonus = minutes gained when it skips a job; the entrance is this far before the obstacle; how long the side route is; minutes of rest after opening a gate; minutes until someone who could not open it is back
-  // drag = riding speed while something slow or chasing has hold of the rider, tail = minutes it stays with the wrong person, bored = minutes until it leaves by itself
-  // self = minutes to clear a roadblock alone when nobody is sent, so running out of people never ends a ride
-  JOB: { see: 44, slow: .75, drag: .3, tail: 8, bored: 13, self: 12, stuck: 6, bonus: 3, rest: 20, pay: 3 }, // rest = minutes until someone who did a job right can help again (after a wrong pick they are free once the road opens), see = how far ahead a job shows up, slow = riding speed until someone is sent, stuck = minutes lost with the wrong person, bonus = minutes gained with the right one
+  // drag = riding speed while something slow or chasing has hold of the rider and the helper is still at work
+  JOB: { see: 44, near: 30, tempo: .5, slow: .75, drag: .3, miss: 6, bonus: 3, rest: 20, pay: 3 }, // rest = minutes until someone who did a job right can help again (after a wrong pick they are free right after the impact), see = how far ahead a job shows up, near = how close it is when the helpers appear at the bottom of the screen, tempo = how fast time runs while the helpers wait to be picked, slow = riding speed until someone is sent, miss = minutes lost by running into it with the wrong person or nobody, bonus = minutes gained with the right one
   // req = [lowest, highest] strength number it can carry, half-width on the road (road runs -1..1), drawn width, own forward speed
   KINDS: {
     bot: { req: [1, 1], w: 0.14, dw: 0.38, v: -1.2, coin: 1, say: ['Tôi viết code miễn phí!', 'Bạn đã bị tối ưu hóa.', 'Tôi không cần ăn trưa.'], bye: ['Lỗi 404!', 'Mất mạng rồi...', 'Hết token!'] },
