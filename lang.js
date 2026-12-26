@@ -319,7 +319,7 @@
     'Xe ơi, cố lên xe!': 'Come on, little bike!',
     'Quẹt tường!': 'Scraped the wall!',
     'Cua đẹp!': 'Clean corner!',
-    '<b class="ask">VỊ KHÁCH CẦN GIAO</b>': '<b class="ask">CUSTOMER HINT</b>',
+    '<b class="ask">VỊ KHÁCH CẦN GIAO</b>': '<b class="ask">CUSTOMER HINTS</b>',
     'Chạy nhanh!': 'Speed up!',
     'Cần ❤️ {0}!': 'Needs ❤️ {0}!',
     'Cổng còn khóa!': 'Gate still locked!',
