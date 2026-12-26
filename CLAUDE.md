@@ -11,6 +11,7 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 - **Run `./stamp.sh` before every commit.** It writes the first 8 characters of each file's sha1 into the `?v=` links in `index.html`, so browsers never mix old and new files. Never edit those hashes by hand. In a merge they always conflict: take either side, then run the script again.
 - Open one level directly with `index.html?thu=N` (N = 1 to 5). It skips the story and uses its own save.
 - Lines are long and dense on purpose. Match the style: `const` arrow helpers, one short English comment saying why. On-screen text is Vietnamese.
+- The game speaks Vietnamese and English. Write new text in Vietnamese: plain in `data.js` and `art.js`, as tr\`...\` in `game.js` (values inside become `{0}`, `{1}`). Then add the English to `lang.js`; a text missing there stays Vietnamese. When a Vietnamese text changes, change its key in `lang.js` too.
 - Tune numbers in `data.js`, not in `game.js`.
 - After a change to the ride, play levels 1 to 5. Level 1 is the only one with heart boards, and level 5 the only one with a map, so they break separately.
 
@@ -22,6 +23,7 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 | `ui.css` | The wood-and-cream look, loaded after the base CSS and overriding it. Images are embedded as `--k-*` variables. They come from the "Cozy UI Pack" by dobo_ui and must not be reused outside this game |
 | `data.js` | `window.DATA`: levels, jobs, helpers, obstacles, all tuning numbers and most of the text |
 | `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` and `late` the story panels, `barrel` the rolling barrel (exported from Spine, no library needed) |
+| `lang.js` | `window.LANG`: the English for every text, looked up by the Vietnamese one. `set` rewrites the texts in `DATA` and `ART` in place, `tr` translates the ones in `game.js` |
 | `game.js` | Everything else: save, sound, screens, maps, rules, 3D road and drawing |
 
 `art.js` and `ui.css` contain very long base64 lines. Cut the lines when reading or searching them (`cut -c1-200`).
@@ -31,6 +33,8 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 **Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After level 5 the rent is due: `payRent`, or the `late` story if there is not enough money.
 
 **State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
+
+**Settings:** the gear on the home screen opens `settings`: music and effects volume, language. They live in `set`, stored under `shipper.deadline.set` and shared by every save. Effects go through the `sfx` knob, music through `tune`. The music is written note by note in `SONG`; there is no audio file.
 
 **Loop:** `frame` splits real time into steps of about 1/60 s and calls `update`, then `draw`. `DATA.PACE` speeds up everything together. `R.tempo` is the slow-motion while a helper has to be chosen.
 
