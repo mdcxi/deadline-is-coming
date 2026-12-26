@@ -145,6 +145,7 @@
     'Bà Sáu: “Thiếu {0} nữa. Laptop cô vẫn giữ đó nha!”<br>Chạy lại level cũ để kiếm thêm.': 'Mrs. Sáu: “Still {0} short. I\'m keeping the laptop!”<br>Replay old levels to earn more.',
     'Con xin cảm ơn cô': 'Yes ma\'am, thank you',
     'tim': 'heart',
+    'tiền': 'money',
     'khiên': 'shield',
     'Mở app Giao Lẹ': 'Open the Giao Lẹ app',
     'Chạy tiếp kiếm tiền': 'Back to work',

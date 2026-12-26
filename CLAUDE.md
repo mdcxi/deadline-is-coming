@@ -73,7 +73,7 @@ Main systems:
 - A job label says what is wrong and what kind of help it needs, never the helper's name. `*word*` highlights a clue.
 - Profile lines each fit two or three people; only all three together fit one. They never name a visible detail.
 - As little text as possible while riding. Don't repeat what is already on screen.
-- Money is the icon, then the number: `💵 110`. No "đ" or "k".
+- Money is the icon, then the number: `💵 110`. Write 💵 in the text; the game draws a coin in its place (`ICONS`). No "đ" or "k".
 - No text on obstacles, vehicles or the shipper.
 - One heart drawing for the whole game (`ICONS`).
 - With "reduce motion" on, there are no particles, shaking or swaying. New effects must check `reduce`.
