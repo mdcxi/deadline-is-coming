@@ -229,7 +229,7 @@ window.DATA = {
   } },
   // req = [lowest, highest] strength number it can carry, half-width on the road (road runs -1..1), drawn width, own forward speed
   KINDS: {
-    bot: { req: [1, 1], w: 0.14, dw: 0.38, v: -1.2, coin: 1, say: ['Tôi viết code miễn phí!', 'Bạn đã bị tối ưu hóa.', 'Tôi không cần ăn trưa.'], bye: ['Lỗi 404!', 'Mất mạng rồi...', 'Hết token!'] },
+    bot: { req: [1, 1], sting: 1, w: 0.14, dw: 0.38, v: -1.2, coin: 0, say: ['Tôi viết code miễn phí!', 'Bạn đã bị tối ưu hóa.', 'Tôi không cần ăn trưa.'], bye: ['Lỗi 404!', 'Mất mạng rồi...', 'Hết token!'] },
     chicken: { req: [1, 3], alive: 1, w: 0.14, dw: 0.38, v: 0, walk: .32, coin: 1, say: ['Cục tác!'], bye: ['Quác!!!'] },
     cat: { req: [2, 7], alive: 1, w: 0.2, dw: 0.48, v: 0, coin: 2, say: ['Nhìn gì? Đường của trẫm!'], bye: ['Méo! Hỗn với trẫm!'] },
     stools: { req: [2, 9], w: 0.26, dw: 0.68, v: 0, coin: 2, say: ['Trà đá không em?'], bye: ['Dọn hàng! Dọn hàng!'] },
