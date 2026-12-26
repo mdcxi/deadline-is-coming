@@ -25,15 +25,15 @@
   window.LANG.set(set.lang);
 
   // ---------- sound ----------
-  let ac, sfx, tune; // sfx, tune: the two volume knobs, effects and music
+  let ac, sfx, tune, song; // sfx, tune: the two volume knobs, effects and music
   function audio() { // the browser only allows sound after the first tap or key
     if (!ac) {
-      ac = ac || new AudioContext(); sfx = ac.createGain(); tune = ac.createGain(); volume(); sfx.connect(ac.destination);
-      const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 3200; tune.connect(soft).connect(ac.destination);
+      ac = ac || new AudioContext(); sfx = ac.createGain(); tune = ac.createGain(); sfx.connect(ac.destination);
+      song = new Audio(); song.preload = 'none'; song.loop = true; song.src = 'music.m4a'; ac.createMediaElementSource(song).connect(tune).connect(ac.destination); volume();
     }
-    if (ac.state === 'suspended' && !document.hidden) ac.resume(); if (wood === null) loadWood(); return ac;
+    if (ac.state === 'suspended' && !document.hidden) ac.resume(); if (wood === null) loadWood(); music(); return ac;
   }
-  function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = set.music ** 1.5; } }
+  function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
   let wood = null; // the barrel's cracking sound: decoded once the first tap has allowed audio, then played on demand
   function loadWood() { wood = 0; ac.decodeAudioData(Uint8Array.from(atob(A.barrel.snd), c => c.charCodeAt(0)).buffer, b => { wood = b; }, () => { /* the beep stands in */ });
     ac.decodeAudioData(Uint8Array.from(atob(A.TAP), c => c.charCodeAt(0)).buffer, b => { tock = b; if (early) tap(); }, () => { /* silent taps */ }); }
@@ -56,27 +56,10 @@
       g.gain.value = vol; g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.connect(g).connect(sfx); o.start(); o.stop(ac.currentTime + d);
     } catch (e) { /* no audio */ }
   }
-  // Background music, played note by note: 16 bars of 8 steps over a chord each, on five notes only. '-' is a rest or a held note.
-  const SONG = {
-    lead: 'E5 - G5 - A5 G5 E5 -|C5 - E5 - D5 C5 A4 -|C5 - D5 E5 - D5 C5 -|D5 - - E5 D5 - - -|E5 - G5 - A5 G5 C6 -|A5 - G5 E5 - G5 - -|C5 D5 E5 - G5 E5 D5 -|D5 - C5 - C5 - - -|A4 - C5 - E5 - D5 C5|A4 - C5 - D5 - - -|G4 - C5 - E5 - D5 C5|D5 - - - G5 - - -|A5 - G5 - E5 - G5 -|E5 - D5 - C5 - A4 -|D5 - E5 - D5 - G4 -|C5 - - - - - - -'.split('|').map(b => b.split(' ')),
-    chords: 'C Am F G C Am F C Am F C G Am F G C'.split(' '), notes: { C: ['C3', 'E4', 'G4'], Am: ['A2', 'C4', 'E4'], F: ['F2', 'A3', 'C4'], G: ['G2', 'B3', 'D4'] },
-  };
-  const hz = n => 440 * 2 ** (({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 })[n[0]] / 12 + +n[1] - 4);
-  function pluck(at, n, d, vol, type) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz(n); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(vol, at + .012); g.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(g).connect(tune); o.start(at); o.stop(at + d + .02); }
-  function playStep(i, at, len) {
-    const b = Math.floor(i / 8) % 16, k = i % 8, n = SONG.lead[b][k], [low, mid, top] = SONG.notes[SONG.chords[b]];
-    if (n !== '-') pluck(at, n, len * 2.6, .075, 'triangle');
-    if (k === 0 || k === 4 || k === 7 && b % 2) pluck(at, low, len * 2.4, .11, 'sine');
-    if (k % 2 && k !== 7) { pluck(at, mid, len * 1.1, .026, 'triangle'); pluck(at + .012, top, len * 1.1, .026, 'triangle'); }
-  }
-  let beat = 0, due = 0;
-  setInterval(() => { // writes the next quarter of a second ahead; a little faster on the road than on the menus
-    if (!ac || ac.state !== 'running' || !set.music || document.hidden) return;
-    if (due < ac.currentTime) due = ac.currentTime + .06;
-    while (due < ac.currentTime + .28) { const len = R && R.state === 'ride' ? .25 : .29; playStep(beat++, due + (beat % 2 ? 0 : len * .12), len); due += len; }
-  }, 90);
+  // Background music: BMWRacing's game_track, cut to 50 whole bars so that it loops on the beat. Loaded at the first tap, and only if it is on.
+  function music() { if (!song) return; if (set.music && !document.hidden) { if (song.paused) song.play().catch(() => { /* the next tap tries again */ }); } else song.pause(); }
   ['pointerup', 'keydown'].forEach(n => addEventListener(n, () => { try { audio(); } catch (e) { /* no audio */ } }, { passive: true }));
-  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+  document.addEventListener('visibilitychange', () => { if (ac) { document.hidden ? ac.suspend() : ac.resume(); music(); } });
 
   // ---------- screens ----------
   const show = id => document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id || (id === 'home' && s.id === 'ride'))); // home sits on top of the live street

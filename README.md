@@ -29,7 +29,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 
 ## Quy ước
 
-- Cài đặt (nút bánh răng ở màn hình chính): nhạc nền, âm thanh, ngôn ngữ ENG/VN. Viết chữ mới bằng tiếng Việt, rồi thêm bản tiếng Anh vào `lang.js`; câu nào chưa có thì vẫn hiện tiếng Việt. Nhạc nền được phát từng nốt bằng code (`SONG` trong `game.js`), không có file nhạc.
+- Cài đặt (nút bánh răng ở màn hình chính): nhạc nền, âm thanh, ngôn ngữ ENG/VN. Viết chữ mới bằng tiếng Việt, rồi thêm bản tiếng Anh vào `lang.js`; câu nào chưa có thì vẫn hiện tiếng Việt. Nhạc nền là file `music.m4a` (bài `game_track` của BMWRacing, đã cắt đúng nhịp để lặp lại mượt); muốn đổi bài thì thay file này.
 - Tiền: icon rồi tới số, ví dụ `💵 110`. Trong chữ cứ viết 💵, game tự vẽ thành đồng xu. Không viết "đ" hay "k".
 - Giờ: một giây chạy xe là một phút trên đồng hồ trong game (cả game chạy nhanh hơn 15%, chỉnh ở `PACE`). Lúc xe tự chậm lại cho người chơi suy nghĩ thì đồng hồ cũng chậm theo; kẹt, bị cản, té xe hay hết xăng thì không. Đồng hồ hiện "Bây giờ" và "Giao trước".
 - Khúc cua là góc phố thật: đường có hình dạng thật (`shape`, `spot` trong `game.js`), máy quay quay theo. Góc cua tự dời tới chỗ không có việc, bảng, đèn hay đường tránh (`corners`). Ngã ba ở level 5 có đủ các nhánh phố, chọn nhánh nào thì quẹo vô nhánh đó.

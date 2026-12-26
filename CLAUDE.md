@@ -36,7 +36,7 @@ Every `<button>` gets its tap sound and press animation from one place (`button 
 
 **State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
 
-**Settings:** the gear on the home screen opens `settings`: music and effects volume, language. They live in `set`, stored under `shipper.deadline.set` and shared by every save. Effects go through the `sfx` knob, music through `tune`. The music is written note by note in `SONG`; there is no audio file.
+**Settings:** the gear on the home screen opens `settings`: music and effects volume, language. They live in `set`, stored under `shipper.deadline.set` and shared by every save. Effects go through the `sfx` knob, music through `tune`. The music is `music.m4a` (BMWRacing's `game_track`, cut to 50 whole bars so that it loops on the beat), streamed by `song` and first loaded at the first tap.
 
 **Loop:** `frame` splits real time into steps of about 1/60 s and calls `update`, then `draw`. `DATA.PACE` speeds up everything together. `R.tempo` is the slow-motion while a helper has to be chosen.
 
