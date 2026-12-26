@@ -401,16 +401,16 @@
   const thin = s => { let w = 1; for (const [a, b] of R.slim) w = Math.min(w, lerp(1, THIN, clamp(Math.min(s - a, b - s) / 4, 0, 1))); return w; }; // an alley is this much of a road
   function spot(s) { const l = R.line, n = l.H.length - 1, u = s / l.dt; if (u <= 0) return [0, s, 0]; if (u >= n) { const h = l.H[n], d = s - n * l.dt; return [l.X[n] + Math.sin(h) * d, l.Z[n] + Math.cos(h) * d, h]; } const i = Math.floor(u), f = u - i; return [lerp(l.X[i], l.X[i + 1], f), lerp(l.Z[i], l.Z[i + 1], f), lerp(l.H[i], l.H[i + 1], f)]; }
   const rider = () => D.RIDERS.find(q => q.id === save.rider) || D.RIDERS[0], heroPic = () => rider().pic + (R ? R.wear : '');
-  const helped = o => 2 * clamp((save.lost[o.n] || 0) - 1, 0, 3); // extra hearts from the second loss on the same level, so nobody stays stuck
+  const helped = o => 2 * clamp((save.lost[o.n] || 0) - 1, 0, 3); // extra hearts, and twice as many minutes, from the second loss on the same level, so nobody stays stuck
   function newRide(o, p) {
-    R = { o: { ...o }, ...p, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp + helped(o), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / TANK : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
+    R = { o: { ...o }, ...p, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + save.up.box + rider().hp + helped(o), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / TANK : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: helped(o) * 2, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
   function idle() { queue = []; $('talk').classList.remove('on'); $('plan').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
   function startRide(o) {
     queue = []; newRide(o, plan(o)); chat();
     hideSheet(); show('ride'); resize(); hudAt = 0; hush(); $('buffs').innerHTML = ''; $('plan').classList.remove('on'); hud();
-    const go = () => { const h = helped(o); hint(h ? tr`<b class="ask">+${h} ❤️</b>Cả xóm tiếp sức cho bạn!` : o.tip, 4); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
+    const go = () => { const h = helped(o); hint(h ? tr`<b class="ask">+${h} ❤️ +${h * 2} phút</b>Cả xóm tiếp sức cho bạn!` : o.tip, 4); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
     if (o.crew || o.hidden) startCard(o, go); else go();
   }
   // The helpers introduce themselves as in FarmOnline: a round portrait and a speech bubble while the street waits. queue: [who, text, to tap].
@@ -825,11 +825,13 @@
     move(dt); if (R.o.crew) arrive(); hud();
     if (R.end && !R.asked && R.pz.open && R.end.z < 32) { R.asked = 1; hint((mystery(o) ? tr`<b class="ask">Ai là khách? Lái tới người đó!</b>` : `<b class="ask">${custOf(o).n}</b>${custOf(o).d}`) + (o.gossip ? heard(R.tips) : clues(o)), 12); } // once the roadblock is gone, so nothing covers it
     if (R.end && R.end.z <= 2.2 && R.state === 'ride') { const i = R.x < -.33 ? 0 : R.x > .33 ? 2 : 1; const got = R.end.ids[i] || R.end.ids.filter(Boolean).sort((a, b) => Math.abs(R.end.ids.indexOf(a) - 1 - R.x / .66) - Math.abs(R.end.ids.indexOf(b) - 1 - R.x / .66))[0]; if (got !== o.cust && !R.wrong) askAgain(got); else { R.got = got; finish(true); } }
+    const left = o.time + R.extra - R.clk; if (left < D.HURRY && !R.warned && !R.asked) { R.warned = 1; hint(`<b class="ask">${tr`Sắp trễ giờ!`}</b>`, 1.6); }
+    if (left < 0 && R.state === 'ride') { R.late = 1; finish(false); }
   }
 
-  function askAgain(id) { // the first wrong person at the finish only costs time and a star: they leave, the scooter rolls back and there are two left to choose from
-    const i = R.end.ids.indexOf(id), lost = D.JOB.miss; R.end.ids[i] = null; R.wrong = 1; R.back = 20; R.clk += lost; R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: R.end.z + .5, fly: 1, a: 0, y: 0, dw: .5 });
-    glow('#e8352c'); beep(300, .25, 'triangle', .07, 150); pop(tr`−${lost} phút`, R.x, 0, '#ffb3a8', .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
+  function askAgain(id) { // the first wrong person at the finish only costs time and a star: they leave, the scooter rolls back and there are two left to choose from. Always leaves time for that second try
+    const i = R.end.ids.indexOf(id), lost = Math.round(clamp(R.o.time + R.extra - R.clk - 5, 0, D.JOB.miss)); R.end.ids[i] = null; R.wrong = 1; R.back = 20; R.clk += lost; R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: R.end.z + .5, fly: 1, a: 0, y: 0, dw: .5 });
+    glow('#e8352c'); beep(300, .25, 'triangle', .07, 150); if (lost) pop(tr`−${lost} phút`, R.x, 0, '#ffb3a8', .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
   }
   const asksFor = id => Object.keys(D.JOBS).find(q => D.JOBS[q].boss && D.JOBS[q].ok[0] === id); // what the robot can demand of this person, if anything
   function demand(b) { // the robot throws down a job: an ordinary roadblock, so the helpers, the bar and the penalty work as always. Three different people, then the one only the shipper can do
@@ -978,28 +980,28 @@
     if (!ok) { // lost: same order, same boards, try another way
       const run = R, w = D.WALLS[R.pz.wall]; hushEngine(); clip('dead', .15, 200, .3, 'triangle', .07, 90);
       setTimeout(() => { if (R !== run) return;
-        sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : heroPic()])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : tr`Hết ❤️ rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
+        sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : heroPic()])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : run.late ? tr`Trễ giờ rồi!` : tr`Hết ❤️ rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : run.late ? tr`Đồ nguội hết, khách hủy đơn. Thử lại nha!` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
           ${wall ? `<div class="kv"><span>${tr`❤️ của bạn`}</span><b class="neg">${R.pow}</b></div><div class="kv"><span>${tr`Cần có`}</span><b>${R.pz.need}</b></div><div class="kv"><span>${tr`Đã chọn`}</span><b style="white-space:normal;text-align:right">${R.path.join(', ')}</b></div><p class="q">${tr`Các bảng vẫn y như cũ. Thử đổi một lựa chọn xem!`}</p>` : ''}
           <button class="btn" id="again">${tr`Chơi lại level ${run.o.n}`}</button><button class="btn line" id="give">${tr`Về nhà`}</button></div>`);
         $('again').onclick = () => cut(() => run.o.crew ? phone(run.o.n) : startRide(run.o)); $('give').onclick = () => cut(home0);
       }, 900); return;
     }
-    const o = R.o, late = Math.max(0, R.clk - o.time - R.extra), right = R.got === o.cust, first = o.n >= save.level, rows = [], face = `<img class="cust" alt="" src="${A.url(A.src['c_' + R.got])}">`;
-    const title = !right ? tr`Giao nhầm người!` : late > 0 ? tr`Giao muộn ${mins(late)}` : tr`Giao đúng hẹn!`, talk = pick(Math.random, D.TALK[R.got][!right ? 'wrong' : late > 0 ? 'late' : 'ok']);
-    const chat = [[{ x: (R.end.ids.indexOf(R.got) - 1) * .66, z: R.end.z + .5, h: .75 }, talk[0]], [{ x: R.x, z: 0, h: .695 }, talk[1]]], stars = right ? 1 + (late ? 0 : 1) + (R.hits || R.wrong ? 0 : 1) : 0;
+    const o = R.o, right = R.got === o.cust, first = o.n >= save.level, rows = [], face = `<img class="cust" alt="" src="${A.url(A.src['c_' + R.got])}">`;
+    const title = !right ? tr`Giao nhầm người!` : tr`Giao đúng hẹn!`, talk = pick(Math.random, D.TALK[R.got][right ? 'ok' : 'wrong']);
+    const chat = [[{ x: (R.end.ids.indexOf(R.got) - 1) * .66, z: R.end.z + .5, h: .75 }, talk[0]], [{ x: R.x, z: 0, h: .695 }, talk[1]]], slips = R.hits + (R.wrong ? 1 : 0), stars = !right ? 0 : slips ? slips < 3 ? 2 : 1 : 3;
     if (right) {
       const pay = first ? o.pay : Math.round(o.pay / 2); rows.push([first ? tr`Phí ship` : tr`Phí ship (chạy lại)`, pay]);
       if (Math.round(R.coins)) rows.push([R.coins > 0 ? tr`Nhặt dọc đường` : tr`Tiêu dọc đường`, Math.round(R.coins)]);
       if (R.won) rows.push([tr`Thưởng giúp người: ${R.won}`, R.won * D.JOB.pay]);
-      if (!late) rows.push([tr`Tip đúng giờ`, 5]); else rows.push([tr`Phạt muộn ${mins(late)}`, -Math.min(pay, Math.ceil(late / 10) * 4)]);
+      rows.push([tr`Tip đúng giờ`, 5]);
       save.stars[o.n] = Math.max(save.stars[o.n] || 0, stars); if (first) save.level = o.n + 1;
     }
     const sum = rows.reduce((q, w) => q + w[1], 0); save.money = Math.max(0, save.money + sum); persist();
-    if (right) { if (!late) glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, late ? 5 : 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); puff(R.x, .6, 0, 8, { s: 'dust', c: ['#5b6270', '#8b93a3'], up: .8, g: .2, life: .9, r: .1 }); }
+    if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); puff(R.x, .6, 0, 8, { s: 'dust', c: ['#5b6270', '#8b93a3'], up: .8, g: .2, life: .9, r: .1 }); }
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
-      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[late ? tr`giao trễ` : '', R.hits ? tr`bị va chạm` : '', R.wrong ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? tr`Chơi lại level ${o.n}` : first ? tr`Về phòng trọ` : next ? tr`Tới level ${o.n + 1}` : tr`Về nhà`}</button></div>`);
+      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[R.hits ? tr`bị va chạm` : '', R.wrong ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? tr`Chơi lại level ${o.n}` : first ? tr`Về phòng trọ` : next ? tr`Tới level ${o.n + 1}` : tr`Về nhà`}</button></div>`);
       $('ok').onclick = () => right && first ? night(o.n) : cut(() => !right ? (o.crew || o.hidden ? phone(o.n) : startRide(o)) : home(next ? o.n + 1 : o.n));
     };
     R.bubbles = [];

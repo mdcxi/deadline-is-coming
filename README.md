@@ -44,10 +44,11 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - **Level 7 và 9, "khách giấu tên":** đơn không hiện tên và mặt khách, chỉ có hồ sơ thói quen để đọc trước. Tới nơi có ba người, nhìn ngoại hình rồi đoán ai có thói quen đó. Hồ sơ nằm ở `PROFILE`: mỗi dòng là một thói quen, suy một bước là ra một thứ nhìn thấy được trên người khách (tập tạ thì tay to), và chỉ hợp với một người.
 - Bảng tím là đồ theo thời tiết, bảng xanh đậm là đánh đổi: được một thứ, mất một thứ.
 - Tới nơi có ba người đứng chờ: lái vào đúng người đã đặt món, trước hạn. Ở mọi level, cuối đường hiện lại ba dòng hồ sơ của khách (`clues` trong `game.js`).
-- Tới nơi mà hỏi nhầm người: lần đầu chỉ trễ 6 phút và mất một sao, xe lùi lại cho chọn trong hai người còn lại; nhầm lần hai mới thua.
-- Thua một level từ lần thứ hai: chạy lại được +2 ❤️, thêm mỗi lần thua, tối đa +6. Thắng thì hết.
+- Tới nơi mà hỏi nhầm người: lần đầu chỉ trễ tối đa 6 phút (luôn chừa đủ giờ để chọn lại) và mất một sao, xe lùi lại cho chọn trong hai người còn lại; nhầm lần hai mới thua.
+- Thua một level từ lần thứ hai: chạy lại được +2 ❤️ và +4 phút, thêm mỗi lần thua, tối đa +6 ❤️ và +12 phút. Thắng thì hết.
 - Độ khó: level 1, 2 gần như ai cũng qua, khó dần tới boss rồi thả lỏng một level, level 19 và 20 khó nhất. Level khó khó ở chỗ lấy 3 sao, không phải ở chỗ qua màn.
-- Mỗi level tối đa 3 sao: giao đúng người, đúng giờ, không va chạm. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Nga khóa cửa, phải chạy lại level cũ để kiếm đủ.
+- Hết giờ mà chưa giao xong là thua ngay, phải chơi lại level đó.
+- Mỗi level tối đa 3 sao: không va chạm và không hỏi nhầm ai là 3 sao, một hai lần là 2 sao, nhiều hơn là 1 sao. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Nga khóa cửa, phải chạy lại level cũ để kiếm đủ.
 
 ## Quy ước
 
