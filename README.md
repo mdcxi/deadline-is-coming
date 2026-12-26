@@ -6,7 +6,8 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 
   | Level | Kiểu chơi |
   |---|---|
-  | 1 tới 5 | Bảng tim: đường thẳng, khúc cua, mưa, cạn xăng, mini boss Robot Tuyển Dụng |
+  | 1 | Làm quen, chỉ ba vật cản. Lần đầu chơi có hướng dẫn: xe đứng yên chờ vuốt để lái, ❤️ của mình, vật cản nhiều ❤️ hơn thì né, bảng + và −, giao sai khách thì mất giờ |
+  | 2 tới 5 | Bảng tim: khúc cua, mưa, cạn xăng, mini boss Robot Tuyển Dụng |
   | 6 | Làm quen người giúp: tự giới thiệu, rồi bàn tay chỉ vào đúng người ở việc đầu tiên. Việc bên lề đầu tiên (level 7) cũng được chỉ như vậy |
   | 7 tới 10 | Người giúp: bốn việc lẻ, việc cần hai người trong mưa, cạn xăng, bản đồ ngẫu nhiên với boss Xe Lu |
   | 11 tới 20 | Trộn bảng tim và người giúp, thêm bốn người mới và chuyện ngoài phố. Mini boss level 15, boss Bà Nga level 20 |
@@ -66,6 +67,8 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 Chơi tại: https://mdcxi.github.io/deadline-is-coming/
 
 Hình shipper là ảnh PNG nhúng trong `art.js` (`HERO`); áo mưa, nón lá, khăn được vẽ đè lên trên.
+
+Bàn tay hướng dẫn là bàn tay cổ áo xanh dương theo UI Kit (không dùng bàn tay trắng của LastZ), nằm ở `HAND` trong `art.js`; mọi hướng dẫn trong game đều dùng bàn tay này. Người nói trong hướng dẫn level 1 là mèo đen (`src.guide`).
 
 Thùng gỗ lăn lấy từ hoạt hình Spine `barrel` của LastZ, đã xuất sẵn thành ảnh và toạ độ từng mảnh trong `art.js` (`barrel`), nên không cần thư viện Spine.
 

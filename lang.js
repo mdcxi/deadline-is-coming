@@ -2,6 +2,14 @@
 // A text missing here simply stays Vietnamese. {0}, {1} are values filled in by the game; *word* is a highlighted clue.
 {
   const EN = {
+    'Ba người, chỉ *một người là khách*. Nhìn kỹ rồi hẵng giao!': 'Three people, only *one ordered*. Look closely first!',
+    'Giao *sai khách* mất *6 phút*. *Trễ giờ là thua*, chạy lại!': '*Wrong person*: *6 minutes* lost. *Late means you lose*!',
+    'Đây là *❤️ của bạn*. Hết ❤️ là rớt đơn!': 'These are *your ❤️*. At zero, the order is lost!',
+    'VUỐT NGANG ĐỂ LÁI!': 'SWIPE TO STEER!',
+    'Bạn *ít ❤️ hơn* nó. Đụng vô là *mất ❤️!*': 'You have *fewer ❤️*. Hit it and you *lose ❤️!*',
+    'NÉ ĐI!': 'DODGE!',
+    '*Xanh +* được thêm ❤️, *đỏ −* bị trừ. Qua bên nào nhận bên đó!': '*Blue +* adds ❤️, *red −* takes some. You get the side you pick!',
+    'QUA BẢNG XANH!': 'GO BLUE!',
     '“Trời tối thui mà vẫn đeo *kính đen*.”': '“Pitch dark, and still in *dark glasses*.”',
     'Mê mèo tới nỗi đội nón *tai mèo*': 'Loves cats so much, even the hood has *cat ears*',
     'Tuấn': 'Mr. Kevin',
@@ -295,7 +303,6 @@
     'Mở rồi! Lái sát mép {0}.': 'Open! Keep to the {0} edge.',
     'Hẻm còn khóa! Đi đường xanh.': 'Alley still locked! Take the green road.',
     '+{0} phút': '+{0} min',
-    'Gom ❤️ {0} để phá chốt!': 'Collect ❤️ {0} to smash the roadblock!',
     'cầu vượt': 'overpass',
     'hầm chui': 'tunnel',
     ' Hoặc lái sát mép {0}, gọi người mở {1}.': ' Or keep to the {0} edge and call someone to open the {1}.',

@@ -19,9 +19,10 @@ window.DATA = {
     { id: 'green', n: 'Xanh', pic: 'hero', speed: 1, hp: 2 },
     { id: 'gold', n: 'Vàng', pic: 'gold', speed: 1.07, hp: 0 },
   ],
+  // boards, foes, spots: a street laid by hand (level 1): hearts left and right on each board; obstacles as [where, kind, ❤️, side], 99 = always a little stronger than a perfect rider; where the boards stand.
   // crew: the four helpers of the level. meet: the ones who introduce themselves before the first ride of the level (and, if there is room, get a job in it).
   LEVELS: [
-    { name: 'Đơn đầu đời', tip: 'Kéo ngang để lái. Số lớn hơn thì né!', cust: 'curl', note: 'Đường vô nhà cô thẳng băng, vắng xe. Cứ từ từ mà chạy nghe con!', start: 9, len: 230, lights: [], turns: 0, pay: 60, life: 4, need: 0.25, red: .25, gap: 24, bots: 0, ease: 1.25, kinds: ['chicken', 'cat', 'stools', 'barrier'], weather: 'day' },
+    { name: 'Đơn đầu đời', tip: 'Kéo ngang để lái. Số lớn hơn thì né!', cust: 'curl', note: 'Đường vô nhà cô thẳng băng, vắng xe. Cứ từ từ mà chạy nghe con!', start: 9, len: 230, lights: [], turns: 0, pay: 60, life: 4, need: 0.25, ease: 1.25, spots: [[56, 'pow'], [100, 'pow'], [142, 'pow'], [180, 'wall']], boards: [[5, -2], [-1, 6], [6, 3]], foes: [[32, 'barrier', 9, 0], [78, 'chicken', 2, .3], [121, 'barrier', 99, -.35]], weather: 'day' },
     { name: 'Qua khúc cua', tip: 'Vào cua nhớ ghì lái. Lấy bảng x2 để kịp đèn xanh!', cust: 'blond', note: 'Qua một khúc cua là tới. Thấy bảng x2 SPEED thì lấy, kẻo dính đèn đỏ!', start: 11, len: 290, lights: [104], turns: 1, pay: 70, need: 0.5, red: .3, gap: 23, bots: .2, time: 60, over: 1, crate: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'barrier'], weather: 'day' },
     { name: 'Trời đổ mưa', tip: 'Sắp mưa! Chọn đúng đồ kẻo cảm lạnh.', cust: 'gym', note: 'Chiều nay có mưa đó. Nhớ mặc áo mưa nha em, cảm lạnh là teo cơ!', start: 17, len: 330, lights: [262], turns: 2, pay: 80, need: 0.36, red: .35, gap: 22, bots: .2, ease: 1.1, over: 1, crate: 1, gate: 1, wx: 'rain', debt: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'ninja', 'balloon', 'barrier', 'tin'], weather: 'dusk' },
     { name: 'Kim xăng chạm đáy', tip: 'Xe gần hết xăng. Nhớ lấy bảng đổ xăng!', cust: 'non', note: 'Nhà hơi xa, nhớ đổ xăng nha. Đừng dắt bộ như bạn hôm qua!', start: 14, len: 400, lights: [128, 318], turns: 3, pay: 90, need: 0.6, red: .4, gap: 21, bots: .2, time: 70, over: 1, crate: 1, gate: 1, low: 1, debt: 1, kinds: ['chicken', 'cat', 'stools', 'uncle', 'cart', 'ninja', 'balloon', 'aunties', 'barrier', 'tin', 'buffalo'], weather: 'day' },
@@ -83,7 +84,12 @@ window.DATA = {
   },
   // Levels with `crew` have jobs on the road instead of heart boards: tap a person to send them. After a job done right they sit out the next stop.
   // What the tutorial says besides `hi`.
-  GUIDE: { call: 'Có chuyện rồi! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy bảng ❤️⛽ bên lề không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
+  // heart to wrong: the lessons of the first ride (`tut` in game.js). The ones in capitals stand on the street itself until the rider has done it.
+  GUIDE: { heart: 'Đây là *❤️ của bạn*. Hết ❤️ là rớt đơn!', swipe: 'VUỐT NGANG ĐỂ LÁI!',
+    foe: 'Bạn *ít ❤️ hơn* nó. Đụng vô là *mất ❤️!*', dodge: 'NÉ ĐI!',
+    board: '*Xanh +* được thêm ❤️, *đỏ −* bị trừ. Qua bên nào nhận bên đó!', side: 'QUA BẢNG XANH!',
+    find: 'Ba người, chỉ *một người là khách*. Nhìn kỹ rồi hẵng giao!', wrong: 'Giao *sai khách* mất *6 phút*. *Trễ giờ là thua*, chạy lại!',
+    call: 'Có chuyện rồi! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy bảng ❤️⛽ bên lề không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
     gossip: 'À mà ai giúp đúng việc sẽ mách một điều về khách. Đủ ba điều là đoán ra liền!' },
   // hi: how they introduce themselves the first time (`meet` in LEVELS). no: what they say about a job that is not theirs and has no line of its own.
   CREW: {
