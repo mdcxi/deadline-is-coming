@@ -11,6 +11,7 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 - **Run `./stamp.sh` before every commit.** It writes the first 8 characters of each file's sha1 into the `?v=` links in `index.html`, so browsers never mix old and new files. Never edit those hashes by hand. In a merge they always conflict: take either side, then run the script again.
 - Open one level directly with `index.html?thu=N` (N = 1 to 5). It skips the story and uses its own save.
 - Lines are long and dense on purpose. Match the style: `const` arrow helpers, one short English comment saying why. On-screen text is Vietnamese.
+- The game speaks Vietnamese and English. Write new text in Vietnamese: plain in `data.js` and `art.js`, as tr\`...\` in `game.js` (values inside become `{0}`, `{1}`). Then add the English to `lang.js`; a text missing there stays Vietnamese. When a Vietnamese text changes, change its key in `lang.js` too.
 - Tune numbers in `data.js`, not in `game.js`.
 - After a change to the ride, play levels 1 to 5. Level 1 has two helpers and no rests (`easy`), and level 5 is the only one with a map, so they break separately.
 
@@ -22,7 +23,14 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 | `ui.css` | The wood-and-cream look, loaded after the base CSS and overriding it. Images are embedded as `--k-*` variables. They come from the "Cozy UI Pack" by dobo_ui and must not be reused outside this game |
 | `data.js` | `window.DATA`: levels, jobs, helpers, obstacles, all tuning numbers and most of the text |
 | `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` and `late` the story panels, `barrel` the rolling barrel (exported from Spine, no library needed) |
+| `lang.js` | `window.LANG`: the English for every text, looked up by the Vietnamese one. `set` rewrites the texts in `DATA` and `ART` in place, `tr` translates the ones in `game.js` |
 | `game.js` | Everything else: save, sound, screens, maps, rules, 3D road and drawing |
+
+Every `<button>` gets its tap sound and press animation from one place (`button taps` in `game.js`): do not add a beep or an `:active` style for a plain tap.
+
+The first levels are taught as in LastZ (`coach`, `cut`): level 1 starts by tapping anywhere on the home screen; before level 2 the hand points at the first upgrade, the others are dimmed and Play waits until it is bought, then the hand points at Play; before level 3 it points at the second upgrade. Change screens with `cut(...)`, which goes through black.
+
+Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.js`: `crash` (losing hearts, a missed turn, a wall), `dead` (the rider's cry: right after every `crash`, and when the ride is lost), `barrel` (a supply barrel opened) and `engine` (a ride starts). Play them with `clip`; everything else is a `beep`.
 
 `art.js` and `ui.css` contain very long base64 lines. Cut the lines when reading or searching them (`cut -c1-200`).
 
@@ -31,6 +39,8 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 **Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After level 5 the rent is due: `payRent`, or the `late` story if there is not enough money.
 
 **State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
+
+**Settings:** the gear on the home screen opens `settings`: music and effects volume, language. They live in `set`, stored under `shipper.deadline.set` and shared by every save. Effects go through the `sfx` knob, music through `tune`. The music is `music.m4a` (BMWRacing's `game_track`, cut to 50 whole bars so that it loops on the beat), streamed by `song` and first loaded at the first tap.
 
 **Loop:** `frame` splits real time into steps of about 1/60 s and calls `update`, then `draw`. `DATA.PACE` speeds up everything together. `R.tempo` is the slow-motion while a helper has to be chosen.
 
@@ -58,7 +68,7 @@ Main systems:
 - **Job types** (`how` in `JOBS`): blocks the road (none), `gap`, `slow`, `bonus` (at the roadside, in nobody's way). Jobs with `slot` can also be slipped through without help. Jobs with `boss` are the robot's demands and are never drawn for the road (`ROADSIDE` leaves them out).
 - **Chasers** (`HUNT`, `hunts` in `LEVELS`, `hunt` entities): come from behind, line up with the rider, mark their lane red, then shoot forward. No helper and no bonus, only dodging; a hit is an ordinary crash. They wait for a stretch with nothing to choose.
 - **Boss** (`asks` in `BOSSES`, level 5): `bossTurn` works through `steps`: papers to dodge (`toss`), then a demand (`demand`), which is an ordinary `job` marked `toss`, so the helpers, the bar and the penalty work as always. The last demand rests the whole crew and adds the shipper's own button (`me` in `CREW`, `squad`). Every step ends hit or missed, so the fight cannot hang.
-- **Bonuses and traps** (levels 2 to 4, set up in `mix`): each ride has one roadside job. Usually the next stop needs somebody else, so helping is a plain win. Only some are bait (`bait` in `LEVELS`: never on level 2, half the rides on 3 and 4): the roadblock right after needs the same person, who is then sitting out. Level 3 also always has a side route whose opener is half of the combo job behind it. Every trap can be avoided by leaving the bonus or the route; the order lists all jobs in order and marks the bonus ones, so it can be planned. Keep a trap's two halves right after each other: one stop in between and the helper is back.
+- **Bonuses and traps** (levels 2 to 4, set up in `mix`): each ride has one roadside job. Usually the next stop needs somebody else, so helping is a plain win. Only some are bait (`bait` in `LEVELS`: never on level 2, half the rides on 3 and 4): the roadblock right after needs the same person, who is then sitting out. Level 3 also always has a side route whose opener is half of the combo job behind it. Every trap can be avoided by leaving the bonus or the route; the pause screen (not the order) lists all jobs in order and marks the bonus ones, so it can be planned. Keep a trap's two halves right after each other: one stop in between and the helper is back.
 - **Side routes** (`WAYS`, `LOCKS`): the right helper opens the gate; riding in skips the job. Whoever opens it is never someone who could do that job.
 - **Junctions and alley** (level 5): the lane you are in picks the road (`choose`). The alley is always the middle road, the fastest and the hardest, with three random left/right splits (`nextTee`, `takeTee`).
 - **Traffic lights:** the x2 board makes the green light, the /2 board waits at red.
@@ -75,7 +85,7 @@ Main systems:
 - A job label says what is wrong and what kind of help it needs, never the helper's name. `*word*` highlights a clue.
 - Profile lines are habits. Each leads in one easy step to something seen in that customer's picture, and fits only that one person.
 - As little text as possible while riding. Don't repeat what is already on screen.
-- Money is the icon, then the number: `💵 110`. No "đ" or "k".
+- Money is the icon, then the number: `💵 110`. Write 💵 in the text; the game draws a coin in its place (`ICONS`). No "đ" or "k".
 - No text on obstacles, vehicles or the shipper.
 - One heart drawing for the whole game (`ICONS`).
 - With "reduce motion" on, there are no particles, shaking or swaying. New effects must check `reduce`.

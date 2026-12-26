@@ -18,7 +18,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.d{font-family:"Baloo 2",system-ui,sans-serif;font-
 @media(min-width:600px){#app{border-radius:26px;height:calc(100dvh - 32px)}}
 .scr{position:absolute;inset:0;display:none;flex-direction:column}.scr.on{display:flex}
 .btn{min-height:52px;border-radius:26px;background:var(--or);color:#fff;font:800 19px "Baloo 2",sans-serif;padding:8px 24px}
-.btn:active{transform:translateY(2px)}.btn.line{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.line{background:#fff;color:var(--ink);border:2px solid var(--ink)}
 .btn:disabled{background:#d9d6cf;color:#7b7f88;cursor:default}
 
 #story{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));gap:14px}
@@ -45,11 +45,11 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.d{font-family:"Baloo 2",system-ui,sans-serif;font-
 #home{z-index:2;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
 #home.on~#ride #hud,#home.on~#ride #hint{display:none}
 #htop{width:100%;display:flex;justify-content:space-between;align-items:flex-start}#tale{width:52px;height:52px;border-radius:15px;background:#2a56a4;box-shadow:0 5px 0 #1c2c55;display:grid;place-items:center}#tale svg{width:28px}
-#hmoney{text-align:right}#hcash{display:inline-block;background:#4d79c9;color:#fff;border-radius:20px;box-shadow:0 4px 0 #333f66;padding:3px 16px;font:800 19px/1.4 "Baloo 2"}
+#hmoney{margin-left:auto;padding:8px 10px 0}#gear{width:56px;height:58px;padding:0 0 5px;flex:none;display:grid;place-items:center}#hcash{display:inline-block;background:#4d79c9;color:#fff;border-radius:20px;box-shadow:0 4px 0 #333f66;padding:3px 16px;font:800 19px/1.4 "Baloo 2"}
 #wing{position:relative;width:min(290px,84%);aspect-ratio:290/112;margin-top:8px;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 112' preserveAspectRatio='none'%3E%3Cpath d='M4 20H96Q112 4 145 4T194 20H286L262 88Q260 92 254 92H194Q176 108 145 108T96 92H36Q30 92 28 88Z' fill='%230b78e3' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E");color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #wing b{font:800 34px/1 "Baloo 2";text-shadow:0 3px 0 #103a6b}#wing span{font-weight:700;font-size:14px;margin-top:3px}
 #lv{display:flex;gap:8px;align-items:center;margin-top:10px}#lv button{width:52px;height:54px;border-radius:13px;background:#26365a;color:#fff;border:3px solid #dfe3ea;padding:0}#lv button.on{width:62px;height:64px;background:#2fae3c;border-color:#fff;box-shadow:0 5px 0 #26365a}#lv button:disabled{background:#6a6f7a;border-color:#a9adb6;cursor:default}#lv b{display:block;font:800 22px/1 "Baloo 2"}#lv .on b{font-size:28px}#lv .st{font:700 10px/1 "Be Vietnam Pro"}#lv .st i{font-size:11px;color:#8c95aa}#lv .on .st i{color:#1c6d27}#lv .st i.on{color:#ffd23c}
-#hgap{flex:1}#play{min-width:210px;min-height:66px;border-radius:33px;background:#7fe61c;color:#173a05;border:3px solid #fff;box-shadow:0 6px 0 #3f6d1a;font:800 32px/1 "Baloo 2";padding:6px 30px 2px;animation:puls 1s infinite alternate ease-in-out}#play:active{transform:translateY(3px)}@keyframes puls{to{transform:scale(1.05)}}
+#hgap{flex:1}#play{min-width:210px;min-height:66px;border-radius:33px;background:#7fe61c;color:#173a05;border:3px solid #fff;box-shadow:0 6px 0 #3f6d1a;font:800 32px/1 "Baloo 2";padding:6px 30px 2px;animation:puls 1s infinite alternate ease-in-out}@keyframes puls{to{transform:scale(1.05)}}
 #pay{position:absolute;right:12px;top:calc(272px + env(safe-area-inset-top));width:88px;height:88px;border-radius:16px;border:3px solid #fff;background:#7d828d;color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 0 rgba(32,36,46,.45)}#pay b{display:block;font:800 20px/1.3 "Baloo 2"}#pay.ok{background:var(--or)}#pay[hidden]{display:none}
 #mailb{position:absolute;left:14px;top:calc(272px + env(safe-area-inset-top));width:60px;height:60px;border-radius:15px;background:#2a56a4;box-shadow:0 5px 0 #1c2c55;display:grid;place-items:center}#mailb svg{width:34px}#mailb.new:after{content:"";position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);border:3px solid #fff}
 #ups{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}
@@ -62,7 +62,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.d{font-family:"Baloo 2",system-ui,sans-serif;font-
 .brief{display:flex;flex-direction:column}.brief #omap,.brief .pt{order:1}.brief .tip{margin-top:10px}.brief .ft{order:2}#team{transition:visibility .3s}#team.done{visibility:hidden}#team button{transform-origin:50% 120%;transition:scale .3s cubic-bezier(.3,1.7,.5,1);filter:drop-shadow(0 4px 0 rgba(0,0,0,.28))}#team button:nth-child(2){transition-delay:.05s}#team button:nth-child(3){transition-delay:.1s}#team button:nth-child(4){transition-delay:.15s}#team.done button{scale:0;transition:scale .15s ease-in}.crew .key,.prof .key,#hint .key,#team .key{text-decoration:none;color:#c2410c}#team .key{font-weight:800}
 .crew{border:2px solid #e5dfd3;border-radius:12px;padding:9px 11px;margin:0 0 12px}.crew small{display:block;color:#8a4a12;font-size:12px;font-weight:700}.crew ol,.crew ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.crew ul{margin-bottom:0}.crew li{text-align:center;font-size:12px;line-height:1.2}.crew i{display:block;width:52px;height:52px;margin:0 auto 3px;border-radius:12px;background:#eaf1f8 no-repeat center/84% auto}.crew ul i{border-radius:50%;background-color:#ffe3cf;background-position:center 3px;background-size:62px auto}.crew b{display:block}.crew span{display:block;color:var(--mute)}.crew .off{opacity:.38}.plan #omap{order:0;aspect-ratio:16/15}.legend{margin:6px 0 12px;font-size:13px;line-height:1.45}.legend span{display:block}.legend i{display:inline-block;width:20px;height:7px;border-radius:4px;margin-right:7px;vertical-align:middle}.sheet .legend,#box .legend{padding:0 16px}.crew .ways{margin:0 0 8px;font-size:13px;line-height:1.35}.crew .ways b{display:inline}.crew em{display:inline-block;font:700 11px/1.3 "Be Vietnam Pro";background:var(--sun);border-radius:6px;padding:1px 6px;margin-top:2px}.crew .four{grid-template-columns:repeat(4,1fr)}
 #team{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% - var(--foot,310px) + 20px);grid-auto-flow:column;grid-auto-columns:minmax(0,88px);justify-content:center;gap:5px;touch-action:none}.hascrew #team{display:grid}#count{position:absolute;left:50%;width:min(367px,calc(100% - 20px));transform:translateX(-50%);top:calc(var(--foot,310px) - 14px);height:14px;border-radius:8px;background:#5a2a24;border:3px solid #fffdee;box-shadow:0 2px 0 rgba(0,0,0,.3);overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}#count.on{opacity:1}#count i{display:block;height:100%;background:#ffc21a;transform-origin:left}#count.hot i{background:#e8352c}#home.on~#ride #count{display:none}#home.on~#ride #team{display:none}
-#team button{min-height:78px;padding:4px 1px;border-radius:15px;border:3px solid #fff;background:#26365a;color:#fff;line-height:1.15;touch-action:none}#team button:active{transform:translateY(2px)}#team i{display:block;width:38px;height:38px;margin:0 auto 1px;border-radius:50%;background:#ffe3cf no-repeat center 2px/45px auto}#team b{display:block;font:800 13px/1.1 "Baloo 2"}#team span{display:block;min-height:13px;white-space:nowrap;font-size:10.5px;font-weight:600;color:#c9d4ee}
+#team button{min-height:78px;padding:4px 1px;border-radius:15px;border:3px solid #fff;background:#26365a;color:#fff;line-height:1.15;touch-action:none}#team i{display:block;width:38px;height:38px;margin:0 auto 1px;border-radius:50%;background:#ffe3cf no-repeat center 2px/45px auto}#team b{display:block;font:800 13px/1.1 "Baloo 2"}#team span{display:block;min-height:13px;white-space:nowrap;font-size:10.5px;font-weight:600;color:#c9d4ee}
 #team.call button:not(:disabled){background:#1c78d0;border-color:var(--sun);animation:puls .5s infinite alternate ease-in-out}#team.call span{color:#fff}#team button:disabled{background:#6a6f7a;border-color:#a9adb6;opacity:.7;cursor:default}#team button:disabled i{filter:grayscale(1)}
 .st{white-space:nowrap}.st i{font-style:normal;font-size:14px;color:#cfcabf}.st i.on{color:#f0a500}.big{text-align:center}.big .st i{font-size:38px;line-height:1}
 
@@ -94,7 +94,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.d{font-family:"Baloo 2",system-ui,sans-serif;font-
 .cust{height:150px;display:block;margin:0 auto 6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="ui.css?v=9b81f882">
+<link rel="stylesheet" href="ui.css?v=0e62bfa4">
 </head>
 <body>
 <div id="app">
@@ -104,7 +104,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.d{font-family:"Baloo 2",system-ui,sans-serif;font-
     <div id="feed"></div>
   </section>
   <section id="home" class="scr">
-    <div id="htop"><button id="tale" aria-label="Xem lại cốt truyện"><svg viewBox="0 0 24 24" fill="#fff"><path d="M2 4q6-1 9 2v14q-3-3-9-2zM22 4q-6-1-9 2v14q3-3 9-2z"/></svg></button><div id="hmoney"><span id="hcash"></span></div></div>
+    <div id="htop"><button id="tale" aria-label="Xem lại cốt truyện"><svg viewBox="0 0 24 24" fill="#fff"><path d="M2 4q6-1 9 2v14q-3-3-9-2zM22 4q-6-1-9 2v14q3-3 9-2z"/></svg></button><div id="hmoney"><span id="hcash"></span></div><button id="gear" aria-label="Cài đặt"><i></i></button></div>
     <div id="wing"></div><div id="lv"></div><button id="mailb" aria-label="Hộp thư"><svg viewBox="0 0 24 24" fill="#fff" stroke="#2a56a4" stroke-width="1.8" stroke-linejoin="round"><rect x="1.5" y="4" width="21" height="16" rx="2.5"/><path d="M2.5 6 12 13.5 21.5 6" fill="none"/></svg></button><button id="pay"></button><div id="hgap"></div><button id="play">PLAY</button><div id="ups"></div>
   </section>
   <section id="ride" class="scr">
@@ -115,10 +115,12 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.d{font-family:"Baloo 2",system-ui,sans-serif;font-
     <div id="team"></div>
     <div id="hint"></div>
   </section>
+  <div id="fade" class="on"></div>
   <div class="sheet" id="sheet"><div class="box" id="box"></div></div>
 </div>
-<script src="art.js?v=9617f1b3"></script>
+<script src="art.js?v=17e94a25"></script>
 <script src="data.js?v=cfffe93a"></script>
-<script src="game.js?v=fc6796df"></script>
+<script src="lang.js?v=e01d1245"></script>
+<script src="game.js?v=a0583761"></script>
 </body>
 </html>
