@@ -140,3 +140,7 @@ body{background:#4a2a26}
 #team button{min-height:120px;padding:6px 6px 10px}#team i{width:auto;height:58px;margin:3px 4px 1px;border-radius:0;box-shadow:none;background:no-repeat center top/auto 76px}#team b{opacity:1;font-size:10.5px;white-space:nowrap;margin:0 -5px}#team span{min-height:28px}
 .crew ul i{width:58px;height:66px;border:1px solid transparent;border-radius:0;background:var(--k-sel);background:no-repeat center 5px/auto 76px;border-bottom:2px solid var(--wood)}
 #time.hold span:first-child{color:#ffd23c}#time.hold span:first-child small:after{content:"";display:inline-block;width:3px;height:9px;margin-left:6px;border:solid #ffd23c;border-width:0 3px}
+/* The kit's frames are nine pieces, and hairlines show between them while a button grows and shrinks: the same colour underneath hides them */
+#team.call button:not(:disabled),#ways.pick button,#ways button.on{background:linear-gradient(#fffeec,#fffeec) center/calc(100% - 12px) calc(100% - 14px) no-repeat}
+/* the hand comes from above, so that it covers neither the role nor what they are good at; on the last card from the other side, to stay on the screen */
+#team .hand{left:70%;top:15%;scale:1 -1}#team button:last-child .hand{left:30%;scale:-1 -1}

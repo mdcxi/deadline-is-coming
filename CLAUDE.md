@@ -118,4 +118,4 @@ Everything so far was built on 2026-12-26 by two people working in parallel. In 
 6. The branch merged into `main`. Its last change made helpers appear only near a job, added slow-motion, replaced waiting at a job with a time penalty, and showed the clues at the end of every ride.
 7. Twenty levels: the heart-board levels of `main` first, then the helper levels of the branch, then a mix of both paced like LastZ, with new helpers and street scenes.
 
-Tried and dropped, so don't bring back without asking: helpers who can be used only once, waiting at a job until it clears itself, wooden barrels or crates for the gifts (`crate` is now one blue board on one side of the road), several exhaust trails, flames replacing the exhaust at speed.
+Tried and dropped, so don't bring back without asking: speech bubbles over the ordinary obstacles (tea stools, bread cart, little robots...), helpers who can be used only once, waiting at a job until it clears itself, wooden barrels or crates for the gifts (`crate` is now one blue board on one side of the road), several exhaust trails, flames replacing the exhaust at speed.

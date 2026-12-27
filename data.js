@@ -23,7 +23,7 @@ window.DATA = {
   // crew: the four helpers of the level. meet: the ones who introduce themselves before the first ride of the level (and, if there is room, get a job in it).
   LEVELS: [
     { name: 'Đơn đầu đời', cust: 'curl', note: 'Đường vô nhà cô thẳng băng, vắng xe. Cứ từ từ mà chạy nghe con!', start: 9, time: 180, len: 118, lights: [], turns: 0, pay: 60, life: 10, safe: 1, minus: 1, spots: [[56, 'pow']], boards: [[5, -2]], foes: [[32, 'barrier', 8, 0], [84, 'barrier', 8, -.35]], weather: 'day' },
-    { name: 'Công trình khắp lối', crew: ['curl', 'tank'], meet: ['curl', 'tank'], pick: 11, hurt: 2, cust: 'blond', note: 'Đường thẳng băng mà lắm chuyện. Gặp gì khó thì kêu Bà Tám với Thợ máy phụ nha!', start: 9, time: 60, len: 374, lights: [], turns: 0, pay: 70, life: 27, safe: 1, minus: 1, beats: ['pow', 'job', 'pow', 'job', 'pow'], spots: [[68, 'pow'], [138, 'job'], [208, 'pow'], [278, 'job'], [322, 'pow']], boards: [[-1, 5], [6, -2], [-2, 8]], foes: [[30, 'barrier', 3, -.5], [48, 'barrier', 3, .5], [166, 'barrier', 4, .5], [186, 'barrier', 3, -.5], [234, 'barrier', 4, -.5]], weather: 'day' },
+    { name: 'Công trình khắp lối', crew: ['curl', 'tank'], meet: ['curl', 'tank'], pick: 11, hurt: 2, cust: 'blond', note: 'Đường thẳng băng mà lắm chuyện. Gặp gì khó thì kêu Bà Tám với Thợ máy phụ nha!', start: 9, time: 80, len: 374, lights: [], turns: 0, pay: 70, life: 27, safe: 1, minus: 1, beats: ['pow', 'job', 'pow', 'job', 'pow'], spots: [[68, 'pow'], [138, 'job'], [208, 'pow'], [278, 'job'], [322, 'pow']], boards: [[-1, 5], [6, -2], [-2, 8]], foes: [[30, 'barrier', 3, -.5], [48, 'barrier', 3, .5], [166, 'barrier', 4, .5], [186, 'barrier', 3, -.5], [234, 'barrier', 4, -.5]], weather: 'day' },
     { name: 'Đèn xanh đèn đỏ', crew: ['curl', 'tank'], pick: 10, hurt: 3, cust: 'gym', note: 'Trên đường có cây đèn đỏ đó em. Lấy x2 SPEED là qua kịp đèn xanh!', start: 15, time: 78, len: 440, lights: [126], turns: 0, pay: 80, life: 15, minus: 1, beats: ['pow', 'pow', 'job', 'pow'], spots: [[74, 'pow'], [206, 'pow'], [298, 'job'], [346, 'pow']], boards: [[6, -2], [-3, 8], [10, 4]], foes: [[30, 'cart', 5, -.5], [50, 'barrier', 6, .5], [102, 'stools', 8, -.5], [180, 'barrier', 10, .5], [234, 'cart', 12, .5], [250, 'barrier', 14, -.5], [320, 'horde', 1, .4], [374, 'stools', 10, -.5], [390, 'barrier', 12, .5]], weather: 'dusk' },
     { name: 'Kẻ chen người vượt', crew: ['curl', 'tank', 'non'], meet: ['non'], pick: 9.5, hurt: 4, beats: ['pow', 'pow', 'pow', 'job'], cust: 'non', note: 'Robot đi đầy đường, xe sau thì vọt lên ầm ầm. Ngó trước ngó sau nha!', start: 14, time: 96, len: 622, tank: 860, lights: [256], turns: 3, pay: 90, life: 32, minus: 1, spots: [[72, 'pow'], [200, 'pow'], [380, 'pow'], [544, 'job']], boards: [[8, -3], [-4, 10], [12, 5]], foes: [[30, 'uncle', 6, .5], [48, 'horde', 2, -.3], [84, 'over', 0, 0], [130, 'barrier', 12, -.5], [150, 'horde', 2, .4], [160, 'over', 0, 0], [214, 'over', 0, 0], [240, 'cart', 12, .5], [298, 'over', 0, 0], [334, 'barrier', 15, -.5], [350, 'horde', 1, .2], [394, 'over', 0, 0], [420, 'stools', 16, -.5], [446, 'over', 0, 0], [480, 'barrier', 16, .5], [570, 'barrier', 14, -.5]], weather: 'day' },
     { name: 'Robot Tuyển Dụng', crew: ['tank', 'non', 'gym'], meet: ['gym'], hurt: 5, calm: 1, pick: 9, cust: 'mask', note: 'Hẻm bữa nay lắm chuyện, kêu hàng xóm phụ nha. Cuối hẻm còn con robot tuyển dụng nữa đó!', start: 19, len: 514, tank: 760, lights: [], turns: 3, pay: 110, time: 97, life: 21, minus: 1, beats: ['pow', 'job', 'pow', 'job', 'pow', 'boss'], spots: [[62, 'pow'], [150, 'job'], [212, 'pow'], [330, 'job'], [392, 'pow'], [450, 'boss']], boards: [[7, -3], [-4, 'x2'], [10, 5]], foes: [[30, 'uncle', 6, .5], [84, 'cat', 5, -.5], [180, 'horde', 2, .3], [236, 'barrier', 10, .5], [256, 'over', 0, 0], [360, 'stools', 12, -.5], [414, 'barrier', 14, .5]], boss: 'bossHR', skill: 'wad', hp: 9, hit: 5, mini: 1, mad: .4, weather: 'night' },
@@ -234,18 +234,18 @@ window.DATA = {
   } },
   // req = [lowest, highest] strength number it can carry, half-width on the road (road runs -1..1), drawn width, own forward speed
   KINDS: {
-    bot: { req: [1, 1], sting: 1, w: 0.14, dw: 0.38, v: -1.2, coin: 0, say: ['Tôi viết code miễn phí!', 'Bạn đã bị tối ưu hóa.', 'Tôi không cần ăn trưa.'], bye: ['Lỗi 404!', 'Mất mạng rồi...', 'Hết token!'] },
-    chicken: { req: [1, 3], alive: 1, w: 0.14, dw: 0.38, v: 0, walk: .32, coin: 1, say: ['Cục tác!'], bye: ['Quác!!!'] },
-    cat: { req: [2, 7], alive: 1, w: 0.2, dw: 0.48, v: 0, coin: 2, say: ['Nhìn gì? Đường của trẫm!'], bye: ['Méo! Hỗn với trẫm!'] },
-    stools: { req: [2, 9], w: 0.26, dw: 0.68, v: 0, coin: 2, say: ['Trà đá không em?'], bye: ['Dọn hàng! Dọn hàng!'] },
-    uncle: { req: [3, 9], alive: 1, w: 0.16, dw: 0.44, v: 0, walk: .22, coin: 2, say: ['Dzô! Trăm phần trăm!', 'Anh chưa có xỉn...'], bye: ['Thôi anh về nha!'] },
-    aunties: { req: [6, 16], alive: 1, w: 0.34, dw: 0.86, v: 0, coin: 3, say: ['Hai ba, lắc hông!'], bye: ['Mất cả nhịp!'] },
-    ninja: { req: [4, 14], alive: 1, w: 0.18, dw: 0.45, v: 4, walk: .28, coin: 3, say: ['Xi nhan trái, rẽ phải!', 'Nắng quá không thấy đường!'], bye: ['Ơ cái thằng này!'] },
-    balloon: { req: [4, 14], alive: 1, w: 0.21, dw: 0.5, v: 3.5, coin: 3, say: ['Bóng bay đê!'], bye: ['Bay hết rồi!'] },
-    cart: { req: [5, 16], alive: 1, w: 0.28, dw: 0.72, v: 1, coin: 3, say: ['Bánh mì nóng giòn đây!'], bye: ['Từ từ, đổ xe bánh!'] },
-    tin: { req: [9, 99], w: 0.37, dw: 0.92, v: 3, coin: 4, say: ['Tôn sắc lắm nha!'], bye: ['Rớt tôn rồi!'] },
+    bot: { req: [1, 1], sting: 1, w: 0.14, dw: 0.38, v: -1.2, coin: 0, bye: ['Lỗi 404!', 'Mất mạng rồi...', 'Hết token!'] },
+    chicken: { req: [1, 3], alive: 1, w: 0.14, dw: 0.38, v: 0, walk: .32, coin: 1, bye: ['Quác!!!'] },
+    cat: { req: [2, 7], alive: 1, w: 0.2, dw: 0.48, v: 0, coin: 2, bye: ['Méo! Hỗn với trẫm!'] },
+    stools: { req: [2, 9], w: 0.26, dw: 0.68, v: 0, coin: 2, bye: ['Dọn hàng! Dọn hàng!'] },
+    uncle: { req: [3, 9], alive: 1, w: 0.16, dw: 0.44, v: 0, walk: .22, coin: 2, bye: ['Thôi anh về nha!'] },
+    aunties: { req: [6, 16], alive: 1, w: 0.34, dw: 0.86, v: 0, coin: 3, bye: ['Mất cả nhịp!'] },
+    ninja: { req: [4, 14], alive: 1, w: 0.18, dw: 0.45, v: 4, walk: .28, coin: 3, bye: ['Ơ cái thằng này!'] },
+    balloon: { req: [4, 14], alive: 1, w: 0.21, dw: 0.5, v: 3.5, coin: 3, bye: ['Bay hết rồi!'] },
+    cart: { req: [5, 16], alive: 1, w: 0.28, dw: 0.72, v: 1, coin: 3, bye: ['Từ từ, đổ xe bánh!'] },
+    tin: { req: [9, 99], w: 0.37, dw: 0.92, v: 3, coin: 4, bye: ['Rớt tôn rồi!'] },
     barrier: { req: [7, 99], w: 0.35, dw: 0.88, v: 0, coin: 3, bye: ['Hết kinh phí, nghỉ!'] },
-    buffalo: { req: [10, 99], alive: 1, w: 0.3, dw: 0.78, v: .5, coin: 5, say: ['Bòooo... à không, trâu.'], bye: ['Về ruộng đây!'] },
+    buffalo: { req: [10, 99], alive: 1, w: 0.3, dw: 0.78, v: .5, coin: 5, bye: ['Về ruộng đây!'] },
   },
   OVERTAKE: {
     punk: { req: 5, w: .13, dw: .35, say: ['Tránh ra cho người ta bốc đầu!', 'Xe em không có phanh!', 'Ê, đua không?'] },
