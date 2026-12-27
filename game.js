@@ -338,14 +338,17 @@
   let R = null, cw = 0, ch = 0, dpr = 1;
   const cv = $('cv'), ctx = cv.getContext('2d');
   function resize() { const b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; $('ride').classList.toggle('squat', squat()); if (R && R.state !== 'home') seat(b); }
-  let FOOT = 0; // where the helpers end on screen
+  let FOOT = 0, SLOT = 0; // under the panel at the top, close together while someone is chosen: the time bar, the sign saying what is wrong (from SLOT down), the helpers' cards (at most down to FOOT)
+  const TEXT = () => squat() ? 23 : 27, signH = two => Math.round(TEXT() * (two ? 2.55 : 1.45)); // the sign's letters and its height, with one line or two
   const underHud = () => { const y = Math.max($('hud').getBoundingClientRect().bottom, $('fuel').getBoundingClientRect().bottom) - cv.getBoundingClientRect().top || 165; $('ride').style.setProperty('--hud', y + 'px'); return y; }; // where the map, clock and petrol end; measured again when needed, as they are still empty at first
   const NEAR0 = D.JOB.near; // see seat()
-  function seat(b) { // the helpers stand right above the job they are for: over the houses, never over the job or its label, even one still far off behind a gate
-    view(1); const s = sc(NEAR0 + D.WAY.at), hud = underHud(), foot = hy + (py - hy) * s - .95 * half * s - 26;
-    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + (squat() ? 143 : 153))) + 'px');
+  const posted = () => R && R.ents.length ? jobs().filter(q => !q.id && q.z < D.JOB.see).sort((a, c) => a.z - c.z)[0] : null; // whose sign is up
+  function stack() { const e = posted(), h = e ? signH(aside(e)) + 8 : 0; if (stack.h !== h || stack.at !== SLOT) { stack.h = h; stack.at = SLOT; $('ride').style.setProperty('--cards', SLOT + h + 'px'); } } // the cards right below the sign, whatever its height
+  const under = () => calling() ? SLOT + (stack.h || 0) + (squat() ? 91 : 101) + 26 : 0; // just below the cards: no writing on the street goes higher while they are up
+  function seat(b) { // lays out the stack, then finds how near a job must come to be seen whole below it
+    view(1); const bar = underHud() + 13, card = squat() ? 91 : 101; SLOT = bar + 28; FOOT = SLOT + signH(1) + 8 + card; $('ride').style.setProperty('--bar', bar + 'px'); stack();
     // the helpers appear once the job is close enough to be seen whole below its sign: on a short screen that is nearer. The seconds to choose stay the same, see pace()
-    let z = 10; /* close enough to be seen well */ while (z > 4.5 && hy + (py - hy) * sc(z) - .64 * half * sc(z) < FOOT + (squat() ? 68 : 80)) z -= .25; D.JOB.near = z;
+    let z = 10; /* close enough to be seen well */ while (z > 4.5 && hy + (py - hy) * sc(z) - .64 * half * sc(z) < FOOT + 12) z -= .25; D.JOB.near = z;
     // what a helper says meanwhile goes between the job and the rider's hearts if there is room, else to the very bottom
     const hearts = py - .95 * half, room = hearts - (hy + (py - hy) * sc(z) + 8); $('ride').style.setProperty('--say', (room > 118 ? ch - hearts : 16) + 'px'); view();
   }
@@ -669,7 +672,7 @@
   }
   const gapTo = e => Math.max(0, e.z - (tails(e) ? 2.3 : aside(e) ? .2 : e.t === 'job' ? 1.5 : .1)); // road left until it is reached
   function step(dt) { // the camera steps back while someone has to be chosen, and comes in again more slowly once the job is behind
-    const back = R.state === 'talk' ? null : R.o.crew && R.state === 'ride' && R.ents.some(e => unsolved(e) && e.z < D.JOB.near + 7) ? 1 : 0; if (back != null) R.zoom = clamp((R.zoom || 0) + (back - (R.zoom || 0)) * Math.min(1, dt * (back ? 5 : 2.2)), 0, 1);
+    const back = R.state === 'talk' ? null : R.o.crew && R.state === 'ride' && R.ents.some(e => unsolved(e) && e.z < D.JOB.near + 3) ? 1 : 0; if (back != null) R.zoom = clamp((R.zoom || 0) + (back - (R.zoom || 0)) * Math.min(1, dt * (back ? 5 : 3.5)), 0, 1);
   }
   function pace(dt) { // each choice gets JOB.pick real seconds: time runs just slowly enough for the impact to come when they are up. The bar under the helpers shows them
     const e = R.state === 'ride' && R.o.crew ? threat() : null, box = $('count'); box.classList.toggle('on', !!e); if (!e) { R.tempo += (1 - R.tempo) * Math.min(1, dt * 7); return; }
@@ -1101,7 +1104,7 @@
   function team() {
     const o = R.o, box = $('team'); $('ride').classList.toggle('hascrew', !!o.crew && R.state !== 'home'); if (!o.crew) return;
     const all = squad(), key = o.id + all.length + set.lang; if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = all.map(id => `<button data-id="${id}" aria-label="${tr`Giao việc cho ${D.CREW[id].n}: ${D.CREW[id].skill.replace(/\*/g, '')}`}"><i style="background-image:url(&quot;${A.url(A.src['c_' + id]).replace(/'/g, '%27')}&quot;)"></i><b>${D.CREW[id].n}</b><span></span></button>`).join(''); }
-    const call = !!waiting(); box.classList.toggle('call', call); box.classList.toggle('done', !calling()); // out of the way until something is close
+    stack(); const call = !!waiting(); box.classList.toggle('call', call); box.classList.toggle('done', !calling()); // out of the way until something is close
     for (const b of box.children) { const id = b.dataset.id, t = R.used[id] === Infinity ? '' : away(id) ? sits(id) : call ? D.CREW[id].skill : ''; b.disabled = away(id); if (b.dataset.t !== t) { b.dataset.t = t; b.lastElementChild.innerHTML = clue(t); } } // what they are good at only shows when someone is needed
   }
   $('team').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) assign(b.dataset.id); });
@@ -1359,7 +1362,7 @@
     tops = []; list.sort((a, b) => b.z - a.z).forEach(q => { if (q.z > -3.6) q.f(); }); tops.forEach(f => f());
     if (dark > 0) { const a = 1 - Math.abs(2 * dark - 1); if (a > 0) { ctx.fillStyle = `rgba(16,18,28,${a})`; ctx.fillRect(-9, 0, cw + 18, ch); } }
     // destination pin on the horizon
-    const far = 1 - 4 * (R.zoom || 0); // gone while a helper is chosen: its distance would seem to belong to the time bar in front of it
+    const far = clamp(1.25 - 2 * (R.zoom || 0), 0, 1); // gone while a helper is chosen: its distance would seem to belong to the time bar in front of it
     if (!R.end && R.state !== 'home' && !inside && far > 0) { ctx.save(); ctx.globalAlpha = far; const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = GOAL; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); ctx.restore(); }
     if (R.state !== 'home') drawPx(); SX = SY = 0; // everything below belongs to the rider
     for (const f of R.fx) if (f.loot && f.a < .6) { // what was inside flies over to the rider
@@ -1408,12 +1411,12 @@
       ctx.fillStyle = D.ROADS[q.type].c; ctx.strokeStyle = on ? '#ffd23c' : '#fff'; ctx.lineWidth = Math.max(1.5, (on ? 8 : 4) * a[2]); ctx.beginPath(); ctx.roundRect(a[0], b[1], w, h, h * .15); ctx.fill(); ctx.stroke();
       const cx = a[0] + w / 2, cy = b[1] + h / 2, r = h * .3; ctx.save(); ctx.translate(cx, cy); ctx.rotate((i - 1) * Math.PI / 2); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * .9, r * .05); ctx.lineTo(r * .35, r * .05); ctx.lineTo(r * .35, r); ctx.lineTo(-r * .35, r); ctx.lineTo(-r * .35, r * .05); ctx.lineTo(-r * .9, r * .05); ctx.closePath(); ctx.fill(); ctx.restore();
       if (e.only != null) { const z = 22; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; tops.push(() => plate(D.ROADS[q.type].n, cx, a[1] + z * 1.3, z)); }
-      else if (shut && !e.id) { const z = clamp(40 * a[2], 15, 21), p = P((x0 + x1) / 2, .5, e.z), t = (on ? '▶ ' : '') + wording(D.LOCKS[e.lock], R.o, e.lock); ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const m = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], m, cw - m), p[1], z, on ? '#ffe08a' : '#fff')); }
+      else if (shut && !e.id) { const z = clamp(40 * a[2], 15, 21), p = P((x0 + x1) / 2, .5, e.z), t = (on ? '▶ ' : '') + wording(D.LOCKS[e.lock], R.o, e.lock); ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const m = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], m, cw - m), Math.max(p[1], under()), z, on ? '#ffe08a' : '#fff')); }
     });
   }
   function pump(e) { // the petrol station at the edge of the road
     const s = e.side, on = waiting() === e; if (e.z < -3) return; strip(s > 0 ? .98 : -1.5, s > 0 ? 1.5 : -.98, Math.max(-3.6, e.z - 1.2), e.z + 1.4, on ? '#ffcf33' : '#b9c0cc'); sprite('pump', s * 1.24, e.z, seen(.42, e.z), { rot: e.open || reduce ? 0 : Math.sin(R.t * 20) * .02 });
-    if (e.past || e.id) return; const p = P(s * 1.1, .95, e.z), z = clamp(44 * p[2], 16, 23), t = e.open ? tr`Đầy bình!` : `${on ? '▶ ' : ''}${D.PUMP.n}`; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const h = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], h, cw - h), p[1], z, e.open ? '#8dffb0' : on ? '#ffe08a' : '#fff'));
+    if (e.past || e.id) return; const p = P(s * 1.1, .95, e.z), z = clamp(44 * p[2], 16, 23), t = e.open ? tr`Đầy bình!` : `${on ? '▶ ' : ''}${D.PUMP.n}`; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const h = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], h, cw - h), Math.max(p[1], under()), z, e.open ? '#8dffb0' : on ? '#ffe08a' : '#fff'));
   }
   function fork(e) { // the entrance at the edge of the road, and for an overpass the whole deck
     const w = D.WAYS[e.k], hot = !e.past && e.open && faces(e), s = e.side, box = (x0, x1, y0, y1, z, c) => quad(P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z), c);
@@ -1438,7 +1441,7 @@
       for (let i = 0; i < n; i++) { const a = -.33 + i * .11, col = i % 2 ? '#fff' : '#e8352c'; if (e.open) box(c - s * .36, c - s * .3, .4 + i * .09, .49 + i * .09, e.z, col); else box(c + s * a, c + s * (a + .11), .24, .34, e.z, col); }
       if (L.img && !e.open) sprite(L.img, c, e.z - .2, seen(.42, e.z));
     }
-    const p = P(s * EDGE, e.k === 'up' ? .2 : .8, e.z + 3), z = clamp(44 * p[2], 17, 25), aim = waiting() === e, t = e.open ? w.sign + (hot ? ' ✓' : '') : e.id ? '' : `${aim ? '▶ ' : ''}${w.arrow} ${w.n}: ${wording(D.LOCKS[e.lock], R.o, e.lock)}`; if (!t) return; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const h = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], h, cw - h), p[1], z, e.open ? '#8dffb0' : aim ? '#ffe08a' : '#fff'));
+    const p = P(s * EDGE, e.k === 'up' ? .2 : .8, e.z + 3), z = clamp(44 * p[2], 17, 25), aim = waiting() === e, t = e.open ? w.sign + (hot ? ' ✓' : '') : e.id ? '' : `${aim ? '▶ ' : ''}${w.arrow} ${w.n}: ${wording(D.LOCKS[e.lock], R.o, e.lock)}`; if (!t) return; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const h = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], h, cw - h), Math.max(p[1], under()), z, e.open ? '#8dffb0' : aim ? '#ffe08a' : '#fff'));
   }
   // Strength reads the same everywhere: a heart and a number, over the rider and over every obstacle.
   function lives() { const p = P(R.x, .62, 0); return [R.pow, p[0], p[1] - 3, 32]; } // the rider's own hearts, just clear of the helmet
@@ -1538,8 +1541,8 @@
       if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .15, e.z + .35, stopLine()); if (fenced(e)) for (const x of [-.7, .7]) sprite('barrier', x, e.z, seen(.5, e.z)); if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
       if (j.fume && !e.done) spread(e).forEach((x, i) => fume(x, e.z + (i % 2 ? .35 : 0), i));
       if (e.done || e.skip) return; if (!e.id && !aside(e) && !(e.top && duo) && e.z > 0) { const f = P(0, 0, Math.max(.3, e.z - .8)), fz = clamp(48 * f[2], 18, 30), n = !e.mate ? harder(R.o.hurt || D.JOB.hurt) : harder(D.JOB.hurt2) * (duo && !e.mate.done ? 2 : 1); const y = Math.min(f[1] + fz * 1.05, lives()[2] - fz * 1.45); tops.push(() => power(n, f[0], y, fz)); /* on the road in front, or a little over the job itself when the rider's own hearts are close: the two never touch */ }
-      const p = P(0, e.mate ? 1.2 : e.thin ? .95 : Math.max(.55, tall(e) + .05), e.z), s = clamp(48 * p[2], 18, squat() ? 23 : 27) * (e.mate ? .82 : 1), under = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : aside(e) ? s * 1.75 : duo ? 0 : s * .55), calling() ? FOOT + s * (under ? 2.7 : 1.25) : 0), t = e.id ? '' : wording(j, R.o); // what is wrong, until someone takes it. A second line with what it gives: a bonus, not in the way
-      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, '#fffdee', aside(e) && `Bonus: +${D.JOB.heart} ❤️, +${Math.round(sip() * 100)}%⛽`)); }
+      const p = P(0, e.mate ? 1.2 : e.thin ? .95 : Math.max(.55, tall(e) + .05), e.z), into = posted() === e && calling() ? smooth(Math.min(1, (R.zoom || 0) * 1.25)) : 0, s = lerp(clamp(48 * p[2], 18, TEXT()), TEXT(), into), y = lerp(p[1] - (aside(e) ? s * 1.75 : s * .55), SLOT + s * .98, into), t = e.id ? '' : wording(j, R.o); // what is wrong, until someone takes it. A second line with what it gives: a bonus, not in the way
+      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, lerp(p[0], cw / 2, into), y, s, '#fffdee', aside(e) && `Bonus: +${D.JOB.heart} ❤️, +${Math.round(sip() * 100)}%⛽`)); }
     }
     else if (e.t === 'wall') { strip(-1.06, 1.06, e.z - .15, e.z + .35, stopLine()); [-.66, 0, .66].forEach((x, i) => sprite(e.k, x, e.z, .7, { flash: e.f > 0, rot: Math.sin(R.t * 5 + i) * .025 })); if (e.f > 0) e.f -= STEP; const p = P(0, .55, e.z); power(e.need, p[0], p[1], clamp(64 * p[2], 24, 50)); }
     else if (e.t === 'gate' || e.t === 'pow' || e.t === 'crate') e.g.forEach((q, i) => {
