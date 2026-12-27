@@ -1,4 +1,4 @@
-# Deadline is coming
+# Shipperman: Never Late
 
 A portrait-screen browser game in Vietnamese. An IT graduate who lost out to AI rides delivery orders to pay the rent, and sends out CVs at night. Twenty levels, each one day: one order on levels 1 to 15, two or three on one ride on 16 to 20. A clean run through all of them takes about an hour.
 
@@ -23,7 +23,8 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 | `index.html` | Page structure (screens `story`, `phone`, `home`, `ride`, plus one `sheet` for dialogs) and the base CSS |
 | `ui.css` | The wood-and-cream look, loaded after the base CSS and overriding it. Images are embedded as `--k-*` variables. They come from the "Cozy UI Pack" by dobo_ui and must not be reused outside this game |
 | `data.js` | `window.DATA`: levels, jobs, helpers, obstacles, all tuning numbers and most of the text |
-| `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` the story panels, `HAND` the pointing hand |
+| `comic.js` | `window.COMIC(tr)`: the opening story as comic pages (panels, drawings, what is said) and the shipper's portrait. How pages come in and are typed is `story` in `game.js` |
+| `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `HAND` the pointing hand |
 | `lang.js` | `window.LANG`: the English for every text, looked up by the Vietnamese one. `set` rewrites the texts in `DATA` and `ART` in place, `tr` translates the ones in `game.js` |
 | `game.js` | Everything else: save, sound, screens, maps, rules, 3D road and drawing |
 
@@ -38,6 +39,8 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 ## How the game runs (`game.js`)
 
 **Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. There is no rent to pay: the user had it taken out (it changed nothing in the game), and only the opening story, a few letters and the boss of level 20 still speak of it.
+
+**First play (the user's order):** loading screen → `story` (comic, then the shipper's picture with a note) → the app → level 1. After level 1 the hand points at an upgrade and then at Play, after level 2 only at an upgrade (`coach`). Every later visit: loading screen → `home`. The loading screen is whole in `index.html` (`#load`, `window.LOAD(percent)`), so that it shows before the other files are there; the end of `game.js` takes it away. The repository and the save key keep the old name "deadline".
 
 **State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `talk` (someone is introducing themselves), `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
 

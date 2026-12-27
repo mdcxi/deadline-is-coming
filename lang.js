@@ -490,7 +490,6 @@
     'Đứng gần là nghe *mùi khói thuốc* liền!': 'Stand close and you smell *the smoke*!',
     'Có bao nhiêu tiền là mua *vàng* đeo hết!': 'Every coin goes into *gold* to wear!',
     ' phút': ' min',
-    'Tiếp': 'Next',
     'Chạm để chơi': 'Tap to play',
     'Số {0} {1}': '{0} {1}',
     'Hồ sơ khách': 'Customer profile',
@@ -594,13 +593,32 @@
     'Hộp thư': 'Mailbox',
     'Tạm dừng': 'Paused',
     'Đóng': 'Close',
-    'Hộp thư, 23:58': 'Mailbox, 23:58',
-    'Ngủ, mai chạy level {0}': 'Sleep. Level {0} tomorrow',
+    'Hộp thư mới': 'New mail',
+    '{0} đã phản hồi': '{0} replied',
     'tim': 'heart',
     'xăng': 'petrol',
     'tiền': 'money',
     'khiên': 'shield',
-    'Mở app Giao Lẹ': 'Open the Giao Lẹ app',
+    // the opening story, see comic.js
+    'LỄ TỐT NGHIỆP': 'GRADUATION',
+    'I.T': 'I.T.',
+    'xuất sắc': 'of the month',
+    'Đã gửi 200 CV': '200 CVs sent',
+    'ngày nữa': 'days left',
+    'MÌ': 'RAMEN',
+    'Bạn': 'You',
+    'TUYỂN SHIPPER': 'RIDERS WANTED',
+    'Giao Lẹ': 'Giao Lẹ',
+    'Ra trường! Tương lai rực rỡ đang chờ...': 'Graduated! A bright future awaits...',
+    'Vị trí này có AI làm rồi em.': 'AI already does this job, kid.',
+    'Tôi không ăn trưa!': 'I don\'t eat lunch!',
+    'Thôi xin thực tập vậy...': 'Fine, an internship then...',
+    'THỰC TẬP SINH FULLSTACK': 'FULL-STACK INTERN',
+    'Ứng tuyển': 'Apply',
+    '• Viết code, sửa ống nước, sửa điều hòa, nấu cơm\n• Kinh nghiệm: 10 năm\n• Lương: 0 đồng': '• Write code, fix pipes, fix the A/C, cook lunch\n• Experience: 10 years\n• Salary: $0',
+    'Có cần tiền không con?': 'Need any money, dear?',
+    'Ngày chạy ship, đêm gửi CV. Đi làm thôi!': 'Deliveries by day, CVs by night. Let\'s go to work!',
+    'Đến lúc bắt đầu công việc mới để trang trải cuộc sống thôi!': 'Time to start a new job and pay the bills!',
     'Bỏ qua': 'Skip',
     'Về màn hình chính': 'Back to the home screen',
     'Xem lại cốt truyện': 'Watch the story again',
@@ -628,12 +646,6 @@
     'Loại 0,003s': 'Out in 0.003s',
     'CV lỗi': 'CV error',
     'Hát Rờ tuyển dụng': 'HR is hiring',
-    'Ra trường! Bằng Cử nhân IT, bốn năm thức đêm sửa bug. Tương lai rực rỡ đang chờ...': 'Graduation! An IT degree and four years of late-night bug fixing. A bright future awaits...',
-    'Công ty đầu tiên trả lời: “Vị trí của em có AI làm rồi. Nó không ăn trưa, cũng không xin nghỉ ốm.”': 'First company replied: “An AI already has your position. It doesn\'t eat lunch and never calls in sick.”',
-    'Thôi xin thực tập vậy. Họ cần fullstack: từ viết code tới sửa ống nước, sửa điều hòa. Lương: 0 đồng.': 'Fine, an internship then. They want fullstack: code, plumbing and air conditioners. Salary: zero.',
-    'Trong khi đó, tiền trọ thì không thực tập. Còn 5 ngày.': 'Meanwhile, the rent is no intern. 5 days left.',
-    'Mẹ gọi hỏi có cần tiền không. Mình không muốn nhà phải lo thêm.': 'Mum called to ask if I need money. I don\'t want them to worry.',
-    'Thế là: ngày chạy ship, đêm gửi CV. Mở app Giao Lẹ lên, đi làm thôi!': 'So: deliveries by day, CVs by night. Open the Giao Lẹ app, time to work!',
     'Trà sữa Trân Châu Lậu': 'Pirate Pearl Milk Tea',
     'Bún bò Dì Ghẻ': 'Stepmother\'s Beef Noodles',
     'Cơm tấm Sà Bì': 'Pork Skin Rice House',
@@ -1211,7 +1223,7 @@
   const A = window.ART, spots = [], pics = []; // every Vietnamese text in DATA and ART: [object, key, text]
   const walk = o => { for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (EN[v]) spots.push([o, k, v]); } else if (v && typeof v === 'object') walk(v); } };
   walk(window.DATA); A.CUST.forEach(c => ['n', 'd'].forEach(k => { if (EN[c[k]]) spots.push([c, k, c[k]]); }));
-  [A.src, A.story].forEach(o => { for (const k in o) if (/>([^<>]+)<\/text>/.test(o[k])) pics.push([o, k, o[k]]); });
+  [A.src].forEach(o => { for (const k in o) if (/>([^<>]+)<\/text>/.test(o[k])) pics.push([o, k, o[k]]); });
   let en = false;
   const swap = v => en && EN[v] || v;
   window.LANG = {

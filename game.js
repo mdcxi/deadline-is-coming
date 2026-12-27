@@ -87,17 +87,32 @@
   function sheet(html) { $('box').innerHTML = icons(html); $('sheet').classList.add('on'); $('box').scrollTop = 0; }
   const hideSheet = () => $('sheet').classList.remove('on');
 
-  // The opening story, picture by picture.
   document.documentElement.style.setProperty('--k-coin', `url(${A.src.coin})`); document.documentElement.style.setProperty('--hand', `url(${A.HAND})`);
-  let page = 0; const lastPage = () => D.STORY.length - 1, told = () => { save.story = 1; persist(); phone(); };
-  function story(i) {
-    page = i; R = null; hideSheet(); show('story');
-    $('dots').innerHTML = D.STORY.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
-    $('pic').innerHTML = `<img alt="" src="${A.url(A.story[i])}">`; $('cap').innerHTML = icons(D.STORY[i]); $('next').textContent = i === lastPage() ? tr`Mở app Giao Lẹ` : tr`Tiếp`;
+  // The opening story, a comic (comic.js): the panels of a page come in one after another and what is said is typed. A tap completes the page, the next one turns it; it also turns by itself.
+  let tale = 0, hurry = 0, wake = null; // tale = the page being shown (anything older stops), hurry = the player tapped: no more waiting on this page
+  const nap = ms => new Promise(r => { if (hurry) return r(); const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; });
+  const told = () => { tale++; save.story = 1; persist(); phone(); }, tick = () => { if (ac && ac.state === 'running') beep(640 + Math.random() * 90, .025, 'triangle', .012); };
+  async function story(n = 0) {
+    const me = ++tale, C = window.COMIC(tr), page = C.pages[n], box = $('strip'); hurry = reduce; wake = null; R = null; hideSheet(); show('story'); $('story').classList.remove('wait'); box.classList.toggle('end', !page);
+    if (!page) { // the shipper's picture and a note: time to work
+      box.innerHTML = `<i>${C.rider}<b>${tr`Bạn`}</b></i><div><p>${tr`Đến lúc bắt đầu công việc mới để trang trải cuộc sống thôi!`}</p></div>`; await nap(700); if (me === tale) $('story').classList.add('wait'); hurry = 1; return;
+    }
+    const at = (x, y, w, h) => `left:${x / 3.6}%;top:${y / 4}%;width:${w / 3.6}%${h ? `;height:${h / 4}%` : ''}`;
+    box.innerHTML = page.map((q, i) => { const line = q.cut || `2,2 ${q.w - 2},2 ${q.w - 2},${q.h - 2} 2,${q.h - 2}`; return `<div class="pn ${q.by}" style="${at(q.x, q.y, q.w, q.h)}"><svg viewBox="0 0 ${q.w} ${q.h}" aria-hidden="true"><clipPath id="pn${i}"><polygon points="${line}"/></clipPath><g clip-path="url(#pn${i})" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${q.art}</g><polygon points="${line}" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/></svg></div>`; }).join('')
+      + page.map((q, i) => (q.say || []).map(s => `<div class="sy ${s[0]}" data-of="${i}" style="${at(s[1], s[2], s[3])}"><p><span></span><s>${s[4]}</s>${s[5] ? `<i style="--t:${s[5].tail}%"></i>` : ''}</p></div>`).join('')).join('');
+    const pns = [...box.querySelectorAll('.pn')], says = [...box.querySelectorAll('.sy')]; let read = 0; await nap(120);
+    for (const [i, pn] of pns.entries()) {
+      if (me !== tale) return; pn.classList.add('in'); await nap(480);
+      for (const s of says.filter(q => +q.dataset.of === i)) {
+        if (me !== tale) return; s.classList.add('in'); const on = s.querySelector('span'), off = s.querySelector('s'), all = off.textContent; read += all.length;
+        for (let k = 1; k <= all.length; k++) { if (hurry) k = all.length; on.textContent = all.slice(0, k); off.textContent = all.slice(k); if (!hurry && k % 2 && all[k - 1] > ' ') tick(); await nap(/[.!?\n]/.test(all[k - 1]) ? 150 : 26); if (me !== tale) return; } // what is still to come already takes its room, so no line jumps
+        await nap(320);
+      }
+    }
+    if (me !== tale) return; hurry = 0; $('story').classList.add('wait'); await new Promise(r => { const t = reduce ? 0 : setTimeout(r, 2200 + read * 14); wake = () => { clearTimeout(t); r(); }; });
+    if (me === tale) story(n + 1);
   }
-  $('next').onclick = () => { page < lastPage() ? story(page + 1) : cut(told); };
-  $('pic').onclick = () => $('next').click();
-  $('skip').onclick = () => cut(told);
+  $('story').onclick = e => { if (e.target.closest('#skip')) return cut(told); if ($('strip').classList.contains('end')) { if (hurry) cut(told); return; } const go = wake; if (!$('story').classList.contains('wait')) hurry = 1; if (go) go(); };
 
   // ---------- orders ----------
   function route(r, corners) { // north-up polyline on a unit map, shop -> customer
@@ -1286,11 +1301,11 @@
     [R.o, ...R.legs].forEach(reword); R.state = 'ride'; R.bubbles = []; R.offer = null; $('memo').classList.remove('on'); hush(); if (R.asked) hint(wanted(R.o), 12); hudAt = 0; hud();
   }
   const FIXED = [...document.querySelectorAll('[aria-label]')].map(q => [q, q.getAttribute('aria-label')]); // texts written in index.html
-  function speak() { window.LANG.set(set.lang); FIXED.forEach(([q, v]) => q.setAttribute('aria-label', tr(v))); $('skip').textContent = tr`Bỏ qua`; }
+  function speak() { window.LANG.set(set.lang); FIXED.forEach(([q, v]) => q.setAttribute('aria-label', tr(v))); $('skip').textContent = tr`Bỏ qua`; $('next').textContent = tr`Chạm để tiếp tục`; }
   speak();
   function night(n) { // a job reply after every new level
     const m = D.MAIL[n - 1], end = n >= LAST;
-    sheet(`<div class="bh"><span>${tr`Hộp thư, 23:58`}</span></div><div class="in"><h2>${m[0]}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">${end ? tr`Về nhà` : tr`Ngủ, mai chạy level ${n + 1}`}</button></div>`);
+    sheet(`<div class="bh"><span>${tr`Hộp thư mới`}</span></div><div class="in"><h2>${tr`${`<span style="display:block">${m[0]}</span>`} đã phản hồi`}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">OKAY</button></div>`);
     $('ok').onclick = () => cut(() => home(n + 1));
   }
 
@@ -1704,7 +1719,9 @@
   }
   if (/[?&]u=/.test(location.search)) { const u = new URLSearchParams(location.search); u.delete('u'); history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '')); }
   document.addEventListener('visibilitychange', lookUp); setInterval(lookUp, 5e3); lookUp();
-  requestAnimationFrame(() => $('fade').classList.remove('on')); // the page opens out of black
+  // The loading screen (in index.html, so that it is there before anything else) stays until the pictures and letters are in. A new player then goes: story, the app, level 1; everyone else goes home.
+  { const pics = Object.values(A.img), wait = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const one = q => new Promise(r => { if (q.complete) r(); else { q.addEventListener('load', r); q.addEventListener('error', r); } }).then(() => window.LOAD(60 + 40 * ++n / pics.length));
+    Promise.all([wait(reduce ? 300 : 1500), Promise.race([wait(6000), Promise.all([document.fonts && document.fonts.ready, ...pics.map(one)])])]).then(() => { window.LOAD(100); return wait(350); }).then(() => cut(() => { $('load').remove(); if (!save.story && !TRY) story(); })); }
   if (TRY) { save.story = 1; save.level = Math.max(save.level, Math.min(TRY, LAST)); home(TRY); phone(TRY); } else home();
   requestAnimationFrame(frame);
 }

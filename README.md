@@ -1,4 +1,4 @@
-# Deadline is coming
+# Shipperman: Never Late
 
 Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, chuyển sang chạy ship để đóng tiền trọ, tối về gửi CV.
 
@@ -82,6 +82,6 @@ Hình shipper là ảnh PNG nhúng trong `art.js` (`HERO`); áo mưa, nón lá, 
 Bàn tay hướng dẫn là bàn tay cổ áo xanh dương theo UI Kit (không dùng bàn tay trắng của LastZ), nằm ở `HAND` trong `art.js`; mọi hướng dẫn trong game đều dùng bàn tay này. Người nói trong hướng dẫn level 1 là mèo đen (`src.guide`).
 
 
-Web thuần, không cần build: `index.html`, `art.js` (hình vẽ SVG), `data.js` (nội dung, thông số), `lang.js` (bản tiếng Anh), `game.js` (luật chơi, vẽ đường, giao diện).
+Web thuần, không cần build: `index.html`, `art.js` (hình vẽ SVG), `data.js` (nội dung, thông số), `lang.js` (bản tiếng Anh), `comic.js` (truyện tranh mở đầu), `game.js` (luật chơi, vẽ đường, giao diện).
 
 Trước khi commit nhớ chạy `./stamp.sh`: gắn mã phiên bản cho các file `.js` để trình duyệt không dùng lẫn file cũ và mới.

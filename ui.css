@@ -15,7 +15,28 @@ body{background:#4a2a26}
 .bh,#ph{background:var(--wood);color:var(--ink);box-shadow:inset 0 -5px 0 #c97f61}.bh{margin:0;border-radius:7px 7px 0 0;padding:10px 14px 13px}
 #ph{padding-bottom:14px;border-bottom:4px solid var(--woodd)}#back svg{stroke:var(--ink)}
 #big{border-radius:7px 7px 0 0}.tip{background:#f9e3cd}.kv.t{border-color:var(--wood)}
-#story{background:#5a2a24}#dots i{background:#8d5547}#skip{color:#f3dcc4}#pic{border:5px solid var(--wood)}
+/* the opening story: comic pages of 360 x 400 on paper (comic.js), everything placed in % of the sheet and written in cqw, so that it grows with it */
+#story{background:#fff8ec;padding:calc(12px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));align-items:center;cursor:pointer}
+#story header{align-self:stretch;display:flex;justify-content:flex-end}#skip{min-height:46px;font-size:17px;padding:3px 20px 8px}
+#strip{position:relative;margin:auto;width:min(100%,(100dvh - 150px)*.9);aspect-ratio:9/10;container-type:inline-size}
+#next{min-height:44px;padding:0 20px;font:800 19px "Baloo 2",sans-serif;color:var(--woodd);opacity:0;transition:opacity .2s}#story.wait #next{opacity:1;animation:calm 1.4s infinite ease-in-out}@keyframes calm{50%{opacity:.45}}
+.pn{position:absolute;opacity:0}.pn svg{display:block;width:100%;height:100%}.pn.in{opacity:1;animation:.42s cubic-bezier(.2,.8,.3,1.12) backwards}.pn.left{animation-name:pnl}.pn.right{animation-name:pnr}.pn.up{animation-name:pnu}.pn.zoom{animation-name:pnz}
+@keyframes pnl{from{opacity:0;transform:translateX(-70%)}}@keyframes pnr{from{opacity:0;transform:translateX(70%)}}@keyframes pnu{from{opacity:0;transform:translateY(45%)}}@keyframes pnz{from{opacity:0;transform:translateY(20%) scale(1.5)}}
+.sy{position:absolute;text-align:center;opacity:0}.sy.in{opacity:1;animation:syin .22s ease-out}@keyframes syin{from{opacity:0;transform:scale(.7)}}
+.sy p{position:relative;display:inline-block;padding:1cqw 2.9cqw .8cqw;border:.85cqw solid #35151a;border-radius:4.4cqw;background:#fff;color:#35151a;font:800 3.75cqw/1.17 "Baloo 2",sans-serif;text-wrap:balance}.sy s{visibility:hidden;text-decoration:none}
+.sy.tell p{border-radius:1.4cqw;background:#ffe9a8}
+.sy i{position:absolute;top:calc(100% - .95cqw);left:var(--t);width:4.4cqw;height:4cqw;margin-left:-2.2cqw;background:#35151a;clip-path:polygon(0 0,100% 0,30% 100%)}.sy i:after{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(22% 0,78% 0,37% 70%)}
+.sy.think i{top:calc(100% + .5cqw);width:2.6cqw;height:2.2cqw;border:.6cqw solid #35151a;border-radius:50%;background:#fff;clip-path:none}.sy.think i:after{inset:auto;left:-1.6cqw;top:2.4cqw;width:1.5cqw;height:1.3cqw;border:.5cqw solid #35151a;border-radius:50%;clip-path:none}
+.sy.jd p{display:block;padding:0;border:0;background:none;text-align:left;white-space:pre-line;text-wrap:wrap;font-size:4.05cqw;line-height:1.3}
+#strip g[class]{transform-box:fill-box;transform-origin:50% 50%}
+.a-nod{animation:nod 2.6s infinite ease-in-out}.a-bob{animation:bob 2s infinite ease-in-out}.a-toss{animation:toss 1.6s infinite ease-in-out}.a-wave{animation:wave 1.5s infinite ease-in-out}.a-ride{animation:bob .5s infinite ease-in-out}.a-shake{animation:wave .5s infinite ease-in-out}.a-pop{animation:popp 1.1s infinite ease-in-out}.a-steam{animation:steam 1.8s infinite linear}.a-drop{animation:drop 1.7s infinite ease-in}.a-lines{animation:lines .45s infinite linear}
+#strip .a-blink{animation:blink 3.4s infinite}#strip .a-swing{animation:swing 3s infinite ease-in-out;transform-origin:50% 0}
+@keyframes nod{50%{transform:translateY(2px) rotate(1.2deg)}}@keyframes bob{50%{transform:translateY(-3px)}}@keyframes toss{50%{transform:translateY(-14px) rotate(18deg)}}@keyframes wave{0%,to{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}@keyframes popp{50%{transform:scale(1.14)}}@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}to{opacity:0;transform:translateY(-7px)}}@keyframes drop{0%,30%{opacity:0;transform:none}45%{opacity:1}to{opacity:0;transform:translateY(12px)}}@keyframes lines{from{opacity:0;transform:scale(.9)}50%{opacity:1}to{opacity:0;transform:scale(1.12)}}@keyframes blink{0%,94%,to{transform:none}97%{transform:scaleY(.1)}}@keyframes swing{0%,to{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+/* its last picture: the shipper in the kit's frame, over a note. Then the app opens */
+#story:has(#strip.end){background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,.2) 0 12deg,transparent 12deg 24deg),radial-gradient(circle at 50% 46%,#ffe08f,#f0a05a 75%)}#story:has(#strip.end) #next{color:var(--ink)}
+#strip.end{display:flex;flex-direction:column;align-items:center;justify-content:center}#strip.end i{position:relative;z-index:1;width:46cqw;border:1px solid transparent;border-image:var(--k-sel) 40 34 44 fill/25px 22px 29px;padding:16px 18px 9px;font-style:normal;text-align:center;animation:pnu .45s cubic-bezier(.2,.8,.3,1.12) backwards}#strip.end svg{display:block;width:100%}#strip.end b{font:800 21px/30px "Baloo 2";color:var(--woodd)}
+#strip.end div{width:92cqw;margin-top:-16px;min-height:32cqw;display:grid;place-items:center;padding:26px 30px 20px;background:var(--k-note) center/100% 100% no-repeat;animation:pnu .45s .25s cubic-bezier(.2,.8,.3,1.12) backwards}#strip.end p{font:600 19px/1.35 Niramit,"Be Vietnam Pro",sans-serif;text-align:center;text-wrap:balance;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#story *,#load *{animation:none!important}}
 .sheet{background:rgba(58,24,18,.6)}
 /* home */
 #tale,#mailb,#lv button{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--k-wood) 40 40 50 fill/14px 14px 18px}
