@@ -589,6 +589,7 @@
     if (R.o.time + R.extra - R.clk < D.HURRY && (R.sweat = (R.sweat || 0) - dt) <= 0) { R.sweat = .32; for (const s of [-1, 1]) puff(R.x + s * .15, .5, 0, 1, { s: 'drop', me: 1, c: ['#a8dcff'], v: .15, dx: s * .5, up: .8, g: 2.6, life: .5, r: .035 }); } // sweating over the deadline
   }
   const fumes = (n, r) => puff(R.x, .14, 0, n, { s: 'dust', me: 1, thick: 1, c: ['#f0f3f8', '#dde2ea', '#c3c9d4'], w: .7, v: .55, up: .75, g: .3, life: 1.1, r }); // thick smoke all round the rider: a crash, the wrong person
+  const twinkle = () => { for (const y of [.12, .3, .48, .62]) puff(R.x, y, 0, 4, { s: 'glint', me: 1, both: 1, w: .85, v: .22, up: .3, g: 0, r: .075, life: .8 }); }; // golden twinkles all round the rider, the shield's: something done neatly
   const quick = () => R.sp > R.top * 1.2 && !R.stuck;
   // What flies off each thing on the road: [shape, colours]; and what each helper works with
   const BITS = { guide: ['feather', ['#2b2b30', '#fff']], mcat: ['feather', ['#ffa877', '#fff']], kitty: ['feather', ['#ffa877', '#fff']], chick: ['feather', ['#fff', '#ffcf33']], calf: ['feather', ['#fff', '#b9bcc4']], haggle: ['leaf', ['#54cf7a', '#ffcf33']], pyramid: ['chip', ['#ffcf33', '#b57bee']], tourist: ['chip', ['#fff', '#54cf7a']], armgate: ['nut', ['#aeb8c6', '#e8352c']], robodog: ['nut', ['#aeb8c6', '#58e6ff']], atm: ['chip', ['#54cf7a', '#fff']], buffCart: ['nut', ['#aeb8c6', '#a8703d']], ambulance: ['nut', ['#aeb8c6', '#e8352c']], pigs: ['leaf', ['#ff9db8', '#54cf7a']], monkey: ['leaf', ['#ffcf33', '#54cf7a']], catCar: ['feather', ['#fff', '#ffb05a']], safe: ['chip', ['#aeb8c6', '#ffcf33']], fridge: ['chip', ['#dff1fb', '#aeb8c6']], wardrobe: ['chip', ['#a8703d', '#e9c38c']], racers: ['nut', ['#aeb8c6', '#7a3ff2']], fakeFaint: ['chip', ['#ffcf33', '#fff']], chess: ['chip', ['#e8352c', '#e9c38c']], land: ['chip', ['#d9a566', '#54cf7a']], trash: ['drop', ['#ff8f2e', '#ffcf33']], candles: ['drop', ['#ffcf33', '#ff8fb3']], scrape: ['drop', ['#a8dcff', '#fff']], boxer: ['drop', ['#a8dcff', '#ffcf33']], nephew: ['chip', ['#20242e', '#ffcf33']], rumour: ['note', ['#ff5a8a', '#b57bee']], swoon: ['drop', ['#a8dcff', '#ff8fb3']], evict: ['chip', ['#a8703d', '#5b7fd1']], bill: ['chip', ['#fff', '#54cf7a']], jealous: ['chip', ['#ff4d6d', '#fff']], clash: ['chip', ['#4aa8ff', '#ffcf33']], thief: ['bone', ['#fff', '#f4ead2']], wedding: ['chip', PARTY], bride: ['leaf', ['#ff8fb3', '#e8352c']], karaoke: ['note', ['#ff4d6d', '#ffcf33']], bbq: ['drop', ['#ff8f2e', '#ffcf33']], wire: ['drop', ['#ffcf33', '#fff1b8']], bees: ['drop', ['#ffcf33', '#fff']], drunk: ['drop', ['#ffcf33', '#fff1b8']], faint: ['drop', ['#a8dcff', '#fff']], dev: ['nut', ['#58e6ff', '#aeb8c6']], bot: ['nut', ['#aeb8c6', '#4aa8ff']], chicken: ['feather', ['#fff', '#ffcf33']], cat: ['feather', ['#fff', '#f3cfba']], dog: ['feather', ['#2b2b30', '#fff']], stools: ['chip', ['#e8352c', '#4a7fd0']], walker: ['note', ['#ff8fb3', '#7cc7f0']], aunties: ['note', ['#ff5a8a', '#b57bee']], ninja: ['leaf', ['#ff8fb5', '#54cf7a']], balloon: ['chip', PARTY], cart: ['crumb', ['#e0a04a', '#f3c97a']], tin: ['chip', ['#aeb8c6', '#dfe6ee']], barrier: ['chip', ['#ff8f2e', '#fff']], buffalo: ['leaf', ['#54cf7a', '#9bd45a']], quarrel: ['chip', ['#ffcf33', '#ff8f2e']], vending: ['nut', ['#aeb8c6', '#54cf7a']], kittens: ['feather', ['#fff', '#ffb05a']], boxes: ['chip', ['#d9a566', '#f0cf96']], pipe: ['drop', ['#8fd3ff', '#4aa8ff']], papers: ['chip', ['#fff', '#4a7fd0', '#ffcf33']], client: ['note', ['#ff5a4a', '#ffcf33']], laptop: ['chip', ['#58e6ff', '#54cf7a']], cow: ['feather', ['#fff', '#b9bcc4']], goose: ['feather', ['#fff', '#e4ebf3']], candy: ['note', ['#ff5a8a', '#ffcf33']], deadCar: ['nut', ['#aeb8c6', '#e2574c']], deadBus: ['nut', ['#aeb8c6', '#ffd84a']], badBot: ['nut', ['#aeb8c6', '#ffcf33']], rock: ['chip', ['#8f98a8', '#b7bfcc']], tree: ['leaf', ['#54b04a', '#a8703d']], signGap: ['chip', ['#c98a4b', '#e0b070']], signFlood: ['drop', ['#4aa8ff', '#a8dcff']] };
@@ -612,6 +613,7 @@
     nut(r) { ctx.beginPath(); for (let i = 0; i < 6; i++) ctx.lineTo(Math.cos(i * TAU / 6) * r, Math.sin(i * TAU / 6) * r); ctx.closePath(); inked(); dot(0, 0, r * .4, '#20242e'); dot(-r * .5, -r * .45, r * .16, SHINE); },
     bone(r) { ctx.beginPath(); for (const [x, y] of [[-.8, -.3], [-.8, .3], [.8, -.3], [.8, .3]]) { ctx.moveTo((x + .36) * r, y * r); ctx.arc(x * r, y * r, r * .36, 0, TAU); } ctx.rect(-r * .8, -r * .24, r * 1.6, r * .48); inked(); },
     note(r) { const w = ctx.lineWidth; for (const [c, l] of [[ctx.strokeStyle, w * 1.6 + r * .2], [ctx.fillStyle, r * .2]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); ctx.moveTo(r * .1, r * .6); ctx.lineTo(r * .1, -r); ctx.quadraticCurveTo(r * .3, -r * .5, r * .8, -r * .45); ctx.stroke(); ctx.beginPath(); ctx.ellipse(-r * .25, r * .62, r * .3, r * .2, -.3, 0, TAU); ctx.stroke(); } ctx.fill(); },
+    glint(r, p, k) { glint(0, 0, r * Math.sin(Math.PI * Math.min(1, k * 1.15)) * (p.v2 ? 1.35 : .9)); }, // blinks up and goes out
     shard(r) { // a splinter of the golden shield, in the same light as guard()
       ctx.beginPath(); ctx.moveTo(-r * .8, r * .5); ctx.lineTo(r * .1, -r); ctx.lineTo(r * .8, r * .6); ctx.closePath(); ctx.globalAlpha *= .8; goldLight(r / .11); },
     glass(r) { ctx.beginPath(); ctx.moveTo(-r * .8, r * .5); ctx.lineTo(0, -r); ctx.lineTo(r * .8, r * .6); ctx.closePath(); inked(); ctx.fillStyle = SHINE; ctx.beginPath(); ctx.moveTo(-r * .45, r * .35); ctx.lineTo(0, -r * .6); ctx.lineTo(-r * .05, r * .4); ctx.fill(); },
@@ -619,7 +621,7 @@
     bam(r, p) { spiky(11, r, r * .62); inked(); ctx.fillStyle = '#ffe27a'; spiky(11, r * .72, r * .46); ctx.fill(); ctx.fillStyle = '#fff'; spiky(9, r * .42, r * .27); ctx.fill(); },
     ring(r, p, k) { for (const [c, w] of [['#20242e', 5], [p.c, 0]]) { ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, r * .16 * (1 - k)) + w; ctx.beginPath(); ctx.ellipse(0, 0, r, r * .7, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10; ctx.moveTo(Math.cos(a) * r * 1.16, Math.sin(a) * r * .82); ctx.lineTo(Math.cos(a) * r * (1.42 - k * .2), Math.sin(a) * r * (1 - k * .14)); } ctx.stroke(); } },
   };
-  const UPRIGHT = { dust: 1, ring: 1, flame: 1, heart: 1, drop: 1 }, FADES = { ring: 1 };
+  const UPRIGHT = { glint: 1, dust: 1, ring: 1, flame: 1, heart: 1, drop: 1 }, FADES = { ring: 1 };
   function drawPx() { // as [z, draw] pairs among everything on the street. What happens at the rider goes behind them and flies out from there, so that it never covers the face or the helmet; only what is already past them (z < -.15) and low enough, or off to the side, is in front. bam: behind what was hit, too
     const all = [];
     for (const p of R.px) {
@@ -647,6 +649,7 @@
     for (let i = 0; i < 3; i++) { const a = R.t * 5 + i * TAU / 3, d = Math.sin(a); if (d > 0 !== front) continue; const z = w * (.2 + .045 * d); ctx.save(); ctx.globalAlpha = fade * (front ? 1 : .85); ctx.translate(p[0] + Math.cos(a) * w * .56, top + w * (.2 + .13 * d)); ctx.rotate(Math.sin(a * 2) * .25); ctx.drawImage(KSTAR, -z / 2, -z / 2, z, z); ctx.restore(); }
   }
   // the helmet's shield, after BombermanParty's: four golden shields of light turning round the rider, with small twinkles. Those in front stay below the head
+  function glint(x, y, z) { ctx.fillStyle = '#ffe88a'; ctx.beginPath(); for (let q = 0; q < 8; q++) { const l = q % 2 ? z * .28 : z, b = q * TAU / 8; ctx.lineTo(x + Math.sin(b) * l, y - Math.cos(b) * l); } ctx.fill(); } // a golden twinkle with four points
   function goldLight(u) { ctx.fillStyle = 'rgba(255,170,30,.16)'; ctx.fill(); for (const [c, l] of [['rgba(255,150,10,.22)', .036], ['rgba(255,200,70,.7)', .016], ['#fff1b0', .006]]) { ctx.strokeStyle = c; ctx.lineWidth = u * l; ctx.stroke(); } } // fills and edges a path in golden light. u: how big one metre is
   function guard(front) {
     if (!R.shield) return; const p = P(R.x, 0, 0), u = half * p[2], T0 = reduce ? .4 : performance.now() / 1000;
@@ -655,7 +658,7 @@
       ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-w, -h * .78); ctx.quadraticCurveTo(-w * .45, -h * .84, 0, -h); ctx.quadraticCurveTo(w * .45, -h * .84, w, -h * .78); ctx.lineTo(w, -h * .1); ctx.quadraticCurveTo(w * .9, h * .62, 0, h); ctx.quadraticCurveTo(-w * .9, h * .62, -w, -h * .1); ctx.closePath();
       ctx.globalAlpha = front ? .6 : .45; goldLight(u); ctx.restore();
     }
-    for (let i = 0; i < 4; i++) { if (i % 2 === (front ? 1 : 0)) continue; const c = T0 * 1.25 + i * .27, k = c % 1, n = Math.floor(c) * 7 + i * 13, z = u * .05 * Math.sin(k * Math.PI), x = p[0] + Math.sin(n * 2.4) * u * .34, y = p[1] - u * (.12 + .5 * Math.abs(Math.sin(n * 1.7)) + k * .08); ctx.fillStyle = '#ffe88a'; ctx.beginPath(); for (let q = 0; q < 8; q++) { const l = q % 2 ? z * .28 : z, b = q * TAU / 8; ctx.lineTo(x + Math.sin(b) * l, y - Math.cos(b) * l); } ctx.fill(); }
+    for (let i = 0; i < 4; i++) { if (i % 2 === (front ? 1 : 0)) continue; const c = T0 * 1.25 + i * .27, k = c % 1, n = Math.floor(c) * 7 + i * 13, z = u * .05 * Math.sin(k * Math.PI), x = p[0] + Math.sin(n * 2.4) * u * .34, y = p[1] - u * (.12 + .5 * Math.abs(Math.sin(n * 1.7)) + k * .08); glint(x, y, z); }
   }
   function drawScreenFx() { // speed lines, and the glow around the edge: green for a good pick, red for a bad one, a red heartbeat when the deadline is close
     const gust = Math.max(R.rush || 0, R.breeze || 0); if (R.state === 'ride' && gust > .04 && !reduce) { ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; const X = cw / 2, Y = hy + 20, me = P(R.x, 0, 0); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + .2, k = (R.t * 2.6 + i * .37) % 1, l = cw * (.36 + k * .42), e = l + cw * .15; if (Math.sin(a) < -.75 || [0, .5, 1].some(q => { const m = l + (e - l) * q; return Math.abs(X + Math.cos(a) * m - me[0]) < .26 * half * me[2] && Y + Math.sin(a) * m * 1.3 > me[1] - .75 * half * me[2]; })) continue; /* none across the rider */ ctx.globalAlpha = (.1 + .75 * gust) * Math.min(1, gust * 5) * Math.sin(k * Math.PI); ctx.lineWidth = 2 + k * (2 + 3.5 * gust); ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * l, Y + Math.sin(a) * l * 1.3); ctx.lineTo(X + Math.cos(a) * e, Y + Math.sin(a) * e * 1.3); ctx.stroke(); } ctx.globalAlpha = 1; }
@@ -680,7 +683,7 @@
   function crash(e, why) {
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
-    if (R.shield > 0) { puff(R.x, .2, 0, 14, { s: 'shard', me: 1, w: .55, v: 1.1, up: .5, g: 1.6, r: .05, life: .8 }); /* from where the shields stood */ R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
+    if (R.shield > 0) { puff(R.x, .13, 0, 14, { s: 'shard', me: 1, w: .6, v: .9, up: .3, g: 1.2, r: .036, life: .8 }); /* from where the shields stood */ R.shield--; R.smash = R.t + .8; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
     R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; fumes(16, .11); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, 1.25); /* over what they say */
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
@@ -743,7 +746,7 @@
   function slip(e) { // true when the rider made it through
     e.tried = 1; const d = Math.abs(R.x - slotX(e)), S = D.SLOT;
     if (d < S.row.half) {
-      puff(R.x, .3, 0, 9, { me: 1, both: 1, w: .5, v: 1.2 }); ring(R.x, .3, 0, '#b8ffcb', 1); R.coins += S.prize; pop(tr`Lách đẹp!` + `\n+${S.prize} 💵`, R.x, 0, .95); beep(700, .16, 'triangle', .06, 1300); return true;
+      twinkle(); R.coins += S.prize; pop(tr`Lách đẹp!` + `\n+${S.prize} 💵`, R.x, 0, .95); beep(700, .16, 'triangle', .06, 1300); return true;
     }
     crash({ req: 1 }, tr`Hụt rồi!`); // robots, one heart like the others. A job has its own price: see miss()
     return false;
@@ -977,7 +980,7 @@
     if (tight && !tight.done) { // a square corner in the alley: the inside is quick, the outer wall slows down
       const out = -tight.dir * R.x, u = (R.dist - tight.s) / arc(tight), A = D.ROADS.alley;
       if (u > .3 && out > .41) { tight.done = 1; R.flow = 0; R.scrape = A.scrape[1]; R.shake = reduce ? 0 : .2; glow('#ff8f2e', .4); puff(R.x, .2, 0, 7, { s: 'line', me: 1, v: 1, dx: -Math.sign(R.x) * .8, r: .06, life: .4 }); pop(tr`Quẹt tường!`, R.x, 0, .95); beep(190, .25, 'sawtooth', .05, 80); }
-      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; puff(R.x, .25, 0, 8, { me: 1, both: 1, w: .5, v: 1.2 }); pop(tr`Cua đẹp!`, R.x, 0, .95); beep(620, .14, 'triangle', .05, 1100); } }
+      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; twinkle(); pop(tr`Cua đẹp!`, R.x, 0, .95); beep(620, .14, 'triangle', .05, 1100); } }
     }
     R.next = nt ? { dir: nt.dir, d: Math.max(0, dTurn) } : null;
     // at most two obstacles ahead: the next one shows up once an earlier one is behind
