@@ -211,12 +211,9 @@
   src.c_tank = src.c_hoi; src.c_non = src.c_hoa; // the mechanic and the vet have the faces of two neighbours
   // ----- helpers from level 11 on -----
   const HAIR = '#2d2a33', star5 = (x, y, r, f) => P('M' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const q = i % 2 ? r * .45 : r, t = i * Math.PI / 5; return (x + q * Math.sin(t)).toFixed(1) + ' ' + (y - q * Math.cos(t)).toFixed(1); }).join(' L') + ' Z', f, 'stroke-width="1.5"');
-  src.c_police = customer({ shirt: '#5f8a3c', pants: '#4b6e2f', hair: HAIR, mood: 'smile', body: P('M52 103 L65 116 L78 103') + P('M65 116 L65 154') + R(37, 106, 13, 7, 2, '#e8352c') + R(80, 106, 13, 7, 2, '#e8352c') + R(37, 142, 56, 9, 2, '#6b4326') + R(59, 141, 12, 11, 2, '#ffd84a'),
-    extra: P('M8 40 Q14 4 65 3 Q116 4 122 40 Q94 50 65 48 Q36 50 8 40 Z', '#5f8a3c') + P('M15 37 Q65 48 115 37 L112 47 Q65 57 18 47 Z', '#e8352c') + P('M24 48 Q65 57 106 48 Q96 60 65 61 Q34 60 24 48 Z', '#20242e') + C(65, 25, 12, '#e8352c') + star5(65, 25, 8, '#ffd84a') });
+  src.c_police = src.c_gamer; src.c_fire = src.c_buu; // the guard and the fireman have the faces of two more neighbours
   src.c_chief = customer({ shirt: '#e9eef5', pants: '#6b7280', hair: '#c9ced8', ears: 1, mood: 'smile', body: P('M52 103 L65 118 L78 103') + R(80, 116, 14, 15, 3, '#e8352c') + star5(87, 123, 5, '#ffd84a') + R(44, 124, 15, 13, 2, '#cfd8e4') + P('M52 122 L52 130', 'none', 'stroke="#1c78d0"'),
     extra: C(46, 70, 13, '#dff1fb', 'fill-opacity=".35"') + C(84, 70, 13, '#dff1fb', 'fill-opacity=".35"') + P('M59 70 L71 70') + P('M50 84 Q57 78 65 83 Q73 78 80 84 Q72 90 65 86 Q58 90 50 84 Z', '#eef1f6') + P('M100 96 L126 82 L126 116 L100 106 Z', '#ff8c42') + R(92, 95, 12, 12, 3, '#fff') });
-  src.c_fire = customer({ shirt: '#e2572c', pants: '#8d3a1e', hair: HAIR, body: P('M65 103 L65 156') + P('M37 126 L93 126', 'none', 'stroke="#ffe45c" stroke-width="7"') + P('M36 142 L94 142', 'none', 'stroke="#ffe45c" stroke-width="7"'),
-    extra: P('M2 56 Q10 46 18 44 Q18 3 65 3 Q112 3 112 44 Q120 46 128 56 Q96 48 65 48 Q34 48 2 56 Z', '#e8352c') + P('M65 3 L65 46', 'none', 'stroke-width="7" stroke="#ffb020"') + P('M50 20 Q65 12 80 20 L78 40 Q65 48 52 40 Z', '#ffd84a') + P('M65 22 Q74 30 65 39 Q56 32 65 22 Z', '#e8352c', 'stroke-width="2"') });
   src.c_nurse = customer({ shirt: '#fff', long: 1, pants: SKIN, hair: '#4a2f2a', body: P('M53 103 L65 116 L77 103') + P('M50 108 Q48 132 60 134 M80 108 Q82 126 76 132', 'none', 'stroke="#4aa8ff" stroke-width="4"') + C(60, 136, 6, '#dfe6ee') + P('M83 146 L83 158 M77 152 L89 152', 'none', 'stroke="#e8352c" stroke-width="5"'),
     extra: P('M28 30 Q32 6 65 5 Q98 6 102 30 Q65 18 28 30 Z', '#fff') + P('M65 9 L65 21 M59 15 L71 15', 'none', 'stroke="#e8352c" stroke-width="5"') });
 
