@@ -27,11 +27,11 @@
   window.LANG.set(set.lang);
 
   // ---------- sound ----------
-  let ac, sfx, tune, song; // sfx, tune: the two volume knobs, effects and music
+  let ac, sfx, tune, song = null, score = null, scoring = 0; // sfx, tune: the two volume knobs, effects and music. score: the music once decoded, song: the one being heard
   function audio() { // the browser only allows sound after the first tap or key
     if (!ac) {
       ac = ac || new AudioContext(); sfx = ac.createGain(); tune = ac.createGain(); sfx.connect(ac.destination);
-      song = new Audio(); song.preload = 'none'; song.loop = true; song.src = 'music.m4a'; ac.createMediaElementSource(song).connect(tune).connect(ac.destination); volume();
+      tune.connect(ac.destination); volume();
     }
     if (ac.state !== 'running' && !document.hidden /* an iPhone also says 'interrupted', after a call */) ac.resume(); if (!loaded) load(); music(); return ac;
   }
@@ -71,10 +71,21 @@
       g.gain.value = vol; g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.connect(g).connect(sfx); o.start(); o.stop(ac.currentTime + d);
     } catch (e) { /* no audio */ }
   }
-  // Background music: BMWRacing's game_track, cut to 50 whole bars so that it loops on the beat. Loaded at the first tap, and only if it is on.
-  function music() { if (!song) return; if (set.music && !document.hidden) { if (song.paused) song.play().catch(() => { /* the next tap tries again */ }); } else song.pause(); }
+  // Background music: BMWRacing's game_track, cut to 50 whole bars so that it loops on the beat. Loaded at once, heard from the first tap, and only if it is on.
+  // Played like the effects, not through an <audio>: the browser inside Messenger let the effects through but not that.
+  const BARS = 6225882 / 44100, LEAD = 2112 / 44100; // the 50 bars in seconds, and the silence some decoders leave in front of them
+  function fetchMusic() { // decoded without the player's tap, so that it is ready for it
+    if (score || scoring) return; scoring = 1; const fail = () => { scoring = 0; /* the next tap tries again */ };
+    fetch('music.m4a').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { const by = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100); by.decodeAudioData(b, d => { score = d; scoring = 0; music(); }, fail); }).catch(fail);
+  }
+  function music() {
+    if (set.music && !score) return fetchMusic(); if (!ac) return;
+    if (set.music && !song) { const from = score.duration - BARS > LEAD * .9 ? LEAD : 0; song = ac.createBufferSource(); song.buffer = score; song.loop = true; song.loopStart = from; song.loopEnd = Math.min(score.duration, from + BARS); song.connect(tune); song.start(0, from); }
+    else if (!set.music && song) { song.stop(); song.disconnect(); song = null; }
+  }
+  if (set.music) fetchMusic();
   ['pointerup', 'keydown'].forEach(n => addEventListener(n, () => { try { audio(); } catch (e) { /* no audio */ } }, { passive: true }));
-  document.addEventListener('visibilitychange', () => { if (ac) { document.hidden ? ac.suspend() : ac.resume(); music(); } });
+  document.addEventListener('visibilitychange', () => { if (ac) { document.hidden ? ac.suspend() : ac.resume(); } });
 
   // ---------- screens ----------
   const GOAL = '#e8352c'; // the destination is red everywhere: the pin on the map, on the horizon and at the end of the bar, the line where the customers wait
