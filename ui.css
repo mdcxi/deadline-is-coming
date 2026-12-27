@@ -148,7 +148,7 @@ body{background:#4a2a26}
 #prog{margin:16px 12px 4px 10px}#prog b{right:-7px;top:-16px;width:22px;height:29px;border:0;border-radius:0;background:none}#prog b svg{display:block;width:100%;height:100%}
 #prog i{z-index:1;min-width:2px}#prog i u{position:absolute;right:-16px;top:50%;width:32px;height:32px;margin-top:-17px;background:center/contain no-repeat;text-decoration:none}
 /* pause, in the top right corner of a ride */
-#pause{position:absolute;right:10px;top:calc(4px + env(safe-area-inset-top));width:44px;height:46px;padding:0 0 4px;display:grid;place-items:center;pointer-events:auto;background:none;border:1px solid transparent;border-image:var(--k-wood) 40 40 50 fill/12px 12px 16px}#pause svg{width:26px;height:26px}
+#pause{position:absolute;right:12px;top:calc(4px + env(safe-area-inset-top));width:44px;height:46px;padding:0 0 4px;display:grid;place-items:center;pointer-events:auto;background:none;border:1px solid transparent;border-image:var(--k-wood) 40 40 50 fill/12px 12px 16px}#pause svg{width:26px;height:26px}
 .pt.to:before{background:#e8352c}
 /* the gauge, while the cat talks about it */
 #left.look #fuel{animation:none;box-shadow:0 0 0 2px var(--woodd)}#hud:has(#left.look) #hmid,#hud:has(#left.look) #mini,#hud:has(#left.look) #pause,#hud:has(#left.look) #title{filter:brightness(.55)}
@@ -160,3 +160,5 @@ body{background:#4a2a26}
 /* its frame: the same brown wood as the map above it, and exactly as wide; the icon has the same brown line */
 #fuel{background:#a24d3c;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--woodd);margin:12px 2px 4px 12px;padding:0 4px 0 24px}#fuel div{height:16px;border:0;border-image:none;border-radius:6px;background:#fff3dd;overflow:hidden}#fuel i{left:0;top:0;bottom:0;max-width:none;border-radius:0}#fuel span{width:40px;height:48px;left:-17px;top:-11px}#fuel.low{animation:thirst .7s infinite steps(1)}@keyframes thirst{0%{box-shadow:0 0 0 2px var(--woodd),0 0 0 5px #ff2d1f;background:#d5281f}50%{box-shadow:0 0 0 2px var(--woodd);background:#a24d3c}}
 #ride:has(#left.look) #talk.tut>img{top:calc(192px + env(safe-area-inset-top))}#ride:has(#left.look) #talk.tut>div{top:calc(199px + env(safe-area-inset-top))}
+/* the next turn keeps clear of the face on the bar */
+#hrow{margin-top:13px}

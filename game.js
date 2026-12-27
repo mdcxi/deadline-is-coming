@@ -340,9 +340,12 @@
   function resize() { const b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; if (R && R.state !== 'home') seat(b); }
   let FOOT = 0; // where the helpers end on screen
   const underHud = () => { const y = Math.max($('hud').getBoundingClientRect().bottom, $('fuel').getBoundingClientRect().bottom) - cv.getBoundingClientRect().top || 165; $('ride').style.setProperty('--hud', y + 'px'); return y; }; // where the map, clock and petrol end; measured again when needed, as they are still empty at first
+  const NEAR0 = D.JOB.near; // see seat()
   function seat(b) { // the helpers stand right above the job they are for: over the houses, never over the job or its label, even one still far off behind a gate
-    view(); const s = sc(D.JOB.near + D.WAY.at), hud = underHud(), foot = hy + (py - hy) * s - .95 * half * s - 26;
+    view(); const s = sc(NEAR0 + D.WAY.at), hud = underHud(), foot = hy + (py - hy) * s - .95 * half * s - 26;
     $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + 150)) + 'px');
+    // the helpers appear once the job is close enough to be seen whole below its sign: on a short screen that is nearer. The seconds to choose stay the same, see pace()
+    let z = NEAR0; while (z > 6 && hy + (py - hy) * sc(z) - .62 * half * sc(z) < FOOT + 58) z -= .5; D.JOB.near = z;
   }
   window.addEventListener('resize', resize);
 
@@ -1246,7 +1249,7 @@
     ctx.drawImage(im, -W / 2, -H, W, H); if (o.over) o.over(W, H); ctx.restore(); return [p[0], p[1] - H, W, H];
   }
   const HW = 1.02; for (const k in ICONS) ICONS[k].p = new Path2D(ICONS[k].d); // HW: width of an icon inside text, in font sizes
-  function icon(k, x, y, rad) { const pic = A.img[PICS[k]]; if (pic && pic.naturalWidth) { const w = rad * 2.45, h = w * pic.naturalHeight / pic.naturalWidth; ctx.drawImage(pic, x - w / 2, y - h / 2, w, h); return; } ctx.save(); ctx.translate(x, y); ctx.scale(rad / 13, rad / 13); ctx.lineJoin = 'round'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = 6; ctx.stroke(ICONS[k].p); ctx.fillStyle = ICONS[k].c; ctx.fill(ICONS[k].p); ctx.restore(); }
+  function icon(k, x, y, rad) { const pic = A.img[PICS[k]]; if (pic && pic.naturalWidth) { const w = rad * (k === '⛽' ? 2 : 2.45), h = w * pic.naturalHeight / pic.naturalWidth; /* the pump is tall */ ctx.drawImage(pic, x - w / 2, y - h / 2, w, h); return; } ctx.save(); ctx.translate(x, y); ctx.scale(rad / 13, rad / 13); ctx.lineJoin = 'round'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = 6; ctx.stroke(ICONS[k].p); ctx.fillStyle = ICONS[k].c; ctx.fill(ICONS[k].p); ctx.restore(); }
   const air = (all, i) => /^\d/.test(all[i + 1] || '') ? 2 : 0; // a little air between an icon and the number right after it
   const wide = (t, size) => String(t).split(ICON).reduce((w, p, i, all) => w + (ICONS[p] ? size * HW + air(all, i) : ctx.measureText(p.replace(/\*/g, '')).width), 0); // uses the current font
   function rich(t, x, y, size, paint) { // centred text with the icons drawn in place
@@ -1257,12 +1260,12 @@
   }
   const sip = () => D.JOB.fuel * (R.o.beats && R.o.tank ? TANK / R.o.tank : 1); // petrol for a bonus, as a share of the tank: the same distance from any tank
   function plate(t, x, y, size, fill = '#fffdee', sub) { // sub: a second, smaller line on the same plate
-    if (sub) { const f = `800 ${size * .82}px "Baloo 2",sans-serif`; ctx.font = f; sub = { t: sub, z: size * .82, w: wide(sub, size * .82) }; }
-    // what a job needs, on the same frame as the hint about the customer: cream, wooden edge, pink lip. Yellow for a bonus. Kept on screen, smaller if it has to be
-    const font = '800 $px "Baloo 2",sans-serif'; ctx.font = font.replace('$', size); let w = wide(t, size); const k = Math.min(1, (cw - 44) / w); size *= k; w = Math.max(w * k, sub ? sub.w : 0) + size * 1.1; x = clamp(x, w / 2 + 8, cw - w / 2 - 8);
-    const top = y - size * .98, h = size * 1.42 + (sub ? sub.z * 1.2 : 0), r = size * .3; ctx.fillStyle = fill === '#fffdee' ? '#f6c9bd' : '#eab04a'; ctx.strokeStyle = '#98523f'; ctx.lineWidth = Math.max(3, size * .17); ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h, r); ctx.stroke(); ctx.fill(); ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h - size * .19, r); ctx.fill();
+    let air = 0; if (sub) { size *= .9; y += size * .1; air = size * .24; const z = size * .8; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; sub = { t: sub, z, w: wide(sub, z) }; } // two lines: a little smaller with more air around them, so the sign grows no taller and covers no more of the job
+    // what a job needs, on the same frame as the hint about the customer: cream, wooden edge, pink lip. Kept on screen, smaller if it has to be
+    const font = '800 $px "Baloo 2",sans-serif'; ctx.font = font.replace('$', size); let w = wide(t, size); const k = Math.min(1, (cw - 44 - air * 4) / w); size *= k; w = Math.max(w * k, sub ? sub.w : 0) + size * 1.1 + air * 3; x = clamp(x, w / 2 + 8, cw - w / 2 - 8);
+    const top = y - size * .98 - air * .7, h = size * 1.42 + (sub ? sub.z * 1.2 : 0) + air * 1.7, r = size * .3; ctx.fillStyle = '#f6c9bd'; ctx.strokeStyle = '#98523f'; ctx.lineWidth = Math.max(3, size * .17); ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h, r); ctx.stroke(); ctx.fill(); ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h - size * .19, r); ctx.fill();
     ctx.font = font.replace('$', size); rich(t, x, y, size, (p, l, key) => { ctx.fillStyle = key ? '#c2410c' : '#5a2a24'; ctx.fillText(p, l, y); });
-    if (sub) { ctx.font = `800 ${sub.z}px "Baloo 2",sans-serif`; rich(sub.t, x, y + sub.z * 1.22, sub.z, (p, l) => { ctx.fillStyle = '#2c6b0b'; ctx.fillText(p, l, y + sub.z * 1.22); }); }
+    if (sub) { ctx.font = `800 ${sub.z}px "Baloo 2",sans-serif`; rich(sub.t, x, y + sub.z * 1.22, sub.z, (p, l) => { ctx.fillStyle = '#5a2a24'; ctx.fillText(p, l, y + sub.z * 1.22); }); }
   }
   function hpBar(x, y, w, f) { ctx.fillStyle = '#20242e'; ctx.fillRect(x - w / 2 - 2, y - 9, w + 4, 8); ctx.fillStyle = '#ff5a4a'; ctx.fillRect(x - w / 2, y - 7, w * clamp(f, 0, 1), 4); }
 
@@ -1523,7 +1526,7 @@
       if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .3, e.z + .5, '#ffcf33'); if (fenced(e)) for (const x of [-.7, .7]) sprite('barrier', x, e.z, seen(.5, e.z)); if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
       if (e.done || e.skip) return; if (!e.id && !aside(e) && !(e.top && duo) && e.z > 0) { const f = P(0, .1, e.z - .2), n = !e.mate ? harder(R.o.hurt || D.JOB.hurt) : harder(D.JOB.hurt2) * (duo && !e.mate.done ? 2 : 1); tops.push(() => power(n, f[0], f[1], clamp(48 * f[2], 18, 30))); }
       const p = P(0, .95, e.z), s = clamp(48 * p[2], 18, 27) * (e.mate ? .82 : 1), low = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : 0), calling() ? FOOT + s * (low ? 2.7 : 1.25) : 0), t = e.id ? '' : wording(j, R.o); // what is wrong, until someone takes it. A second line with what it gives: a bonus, not in the way
-      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, aside(e) ? '#ffdc84' : '#fffdee', aside(e) && `Bonus: +${D.JOB.heart} ❤️ +${Math.round(sip() * 100)}% ⛽`)); }
+      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, '#fffdee', aside(e) && `Bonus: +${D.JOB.heart} ❤️, +${Math.round(sip() * 100)}%⛽`)); }
     }
     else if (e.t === 'wall') { strip(-1.06, 1.06, e.z - .3, e.z + .5, '#ffcf33'); [-.66, 0, .66].forEach((x, i) => sprite(e.k, x, e.z, .7, { flash: e.f > 0, rot: Math.sin(R.t * 5 + i) * .025 })); if (e.f > 0) e.f -= STEP; const p = P(0, .55, e.z); power(e.need, p[0], p[1], clamp(64 * p[2], 24, 50)); }
     else if (e.t === 'gate' || e.t === 'pow' || e.t === 'crate') e.g.forEach((q, i) => {
