@@ -849,7 +849,7 @@
     const w = D.WAYS[e.k]; R.way = e; R.inv = 0; hudAt = 0;
     R.ents.forEach(q => { if (q.t === 'over') q.dead = 1; });
     if (w.coins) R.coins += w.coins; hint(w.go, 1.8); beep(420, .35, 'triangle', .06, e.k === 'up' ? 900 : 180);
-    if (e.k === 'down') { const s = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'hole', way: 1, x: hug(-s, .84), z: 11, born: -9 }, { t: 'e', way: 1, k: 'cart', x: hug(s, D.KINDS.cart.dw), x0: hug(s, D.KINDS.cart.dw), z: 20, req: R.pow + 3, ph: 0, born: -9 }); }
+    if (e.k === 'down') { const s = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'hole', way: 1, x: lane(-s), z: 11, born: -9 }, { t: 'e', way: 1, k: 'cart', x: hug(s, D.KINDS.cart.dw), x0: hug(s, D.KINDS.cart.dw), z: 20, req: R.pow + 3, ph: 0, born: -9 }); }
   }
   function openGate(e, last) { // someone was sent to the gate: the right person opens it, anyone else is soon back. last: the rider is already there, so it opens at once
     if (!e.id || !last && ran(e) < 1) return; const L = e.k === 'fuel' ? D.PUMP : D.LOCKS[e.lock], id = e.id;
@@ -929,13 +929,14 @@
     const n = R.ents.length; place(v, z); gid++; for (const e of R.ents.slice(n)) { e.gid = gid; e.born = z < FAR - 3 && z > 0 ? R.t : -9; }
   }
   // An obstacle on the left or right stands against the edge of the road, so nobody slips by on the outside; the others stand in the middle. wide = how wide it is drawn, walk = how far it wanders
+  const POT = .28, lane = (x, W = 1) => beside(x) ? Math.sign(x) * Math.min(.63, W - POT - .02) : 0; // a pothole: half its width, and the middle of the lane it lies in. It never reaches into the next one
   const beside = x => Math.abs(x) > .2, hug = (x, wide, W = 1, walk = 0) => beside(x / W) ? Math.sign(x) * (W - wide / 2 - walk) : x * .4;
   function place(v, z) {
     if (v.t === 'e') { const k = D.KINDS[v.k], W = thin(R.dist + z); if (k.w > .27 && !v.mid && !beside(v.x / W)) v.x = (v.x < 0 ? -.3 : .3) * W; /* wide ones never in the middle, a touch can end the ride */ const walk = beside(v.x / W) ? Math.min(k.walk || 0, .08) : k.walk || 0, x = hug(v.x, k.dw, W, walk); R.ents.push({ t: 'e', k: v.k, x, z, req: v.req, ph: R.r() * 6, x0: x, walk }); }
     else if (v.t === 'horde') { // one little robot, or two: by turns one at each edge with the middle free, and side by side with the other side free. Never closer than a robot is wide, or one covers the other's hearts
       const W = thin(R.dist + z), two = v.n > 1 && W > .9, side = v.x < 0 ? -1 : 1; if (two) R.duo = !R.duo;
       const xs = !two ? [v.x * W] : R.duo ? [-.78, .78] : [side * .78, side * .28]; const all = D.LITTLE, k = all[R.herd = R.herd == null ? R.o.n === 4 ? 0 : Math.floor(R.r() * all.length) : (R.herd + 1) % all.length]; xs.forEach((x, i) => R.ents.push({ t: 'e', k, x, z, req: 1, ph: R.r() * 6, x0: 0 })); }
-    else if (v.t === 'hole') R.ents.push({ t: 'hole', req: D.HOLE, x: hug(v.x, .84, thin(R.dist + z)), z });
+    else if (v.t === 'hole') R.ents.push({ t: 'hole', req: D.HOLE, x: lane(v.x, thin(R.dist + z)), z });
     else if (v.t === 'wx') { const w = D.WEATHER[R.o.wx]; R.sky = R.o.wx; R.flash = 1; hint(w.say, 3.2); beep(140, .5, 'sawtooth', .04, 80); }
     else if (v.t === 'pow') { R.ents.push({ t: 'pow', z, g: v.g, x: 0 }); }
     else if (v.t === 'job') {
@@ -1122,7 +1123,7 @@
         if (k.sting) { if (near(e, k.w, .4) && R.inv <= 0) { sting(e); if (R.state !== 'ride') return; defeat(e, k); } }
         else if (R.pow >= e.req && !R.o.minus) { if (near(e, k.w, k.alive ? 1.3 : .7)) { clip('bump', 0); defeat(e, k); } }
         else if (near(e, k.w, .4) && R.inv <= 0) { const hits = R.hits; crash(e); if (R.state !== 'ride') return; if (R.hits > hits) R.buff.broken = 4; defeat(e, { ...k, coin: 0 }); }
-      } else if (e.t === 'hole') { e.z -= R.sp * dt; if (!e.hit && (!R.way || e.way) && Math.abs(e.x - R.x) < .36 && Math.abs(e.z) < .5) { e.hit = 1; if (R.inv <= 0) { sting(e); if (R.state !== 'ride') return; R.slow = .5; } } }
+      } else if (e.t === 'hole') { e.z -= R.sp * dt; if (!e.hit && (!R.way || e.way) && Math.abs(e.x - R.x) < POT && Math.abs(e.z) < .5) { e.hit = 1; if (R.inv <= 0) { sting(e); if (R.state !== 'ride') return; R.slow = .5; } } }
       else if (e.t === 'light') {
         e.z -= R.sp * dt;
         if (e.z < .3 && !e.past) { e.past = 1; if (!e.held) { R.bubbles = []; say({ get x() { return R.x; }, z: 0, h: .695 }, pick(Math.random, D.PHEW), 1.7); beep(700, .14, 'triangle', .05, 1200); } } // made the green
@@ -1600,7 +1601,7 @@
   function ent(e) {
     if (e.t === 'e') { const k = D.KINDS[e.k]; if (k.fume) fume(e.x, e.z, e.ph, k.fume); const q = sprite(k.img || e.k, e.x, e.z, seen(k.dw, e.z), { ...(e.k === 'cat' ? catLife(e) : 0), flash: e.f > 0, flip: k.walk && k.face && Math.cos(R.t * 1.3 + e.ph) * k.face < 0, y: k.dance && !reduce ? Math.abs(Math.sin(R.t * 7 + e.ph)) * .06 : 0, rot: k.dance ? reduce ? 0 : Math.sin(R.t * 7 + e.ph) * .13 : k.walk || k.sting ? Math.sin(R.t * 8 + e.ph) * .06 : e.k === 'cat' && !reduce ? Math.sin(R.t * 1.7 + e.ph) * .03 : 0 }); if (q) power(...(e.tag = [e.req, q[0], q[1] - 2, clamp(q[2] * .38, 18, 34), hurts(e) ? HURTS : '#fff'])); }
     else if (e.t === 'over') { if (D.OVERTAKE[e.k].fume) fume(e.x, e.z, e.ph, D.OVERTAKE[e.k].fume); const q = sprite(e.k, e.x, e.z, D.OVERTAKE[e.k].dw * even(e.z), { rot: Math.cos(R.t * 1.1 + e.ph) * .03 }); if (q) { const s = clamp(q[2] * .38, 18, 34); tops.push(() => power(e.req, q[0], shown(q, 2, s), s, HURTS)); } /* over the rider it is behind */ }
-    else if (e.t === 'hole') { const p = P(e.x, 0, e.z), w = seen(.42, e.z) * half * p[2], im = A.img.pothole; if (im.naturalWidth) ctx.drawImage(im, p[0] - w, p[1] - w * .5, w * 2, w * 1.1); /* flatter than drawn: it lies on the road */ if (!e.hit) power(e.req, p[0], p[1] - w * .4, clamp(w * .62, 18, 34), HURTS); }
+    else if (e.t === 'hole') { const p = P(e.x, 0, e.z), w = POT * half * p[2], im = A.img.pothole; if (im.naturalWidth) ctx.drawImage(im, p[0] - w, p[1] - w * .5, w * 2, w * 1.1); /* flatter than drawn: it lies on the road */ if (!e.hit) power(e.req, p[0], p[1] - w * .5, clamp(w * .8, 18, 30), HURTS); }
     else if (e.t === 'pad') { // speed boards: x2 on one side, /2 on the other
       [0, 1].forEach(k => {
         const x0 = k ? .03 : -1, p = P(x0, 0, e.z), b = P(x0 + .97, 0, e.z), t = P(x0, .82, e.z), w = b[0] - p[0], h = p[1] - t[1];
