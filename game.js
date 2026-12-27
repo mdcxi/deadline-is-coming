@@ -37,10 +37,11 @@
   }
   function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
   // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out.
-  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 } };
+  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 }, moto: { f: 'horn_moto', ext: 'm4a', from: 0, vol: .35 }, car: { f: 'horn_car', ext: 'm4a', from: 0, vol: .5 } };
+  const HORN = { punk: 'moto', car1: 'car', car2: 'car', bus: 'car', tin: 'car' }; // who honks on showing up, as an overtaker or a chaser
   let loaded = 0;
   function load() {
-    loaded = 1; for (const c of Object.values(CLIPS)) fetch(`sound/${c.f}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { c.buf = d; }, () => { /* the beep stands in */ })).catch(() => { /* the beep stands in */ });
+    loaded = 1; for (const c of Object.values(CLIPS)) fetch(`sound/${c.f}.${c.ext || 'mp3'}`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { c.buf = d; }, () => { /* the beep stands in */ })).catch(() => { /* the beep stands in */ });
     ac.decodeAudioData(Uint8Array.from(atob(A.TAP), c => c.charCodeAt(0)).buffer, b => { tock = b; if (early) tap(); }, () => { /* silent taps */ });
   }
   let engine = null; // the start-up being heard, cut short when the ride is left
@@ -1137,11 +1138,11 @@
         // peek in slowly at the bottom edge, draw level, then pull ahead
         const past = e.z > .9; e.v = Math.min(past ? 7 : 1.8, e.v + dt * (past ? 3 : .4)); e.z += (e.v + (R.top - R.sp) * .6) * dt; // others keep rolling when we slow down
         e.x0 = e.x0 == null ? e.x : e.x0; { const m = .98 - D.OVERTAKE[e.k].dw / 2; e.x = clamp(e.x0 + Math.sin(R.t * 1.1 + e.ph) * .05, -m, m); } /* all of it on the road */
-        if (!e.said && e.z > -2.3) { e.said = 1; murmur(e, pick(Math.random, D.OVERTAKE[e.k].say), 2); beep(e.k === 'punk' ? 240 : 360, .2, 'sawtooth', .02, e.k === 'punk' ? 320 : 350); }
+        if (!e.said && e.z > -2.3) { e.said = 1; murmur(e, pick(Math.random, D.OVERTAKE[e.k].say), 2); if (HORN[e.k]) clip(HORN[e.k], 0, 360, .2, 'sawtooth', .02, 350); else beep(360, .2, 'sawtooth', .02, 350); }
         if (!e.hit && Math.abs(e.z) < .55 && Math.abs(e.x - R.x) < D.OVERTAKE[e.k].w + .1) { e.hit = 1; e.v = 3.2; e.x0 = clamp(e.x0 + (e.x0 >= R.x ? .4 : -.4), -.8, .8); crash(e, tr`Bị quẹt xe!`); }
         if (e.z > FAR) e.dead = 1;
       } else if (e.t === 'hunt') { // closes in from behind and lines up with the rider, its lane turns red, then it shoots forward: be somewhere else
-        const k = D.HUNT.KINDS[e.k], H = { ...D.HUNT, ...k }; e.at += dt; if (k.say && !e.said) { e.said = 1; say(e, k.say, 1.8); }
+        const k = D.HUNT.KINDS[e.k], H = { ...D.HUNT, ...k }; e.at += dt; if (k.say && !e.said) { e.said = 1; say(e, k.say, 1.8); if (HORN[e.k]) clip(HORN[e.k], 0); }
         if (e.at < H.aim) { e.z += (-1.25 - e.z) * Math.min(1, dt * 3); { const m = .98 - k.dw / 2; e.x = clamp(e.x + clamp(R.x - e.x, -H.turn * dt, H.turn * dt), -m, m); } }
         else if (e.at < H.aim + H.lock) { if (!e.lock) { e.lock = 1; beep(300, .3, 'square', .05, 520); } }
         else { e.z += H.dash * dt; if (!e.hit && Math.abs(e.z) < .45 && Math.abs(e.x - R.x) < k.w + .09) { e.hit = 1; crash(e, tr`Thấy vệt đỏ thì né!`); if (R.state !== 'ride') return; } else if (!e.hit && !e.free && e.z > .6) { e.free = 1; pop(tr`Né đẹp!`, R.x, 0, .9); beep(700, .14, 'triangle', .05, 1200); } if (e.z > 34) e.dead = 1; }
