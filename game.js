@@ -484,7 +484,7 @@
     R = { o: { ...o }, ...p, top: swift(o.n) * (1 + swifter()), easy: 1, pin: null, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + vigor(), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
-  function idle() { queue = []; $('time').classList.remove('look'); $('fuel').parentNode.classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
+  function idle() { if (R && R.state === 'home') return; /* one street for the whole home screen: it does not jump when another level is picked or something is bought */ queue = []; $('time').classList.remove('look'); $('fuel').parentNode.classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(1), { ev: [], pz: null }); R.state = 'home'; R.sky = 'day'; } // the bike cruising behind the home screen, by day whatever the level
   function startRide(o) {
     if (o.hidden) { const who = [o, ...o.more].map(q => q.cust); save.seen = [...who, ...save.seen.filter(q => !who.includes(q))].slice(0, 3); persist(); }
     queue = []; const pt = o.leg ? point(o.n) : null; if (pt) o = { ...o, life: Math.max(3, Math.round(pt.pow * D.DROP.keep)) };
@@ -1322,7 +1322,7 @@
   let hy, py, half; // horizon, the line the rider is on, half the road's width there
   const squat = () => ch < 760; // a short screen: the helpers' cards are smaller (see ui.css), the rider sits lower, the signs are a little smaller
   function view(zoom = R.zoom || 0) { // zoom: 1 = the camera has stepped back to show a job whole, 0 = riding as usual
-    CAM = 9 - 1.5 * (R.rush || 0) + 4 * zoom; hy = R.state === 'home' ? ch * .31 : Math.max(ch * .31, 250); py = ch * (R.state === 'home' ? .64 : (squat() ? .9 : .86) + .035 * zoom); half = Math.min(cw * .43, ch * .27) * (1 - .07 * zoom); }
+    CAM = 9 - 1.5 * (R.rush || 0) + 4 * zoom; hy = R.state === 'home' ? ch * .31 : Math.max(ch * .31, 250); py = R.state === 'home' ? Math.max(hy + (ch - hy) * .345 /* any less and the road ends above the lower edge */, Math.min(ch * .64, ch - 290)) /* above PLAY */ : ch * ((squat() ? .9 : .86) + .035 * zoom); half = Math.min(cw * .43, ch * .27) * (1 - .07 * zoom); }
   const sc = z => CAM / (CAM + z);
   let SX = 0, SY = 0; // how far an overpass has carried the rider sideways and up: the city is drawn that much away
   const onDeck = f => () => { const a = SX, b = SY; SX = SY = 0; f(); SX = a; SY = b; }; // draws things that ride along
@@ -1402,7 +1402,7 @@
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (R.shake > 0) ctx.translate(Math.sin(R.t * 90) * 5 * R.shake, 0);
     view();
-    NEAR = R.state === 'home' ? -5.6 : -3.6; FR = null; aim3();
+    NEAR = R.state === 'home' ? -7 : -3.6; FR = null; aim3();
     const w = R.way, k = w ? rise(w, R.dist) : 0, dark = w && w.k === 'down' ? clamp((R.dist - w.s0) / 3, 0, 1) * clamp((w.s0 + D.WAY.len - R.dist) / 3, 0, 1) : 0, inside = dark > .5, list = [];
     SX = w && w.k === 'up' ? w.side * (EDGE + OUT) * k : 0; SY = w && w.k === 'up' ? HIGH * k : 0;
     if (inside) tunnel(w); else {

@@ -141,6 +141,8 @@ body{background:#4a2a26}
 .uc>i{font-size:38px;line-height:1.15}
 .uc .lvl{display:block;width:max-content;margin:0 auto 4px;padding:1px 12px 0;border-radius:11px;background:var(--ink);color:#fff;font:800 14px/20px "Baloo 2"}
 .uc span{min-height:0;line-height:16px;white-space:nowrap}
+/* low cards, so that the rider is seen above PLAY: the picture beside its level, no description */
+.uc{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px}.uc>b,.uc>strong,.uc>button{grid-column:1/-1}.uc>span{display:none}.uc>i{font-size:26px;line-height:32px}.uc .lvl{margin:0;padding:1px 8px 0;font-size:13px}.uc>button{min-height:42px;margin-top:2px}
 .uc strong{display:block;font:800 17px/22px "Baloo 2";white-space:nowrap}.uc u{text-decoration:none;color:#4d9a16}
 /* what a helper says: on the black cat's note, in the same letters, beside a portrait in the UI kit's slot. The pictures show the helper down to the legs, not only the face */
 #talk:not(.tut){gap:0;align-items:center;align-content:flex-end;flex-wrap:wrap}#talk:not(.tut).on{display:flex}/* wrap: one line only as high as the portrait, which stands out evenly above and below the note */

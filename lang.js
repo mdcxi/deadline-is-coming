@@ -468,6 +468,7 @@
     'Vị trí cho người mới ra trường, yêu cầu 10 năm kinh nghiệm. Em ráng ra trường sớm hơn nhé.': 'Entry level, 10 years of experience required. Please try to graduate earlier.',
     'Khóa Học Làm Giàu': 'Get Rich Course',
     'Em rớt phỏng vấn rồi, nhưng đậu khóa học của anh! Học phí chỉ bằng ba tháng tiền trọ.': 'You failed the interview but passed into my course! It only costs three months of rent.',
+    'AI Tuyển Dụng v9': 'Recruiting AI v9',
     'AI Tuyển Dụng v10': 'Recruiting AI v10',
     'Tôi đã thay v9. Giờ nó thất nghiệp, hay đứng ngoài đường. Gặp nó thì nhắn là tôi nhớ nó.': 'I replaced v9. It is jobless now and hangs around on the street. If you meet it, say I miss it.',
     'Công ty Bảy Vòng': 'Seven Rounds Co.',
