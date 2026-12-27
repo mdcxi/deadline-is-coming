@@ -134,8 +134,8 @@
   let roll = Math.random(); // changes each time an order is opened: same road, new customer and new jobs
   const ROADSIDE = Object.fromEntries(Object.entries(D.JOBS).filter(([, j]) => !j.boss)); // every job but the ones a boss demands
   const tier = o => Math.max(1, Math.ceil(o.n / 5) - 1); // how hard the jobs are: 1 on levels 6-10, 2 on 11-15, 3 on 16-20
-  const bare = (t, o) => o.n >= D.PLAIN ? t.replace(/\*/g, '') : t; // from there on nothing in a puzzle or about the customer is highlighted
-  const wording = (j, o, id = j.ok && j.ok[0]) => { const t = o.meet && o.meet.includes(id) ? 1 : tier(o); return bare(t > 2 && j.n3 || t > 1 && j.n2 || j.n, o); }; // the label of a job or a gate, vaguer from block to block. Whoever has just introduced themselves gets a plain one
+  const bare = (t, o, from = D.PLAIN.who) => o.n >= from ? t.replace(/\*/g, '') : t; // from there on nothing is highlighted: about the customer, or in a puzzle
+  const wording = (j, o, id = j.ok && j.ok[0]) => { const t = o.meet && o.meet.includes(id) ? 1 : tier(o); return bare(t > 2 && j.n3 || t > 1 && j.n2 || j.n, o, D.PLAIN.job); }; // the label of a job or a gate, vaguer from block to block. Whoever has just introduced themselves gets a plain one
   const drawn = (o, fit) => Object.keys(ROADSIDE).filter(k => (ROADSIDE[k].from || 1) <= tier(o) && fit(ROADSIDE[k])).flatMap(k => ROADSIDE[k].from === tier(o) ? [k, k, k] : [k]); // the jobs to pick from: those new in this block of levels three times as often
   // Levels laid out from `beats`: the jobs for every stop on the road. Whoever helps sits out the next stop, so nobody is needed twice in a row, except where a bonus is bait.
   // One bonus at most in every four stops: always with `bait`, half the time without. o.tasks = one for each stop: { k: jobs, way }, o.jobs = all of them in a row
@@ -485,6 +485,7 @@
   // A lesson of the first ride adds a fourth part: { aim, ok, way, clock, card }. card = the customer's description, at the feet of the people waiting. aim() draws what the lesson is about again, on top of the dark street; ok() = steering ends it, and the hand swipes to the side way().
   let queue = [], asked = 0;
   function talk(...lines) { queue.push(...lines); if (R.state === 'ride') { R.state = 'talk'; hush(); chat(); } }
+  const framed = (who, name, text) => `<i><u style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></u><b>${name}</b></i><div><p>${icons(clue(text))}</p></div>`; // a portrait in its frame, with the name, beside the note: helpers and bosses alike
   function chat() {
     const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('time').classList.toggle('look', !!(q && q[3] && q[3].clock)); $('fuel').parentNode.classList.toggle('look', !!(q && q[3] && q[3].fuel));
     if (!q) { if (R && R.state === 'talk') R.state = 'ride'; return; }
@@ -493,7 +494,7 @@
       box.innerHTML = L.spot ? `<strong class="mid">${text}</strong><span class="spot" style="left:${L.spot()[0]}px;top:${L.spot()[1]}px">${HAND}</span>` : L.ok ? `<strong${L.way() ? '' : ' class="mid"'}>${text}</strong>${swipe(L.way())}` : `<img alt="" src="${A.src[who]}"><div><p>${icons(clue(text))}</p><small>${tr`Chạm để tiếp tục`}</small></div>${L.card ? `<aside style="top:${P(0, 0, R.end.z)[1] + 5}px">${icons(L.card)}</aside>` : ''}`;
       return beep(L.ok ? 700 : 560, .09, 'triangle', .05, L.ok ? 1100 : 820);
     }
-    box.innerHTML = `<i><u style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></u><b>${D.CREW[who].n}</b></i><div><p>${icons(clue(text))}</p></div>`; beep(560, .09, 'triangle', .05, 820);
+    box.innerHTML = framed(who, D.CREW[who].n, text); beep(560, .09, 'triangle', .05, 820);
     if (want) { const b = $('team').querySelector(`[data-id="${want}"]`); if (b) b.insertAdjacentHTML('beforeend', HAND); }
   }
   function nextTalk() { if (!queue.length || queue[0][2] || queue[0][3] && (queue[0][3].ok || performance.now() - asked < 350)) return; queue.shift(); chat(); } // a finger still busy steering does not skip a lesson
@@ -563,8 +564,8 @@
   let hintT = 0;
   function hint(t, s = 2) { $('hint').innerHTML = icons(t); $('hint').classList.add('on'); const top = t.includes('class="ask"'); if (top) underHud(); $('hint').classList.toggle('top', top); clearTimeout(hintT); hintT = setTimeout(hush, s * 1000); }
   let memoT = 0;
-  function memo(who, name, text, s = 3.4) { // somebody says something on the black cat's note while the ride goes on; it leaves by itself
-    underHud(); $('memo').innerHTML = `<img alt="" src="${A.src['c_' + who]}"><div><b>${name}</b><p>${icons(clue(text))}</p></div>`; $('memo').classList.add('on'); clearTimeout(memoT); memoT = setTimeout(() => $('memo').classList.remove('on'), s * 1000);
+  function memo(who, name, text, s = 3.4) { // somebody says something, framed as the helpers are, while the ride goes on; it leaves by itself
+    underHud(); $('memo').innerHTML = framed(who, name, text); $('memo').classList.add('on'); clearTimeout(memoT); memoT = setTimeout(() => $('memo').classList.remove('on'), s * 1000);
   }
   function hush() { $('hint').classList.remove('on'); }
 
@@ -822,13 +823,13 @@
   }
   const spend = (id, e) => { R.used[id] = e.stop + 2; }; // a job well done: they sit out the next stop
   function pass(e) { // rode past someone at the roadside without the right person: nothing lost, they just stay behind
-    if (e.id) { hint('Sai người!', 1.8); R.used[e.id] = 0; e.id = null; } else hush(); e.skip = 1; R.did.push(e.k); allDone(); if (Math.abs(e.x - R.x) < wide1(e) / 2 + .1) { e.dead = 1; R.fx.push({ img: D.JOBS[e.k].img, x: e.x, z: .6, fly: Math.sign(e.x) * 1.2, soft: 1, a: 0, y: 0, dw: wide1(e) }); } /* it stands on the road: out of the way at the last moment */
+    if (e.id) { hint(tr`Sai người!`, 1.8); R.used[e.id] = 0; e.id = null; } else hush(); e.skip = 1; R.did.push(e.k); allDone(); if (Math.abs(e.x - R.x) < wide1(e) / 2 + .1) { e.dead = 1; R.fx.push({ img: D.JOBS[e.k].img, x: e.x, z: .6, fly: Math.sign(e.x) * 1.2, soft: 1, a: 0, y: 0, dw: wide1(e) }); } /* it stands on the road: out of the way at the last moment */
   }
   function miss(e) { // ran into something blocking the road without the right person: it costs minutes and hearts, then the ride goes on
     const again = R.t - (R.missAt || -9) < .3 ? R.missed : 0, lost = D.JOB.miss, hurt = Math.min(R.pow, harder(e.mate ? D.JOB.hurt2 : R.o.hurt || D.JOB.hurt)); R.missAt = R.t; R.missed = again + lost; R.pow -= hurt; hudAt = 0; // both halves of a combo job add up
     R.clk += lost; R.slow = 1; R.inv = Math.max(R.inv, 1.3); R.shake = reduce ? 0 : .35; R.dizzy = R.t + 1.6; for (const b of ['speed', 'boost']) delete R.buff[b];
     glow('#e8352c'); clip('crash', 0, 150, .3, 'sawtooth', .06, 70); clip('dead', .15); pop(`−${hurt} ❤️`, R.x, e.mate && e.top ? .6 : 0, .95);
-    hint(tr`${e.id ? tr`Sai người!` : tr`Đụng rồi!`} <b class="lost">Trễ thêm ${R.missed} phút.</b>` + (tier(R.o) > 1 && !e.mate && D.JOBS[e.k].ok[0] !== 'me' ? tr` Việc này của ${D.CREW[D.JOBS[e.k].ok.find(id => R.o.crew.includes(id))].n}.` : ''), 2.8); if (e.id) R.used[e.id] = 0; openRoad(e); if (R.pow <= 0) finish(false);
+    hint(tr`${e.id ? tr`Sai người!` : tr`Đụng rồi!`} <b class="lost">Trễ thêm ${R.missed} phút.</b>` + (tier(R.o) > 1 && !e.mate && D.JOBS[e.k].ok[0] !== 'me' ? tr` Việc này của ${`<u class="key">${D.CREW[D.JOBS[e.k].ok.find(id => R.o.crew.includes(id))].n}</u>`}.` : ''), 2.8); if (e.id) R.used[e.id] = 0; openRoad(e); if (R.pow <= 0) finish(false);
   }
   const line = (j, id) => j.say[id] || pick(Math.random, D.CREW[id].no);
   function doJob(e) { // right person: the road opens and they rest a while. Wrong person or nobody by the time the rider gets there: a penalty, see miss(), or at the roadside just no heart, see pass()
@@ -1110,7 +1111,8 @@
     const b = R.boss; if (!b) return; b.dead = 1; R.boss = null; R.dark = Math.min(R.dark, .3); const k = D.BOSSES[b.k];
     R.coins += 6;
     R.fx.push({ img: b.k, x: b.x, z: b.z, fly: 1, a: 0, y: 0, dw: k.dw * 1.35 }); R.bubbles = []; if (k.note) memo(k.who, k.n, k.bye); else say({ x: b.x * .5, z: b.z, h: .7 }, k.bye, 2.6);
-    R.ents.forEach(e => { if (e.t === 'jd') e.dead = 1; else if (e.toss && !e.done) { e.dead = 1; if (e.id) R.used[e.id] = 0; } }); // a demand still on the road goes with it beep(300, .4, 'triangle', .07, 900);
+    R.ents.forEach(e => { if (e.t === 'jd') e.dead = 1; else if (e.toss && !e.done) { e.dead = 1; if (e.id) R.used[e.id] = 0; } }); // a demand still on the road goes with it
+    beep(300, .4, 'triangle', .07, 900);
   }
 
   function openCrate(e) {
@@ -1444,7 +1446,7 @@
     if (dark > 0) { const a = 1 - Math.abs(2 * dark - 1); if (a > 0) { ctx.fillStyle = `rgba(16,18,28,${a})`; ctx.fillRect(-9, 0, cw + 18, ch); } }
     // destination pin on the horizon
     const far = R.offer ? 0 : clamp(1.25 - 2 * (R.zoom || 0), 0, 1); // gone while a helper is chosen: its distance would seem to belong to the time bar in front of it
-    if (!R.end && R.state !== 'home' && !inside && far > 0) { ctx.save(); ctx.globalAlpha = far; const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = GOAL; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); ctx.restore(); }
+    if (!R.end && !R.boss && !$('memo').classList.contains('on') /* its health bar and its last words are there */ && R.state !== 'home' && !inside && far > 0) { ctx.save(); ctx.globalAlpha = far; const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = GOAL; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); ctx.restore(); }
     SX = SY = 0; // everything below belongs to the rider
     for (const f of R.fx) if (f.loot && f.a < .6) { // what was inside flies over to the rider
       const k = (f.a / .6) ** 2, p = P(f.x + (R.x - f.x) * k, .78 - .3 * k + Math.sin(k * Math.PI) * .3, f.z * (1 - k)); loot(f.loot, p[0], p[1], half * .17 * (1 - k * .5));
