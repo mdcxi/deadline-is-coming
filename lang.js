@@ -229,7 +229,7 @@
     'Lưu ý: phí 💵 5': 'Note: costs 💵 5',
     'Lưu ý: hầm tối, có ổ gà': 'Note: dark, with potholes',
     'Hạnh': 'Hannah',
-    'Lam': 'Luna',
+    'Haru': 'Haru',
     'Tư': 'Old Joe',
     'Huy': 'Hugh',
     'Ngọc': 'Ruby',
