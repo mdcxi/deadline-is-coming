@@ -238,6 +238,7 @@
   const meters = u => Math.round(u * 3 / 10) * 10;
 
   let sel = 0;
+  const POST = 2; // the level after which the first letter comes, and with it the mailbox
   const TERM = 5; // levels shown on one page
   const LAST = D.LEVELS.length, starRow = n => `<span class="st" role="img" aria-label="${tr`${n} trên 3 sao`}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
   function home(n) {
@@ -247,7 +248,7 @@
     const page5 = Math.floor((sel - 1) / TERM) * TERM, turn = (k, t, name) => `<button class="nav" data-lv="${k}" ${k < 1 || k > save.level || k > LAST ? 'disabled' : ''} aria-label="${name}">${t}</button>`;
     $('lv').innerHTML = turn(page5, '‹', tr`5 level trước`) + D.LEVELS.slice(page5, page5 + TERM).map((l, i) => { const k = page5 + i + 1, lock = k > save.level; return `<button data-lv="${k}" class="${k === sel ? 'on' : ''}" ${lock ? 'disabled' : ''} aria-label="Level ${k}${lock ? tr`, chưa mở` : ''}"><b>${k}</b>${lock ? '<i class="lock"></i>' : l.boss && !save.stars[k] ? `<span class="st">${l.mini ? 'MINI' : 'BOSS'}</span>` : starRow(save.stars[k] || 0)}</button>`; }).join('') + turn(page5 + TERM + 1, '›', tr`5 level sau`);
     const first = save.level < 2; // the very first visit only shows the road and Play
-    $('home').classList.toggle('first', first); $('play').innerHTML = first ? tr`Chạm để chơi` : 'PLAY' + (aim === 'play' ? HAND : ''); $('mailb').classList.toggle('new', save.level - 1 > save.read);
+    $('home').classList.toggle('first', first); $('home').classList.toggle('nomail', save.level <= POST); $('play').innerHTML = first ? tr`Chạm để chơi` : 'PLAY' + (aim === 'play' ? HAND : ''); $('mailb').classList.toggle('new', save.level - 1 > save.read);
     $('ups').innerHTML = icons(Object.entries(D.UP).map(([k, u]) => { // LastZ's upgrade cards: name, picture, level, what the next level gives, price
       const l = save.up[k], p = u.price[l], max = l >= u.max;
       return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b>${u.n}</b><i>${u.i}</i><em class="lvl">Level ${l + 1}</em><span>${u.d}</span><strong>${max ? '' : `${l * u.step} <u>➜</u> `}${(max ? l : l + 1) * u.step} ${u.unit}</strong><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
@@ -1280,6 +1281,11 @@
     chat.forEach((c, i) => setTimeout(() => { if (!run.closed) { run.bubbles = [{ e: c[0], t: c[1], d: 9 }]; beep(i ? 420 : 600, .08, 'triangle', .05); } }, 150 + i * 1900));
     setTimeout(receipt, chat.length ? 3900 : 700); run.skip = chat.length ? receipt : null; // tap to skip the chat
   }
+  function mailIn() { // the mailbox button shows itself in the middle of the screen, then flies to the left
+    const b = $('mailb'), h = $('home'); if (reduce || !b.animate) return; const q = b.getBoundingClientRect(), w = h.getBoundingClientRect(), x = w.left + w.width / 2 - q.left - q.width / 2, y = w.top + w.height * .45 - q.top - q.height / 2, to = (a, c, z) => `translate(${x * a}px,${y * c}px) scale(${z})`;
+    h.classList.add('fly'); const fly = b.animate([{ transform: to(1, 1, 0), easing: 'ease-out' }, { transform: to(1, 1, 2.5), offset: .14 }, { transform: to(1, 1, 2.1), offset: .2 }, { transform: to(1, 1, 2.2), offset: .48, easing: 'ease-in' }, { transform: to(.55, .8, 1.8), offset: .66, easing: 'ease-out' }, { transform: to(0, 0, 1), offset: .88 }, { transform: 'scale(1.18)', offset: .94 }, { transform: 'none' }], { duration: 1900, delay: CUT, fill: 'backwards' });
+    setTimeout(() => beep(660, .16, 'triangle', .05, 990), CUT + 100); fly.finished.catch(() => { /* cut short */ }).then(() => { h.classList.remove('fly'); beep(880, .09, 'triangle', .05, 1100); });
+  }
   function mailbox() { // job replies so far, newest first; opening it clears the red dot
     save.read = save.level - 1; persist(); $('mailb').classList.remove('new');
     sheet(`<div class="bh"><span>${tr`Hộp thư`}</span></div><div class="in">${D.MAIL.slice(0, save.level - 1).reverse().map(m => `<h3>${m[0]}</h3><p class="q">${m[1]}</p>`).join('')}<button class="btn" id="ok">${tr`Đóng`}</button></div>`);
@@ -1306,7 +1312,7 @@
   function night(n) { // a job reply after every new level
     const m = D.MAIL[n - 1], end = n >= LAST;
     sheet(`<div class="bh"><span>${tr`Hộp thư mới`}</span></div><div class="in"><h2>${tr`${`<span style="display:${m[0].length < 8 ? 'inline' : 'block'}">${m[0]}</span>`} đã phản hồi`}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">OKAY</button></div>`);
-    $('ok').onclick = () => cut(() => home(n + 1));
+    $('ok').onclick = () => cut(() => { home(n + 1); if (n === POST) mailIn(); });
   }
 
   // ---------- ride: drawing ----------
