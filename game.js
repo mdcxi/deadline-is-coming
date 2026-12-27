@@ -92,7 +92,7 @@
   const hideSheet = () => $('sheet').classList.remove('on');
 
   document.documentElement.style.setProperty('--k-coin', `url(${A.src.coin})`); document.documentElement.style.setProperty('--hand', `url(${A.HAND})`);
-  // The opening story, a comic (comic.js): the panels of a page come in one after another and what is said is typed. A tap completes the page, the next one turns it; it also turns by itself.
+  // The opening story, a comic (comic.js): the panels of a page come in one after another and what is said is typed. A tap completes the page, the next one turns it; it never turns by itself (the user's choice).
   let tale = 0, hurry = 0, wake = null; // tale = the page being shown (anything older stops), hurry = the player tapped: no more waiting on this page
   const nap = ms => new Promise(r => { if (hurry) return r(); const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; });
   const rookie = () => save.level < 2; // level 1 not won yet: every visit starts with the story, the app and the whole tutorial, and there is no way out of the ride (no pause, only Close under the map)
@@ -105,16 +105,16 @@
     const at = (x, y, w, h) => `left:${x / 3.6}%;top:${y / 4}%;width:${w / 3.6}%${h ? `;height:${h / 4}%` : ''}`;
     box.innerHTML = page.map((q, i) => { const line = q.cut || `2,2 ${q.w - 2},2 ${q.w - 2},${q.h - 2} 2,${q.h - 2}`; return `<div class="pn ${q.by}" style="${at(q.x, q.y, q.w, q.h)}"><svg viewBox="0 0 ${q.w} ${q.h}" aria-hidden="true"><clipPath id="pn${i}"><polygon points="${line}"/></clipPath><g clip-path="url(#pn${i})" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${q.art}</g><polygon points="${line}" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/></svg></div>`; }).join('')
       + page.map((q, i) => (q.say || []).map(s => `<div class="sy ${s[0]}" data-of="${i}" style="${at(s[1], s[2], s[3])}"><p><span></span><s>${s[4]}</s>${s[5] ? `<i style="--t:${s[5].tail}%"></i>` : ''}</p></div>`).join('')).join('');
-    const pns = [...box.querySelectorAll('.pn')], says = [...box.querySelectorAll('.sy')]; let read = 0; await nap(120);
+    const pns = [...box.querySelectorAll('.pn')], says = [...box.querySelectorAll('.sy')]; await nap(120);
     for (const [i, pn] of pns.entries()) {
       if (me !== tale) return; pn.classList.add('in'); await nap(480);
       for (const s of says.filter(q => +q.dataset.of === i)) {
-        if (me !== tale) return; s.classList.add('in'); const on = s.querySelector('span'), off = s.querySelector('s'), all = off.textContent; read += all.length;
+        if (me !== tale) return; s.classList.add('in'); const on = s.querySelector('span'), off = s.querySelector('s'), all = off.textContent;
         for (let k = 1; k <= all.length; k++) { if (hurry) k = all.length; on.textContent = all.slice(0, k); off.textContent = all.slice(k); if (!hurry && k % 2 && all[k - 1] > ' ') tick(); await nap(/[.!?\n]/.test(all[k - 1]) ? 150 : 26); if (me !== tale) return; } // what is still to come already takes its room, so no line jumps
         await nap(320);
       }
     }
-    if (me !== tale) return; hurry = 0; $('story').classList.add('wait'); await new Promise(r => { const t = reduce ? 0 : setTimeout(r, 2200 + read * 14); wake = () => { clearTimeout(t); r(); }; });
+    if (me !== tale) return; hurry = 0; $('story').classList.add('wait'); await new Promise(r => { wake = r; }); // the page stays until it is tapped
     if (me === tale) { if (C.pages[n + 1]) clip('paper', 0); /* not into the last picture, that is no page */ story(n + 1); }
   }
   $('story').onclick = e => { if (!e.target.closest('button')) tap(); /* the buttons have their sound already */ if (e.target.closest('#skip')) return cut(told); if ($('strip').classList.contains('end')) { if (hurry) cut(told); return; } const go = wake; if (!$('story').classList.contains('wait')) hurry = 1; if (go) go(); };
