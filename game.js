@@ -928,7 +928,7 @@
     if (v.t === 'e') { const k = D.KINDS[v.k], W = thin(R.dist + z); if (k.w > .27 && !v.mid && !beside(v.x / W)) v.x = (v.x < 0 ? -.3 : .3) * W; /* wide ones never in the middle, a touch can end the ride */ const walk = beside(v.x / W) ? Math.min(k.walk || 0, .08) : k.walk || 0, x = hug(v.x, k.dw, W, walk); R.ents.push({ t: 'e', k: v.k, x, z, req: v.req, ph: R.r() * 6, x0: x, walk }); }
     else if (v.t === 'horde') { // one little robot, or two: by turns one at each edge with the middle free, and side by side with the other side free. Never closer than a robot is wide, or one covers the other's hearts
       const W = thin(R.dist + z), two = v.n > 1 && W > .9, side = v.x < 0 ? -1 : 1; if (two) R.duo = !R.duo;
-      const xs = !two ? [v.x * W] : R.duo ? [-.78, .78] : [side * .78, side * .28]; const all = D.LITTLE, k = all[R.herd = R.herd == null ? R.o.n === 4 ? 0 : Math.floor(R.r() * all.length) : (R.herd + 1) % all.length]; xs.forEach((x, i) => R.ents.push({ t: 'e', k, x, z, req: 1, ph: R.r() * 6, x0: 0 })); }
+      const xs = !two ? [v.x * W] : R.duo ? [-.78, .78] : [side * .78, side * .28]; const all = D.LITTLE, k = all[R.herd = R.herd == null ? R.o.n === 4 ? 0 : Math.floor(R.r() * all.length) : (R.herd + 1) % all.length].replace(...R.o.n === 4 ? ['bot', 'khu'] : ['', '']); xs.forEach((x, i) => R.ents.push({ t: 'e', k, x, z, req: 1, ph: R.r() * 6, x0: 0 })); }
     else if (v.t === 'hole') R.ents.push({ t: 'hole', req: D.HOLE, x: lane(v.x, thin(R.dist + z)), z });
     else if (v.t === 'wx') { const w = D.WEATHER[R.o.wx]; R.sky = R.o.wx; R.flash = 1; hint(w.say, 3.2); beep(140, .5, 'sawtooth', .04, 80); }
     else if (v.t === 'pow') { R.ents.push({ t: 'pow', z, g: v.g, x: 0 }); }

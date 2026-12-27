@@ -89,7 +89,7 @@ body{background:#4a2a26}
 /* the crew levels in kit pieces: countdown, job and helper tiles, customer profile */
 #count{height:18px;margin-top:-2px;border:1px solid transparent;border-radius:9px;background:none;box-shadow:none;border-image:var(--k-bar) 14 14 fill/8px}#count i{position:absolute;left:3px;right:3px;top:3px;bottom:3px;height:auto;border-radius:5px;background:#ffb22e;box-shadow:inset 0 -3px 0 rgba(90,30,20,.18)}#count.hot i{background:#f85d64}
 .prof small{font:800 16px/1.2 "Baloo 2",sans-serif;color:var(--woodd)}
-.prof{border:1px solid transparent;border-radius:0;background:none;border-image:var(--k-cardy) 44 36 44 fill/34px 16px 20px;padding:5px 16px 16px;color:var(--ink)}.prof small+p{margin-top:13px}
+.prof{border:1px solid transparent;border-radius:0;background:none;border-image:var(--k-cardy) 44 36 44 fill/34px 16px 20px;padding:0 16px 16px;color:var(--ink)}.card .prof>small{height:30px;line-height:30px;margin-top:4px;text-align:center}.prof small+p{margin-top:6px}
 /* the lessons of the first ride: the black cat beside a paper note of the kit, or a command in capitals on the street over the swiping hand */
 #talk.tut{background:none;display:none;padding:0}#talk.tut.on{display:block}
 #talk.tut>img{position:absolute;z-index:1;left:12px;top:calc(167px + env(safe-area-inset-top));width:106px;height:95px;animation:face .3s ease-out}
