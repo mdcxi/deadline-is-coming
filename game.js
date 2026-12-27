@@ -261,14 +261,14 @@
   function home(n) {
     sel = Math.min(n || sel || save.level, save.level, LAST); idle(); hushEngine(); show('home'); hideSheet(); resize();
     $('hcash').innerHTML = icons(cash(save.money)); const aim = coach();
-    $('wing').innerHTML = `<b>LEVEL ${sel}</b><span>${D.LEVELS[sel - 1].name}</span>`;
+    $('wing').innerHTML = `<b>${tr`CẤP ĐỘ ${sel}`}</b><span>${D.LEVELS[sel - 1].name}</span>`;
     const page5 = Math.floor((sel - 1) / TERM) * TERM, turn = (k, t, name) => `<button class="nav" data-lv="${k}" ${k < 1 || k > save.level || k > LAST ? 'disabled' : ''} aria-label="${name}">${t}</button>`;
-    $('lv').innerHTML = turn(page5, '‹', tr`5 level trước`) + D.LEVELS.slice(page5, page5 + TERM).map((l, i) => { const k = page5 + i + 1, lock = k > save.level; return `<button data-lv="${k}" class="${k === sel ? 'on' : ''}" ${lock ? 'disabled' : ''} aria-label="Level ${k}${lock ? tr`, chưa mở` : ''}"><b>${k}</b>${lock ? '<i class="lock"></i>' : l.boss && !save.stars[k] ? `<span class="st">${l.mini ? 'MINI' : 'BOSS'}</span>` : starRow(save.stars[k] || 0)}</button>`; }).join('') + turn(page5 + TERM + 1, '›', tr`5 level sau`);
+    $('lv').innerHTML = turn(page5, '‹', tr`5 cấp độ trước`) + D.LEVELS.slice(page5, page5 + TERM).map((l, i) => { const k = page5 + i + 1, lock = k > save.level; return `<button data-lv="${k}" class="${k === sel ? 'on' : ''}" ${lock ? 'disabled' : ''} aria-label="${tr`Cấp độ ${k}`}${lock ? tr`, chưa mở` : ''}"><b>${k}</b>${lock ? '<i class="lock"></i>' : l.boss && !save.stars[k] ? `<span class="st">${l.mini ? 'MINI' : 'BOSS'}</span>` : starRow(save.stars[k] || 0)}</button>`; }).join('') + turn(page5 + TERM + 1, '›', tr`5 cấp độ sau`);
     const first = save.level < 2; // the very first visit only shows the road and Play
-    $('home').classList.toggle('first', first); $('home').classList.toggle('nomail', save.level <= POST); $('play').innerHTML = first ? tr`Chạm để chơi` : 'PLAY' + (aim === 'play' ? HAND : ''); $('mailb').classList.toggle('new', save.level - 1 > save.read);
+    $('home').classList.toggle('first', first); $('home').classList.toggle('nomail', save.level <= POST); $('play').innerHTML = first ? tr`Chạm để chơi` : tr`CHƠI` + (aim === 'play' ? HAND : ''); $('mailb').classList.toggle('new', save.level - 1 > save.read);
     $('ups').innerHTML = icons(Object.entries(D.UP).map(([k, u]) => { // LastZ's upgrade cards: name, picture, level, what the next level gives, price
       const l = save.up[k], p = u.price[l], max = l >= u.max;
-      return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b><i>${u.i}</i>${u.n}</b><em class="lvl">Level ${l + 1}</em><span>${u.d}</span><strong>${max ? '' : `${l * u.step} <u>➜</u> `}${(max ? l : l + 1) * u.step} ${u.unit}</strong><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
+      return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b><i>${u.i}</i>${u.n}</b><em class="lvl">${tr`Cấp độ ${l + 1}`}</em><span>${u.d}</span><strong>${max ? '' : `${l * u.step} <u>➜</u> `}${(max ? l : l + 1) * u.step} ${u.unit}</strong><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
   }
   // LastZ's first levels: level 1 is played by tapping anywhere, then the hand points at the first upgrade (and Play waits
   // until it is bought), at Play, and before level 3 at the second upgrade.
@@ -1217,7 +1217,7 @@
     const o = R.o, left = o.time + R.extra - R.clk, t = $('time');
     t.innerHTML = `<span><small>${tr`Bây giờ`}</small>${clock(o, R.clk)}</span><span${R.jump > 0 || R.due < dueAt() ? ' class="up"' : ''}><small>${tr`Giao trước`}</small>${clock(o, R.due == null ? dueAt() : R.due)}</span>`; t.classList.toggle('hot', left < D.HURRY && !o.safe);
     $('turn').textContent = R.boss ? D.BOSSES[R.o.boss].n : R.junc < 70 ? tr`Ngã tư · ${meters(Math.max(0, R.junc))} m` : R.road && R.road.type === 'alley' && (R.wind || !R.next || R.next.d > 20) ? (R.wind ? arrow(R.wind) : '') : R.next ? arrow(R.next.dir) + (R.next.d < 8 ? '' : ` ${meters(R.next.d)} m`) : ''; // empty on a straight road: the pin on the horizon has the distance
-    $('title').textContent = 'LEVEL ' + o.n + (R.legs[1] ? ` · ${R.leg + 1}/${R.legs.length}` : ''); // which order of how many
+    $('title').textContent = tr`CẤP ĐỘ ${o.n}` + (R.legs[1] ? ` · ${R.leg + 1}/${R.legs.length}` : ''); // which order of how many
     $('hpbox').innerHTML = R.shield ? icons(`<b>🛡️ ${R.shield}</b>`) : ''; cv.setAttribute('aria-label', tr`Đường phố. Còn ${R.pow} tim`);
     $('fuelBar').style.width = R.fuel * 100 + '%'; $('fuel').className = R.fuel < .25 ? 'low' : R.fuel < .55 ? 'mid' : ''; $('fuel').setAttribute('aria-label', tr`Bình xăng còn ${Math.round(R.fuel * 100)}%`);
     $('buffs').innerHTML = Object.entries(R.buff).map(([k, v]) => `<span class="${D.BUFFS[k][1] ? '' : 'bad'}">${D.BUFFS[k][0]} · ${Math.ceil(v)}s</span>`).join('');
@@ -1243,7 +1243,7 @@
   function openPhone() {
     if (!R || R.state !== 'ride') return; R.state = 'pause'; const o = R.o, c = custOf(o), late = o.time + R.extra - R.clk;
     const tile = (k, v, bad) => `<span><small>${k}</small><b${bad ? ' class="neg"' : ''}>${v}</b></span>`, wall = !(o.crew && !mixed(o) || !R.pz.need || !R.wall && gone() > o.len * .9 || !o.crew && R.pz.open);
-    sheet(`<div class="bh"><span>Level ${o.n}</span></div><div class="chart${o.map ? ' tall' : ''}"><canvas id="big"></canvas></div><div class="in">${o.map ? legend() : ''}<h2>${mystery(o) ? tr`Khách là ai đây?` : tr`Giao cho ${c.n}`}</h2><b class="to">${o.to}</b>${mystery(o) ? '' : `<p class="to">${c.d}</p>`}<p class="q">“${o.note}”</p>
+    sheet(`<div class="bh"><span>${tr`Cấp độ ${o.n}`}</span></div><div class="chart${o.map ? ' tall' : ''}"><canvas id="big"></canvas></div><div class="in">${o.map ? legend() : ''}<h2>${mystery(o) ? tr`Khách là ai đây?` : tr`Giao cho ${c.n}`}</h2><b class="to">${o.to}</b>${mystery(o) ? '' : `<p class="to">${c.d}</p>`}<p class="q">“${o.note}”</p>
       <div class="tiles">${tile(tr`Còn lại`, `${meters(Math.max(0, togo()))} m`)}${tile(tr`Bây giờ`, clock(o, R.clk))}${tile(tr`Giao trước`, clock(o, o.time + R.extra), late < 10)}${wall ? tile(D.WALLS[R.pz.wall].n, R.pow >= R.pz.need ? tr`đủ ❤️ phá` : tr`thiếu ${R.pz.need - R.pow} ❤️`, R.pow < R.pz.need) : ''}</div>
       ${!mystery(o) ? '' : o.gossip ? about(o) : `<div class="prof"><small>${tr`Hồ sơ khách`}</small>${clues(o)}</div>`}
       <div class="two">${rookie() ? `<button class="btn" id="go">${tr`Đóng`}</button>` : `<button class="btn line" id="quit">${tr`Về nhà`}</button><button class="btn" id="go">${tr`Chạy tiếp`}</button>`}</div></div>`);
@@ -1254,7 +1254,7 @@
   function comeBack() { // the player left the game in the middle of a ride: ask before going on
     if (!R || R.state !== 'ride') return; R.state = 'pause'; const at = Math.max(0, Math.min(100, gone() / R.o.len * 100));
     sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[heroPic()])}"><h2>${tr`Mừng bạn quay lại!`}</h2><p class="q">${tr`Chơi tiếp chuyến đang chạy dở?`}</p>
-      <div class="trip"><p><b>Level ${R.o.n}</b><span>${tr`Còn ${meters(Math.max(0, togo()))} m`}</span></p><div><i style="width:${at}%"></i><s style="left:${at}%;background-image:url(&quot;${A.url(A.src.face).replace(/'/g, '%27')}&quot;)"></s>${$('prog').querySelector('svg').outerHTML}</div></div>
+      <div class="trip"><p><b>${tr`Cấp độ ${R.o.n}`}</b><span>${tr`Còn ${meters(Math.max(0, togo()))} m`}</span></p><div><i style="width:${at}%"></i><s style="left:${at}%;background-image:url(&quot;${A.url(A.src.face).replace(/'/g, '%27')}&quot;)"></s>${$('prog').querySelector('svg').outerHTML}</div></div>
       <div class="two"><button class="btn line" id="quit">${tr`Không`}</button><button class="btn" id="go">${tr`Có`}</button></div></div>`);
     $('go').onclick = () => { hideSheet(); R.state = 'ride'; }; $('quit').onclick = () => cut(home0);
   }
@@ -1287,7 +1287,7 @@
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
-      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again() : next ? tr`Level tiếp theo` : tr`Về nhà`}</button></div>`);
+      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again() : next ? tr`Cấp độ tiếp theo` : tr`Về nhà`}</button></div>`);
       $('ok').onclick = () => right && first && o.n > 1 ? night(o.n) : cut(() => !right ? (o.crew && o.n > 4 || o.hidden ? phone(o.n) : startRide(o)) : home(next ? o.n + 1 : o.n));
     };
     R.bubbles = [];
@@ -1324,7 +1324,7 @@
   speak();
   function night(n) { // a job reply after every new level
     const m = D.MAIL[n - 1], end = n >= LAST;
-    sheet(`<div class="bh"><span>${tr`Hộp thư mới`}</span></div><div class="in"><h2>${tr`${`<span style="display:${m[0].length < 8 ? 'inline' : 'block'}">${m[0]}</span>`} đã phản hồi`}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">OKAY</button></div>`);
+    sheet(`<div class="bh"><span>${tr`Hộp thư mới`}</span></div><div class="in"><h2>${tr`${`<span style="display:${m[0].length < 8 ? 'inline' : 'block'}">${m[0]}</span>`} đã phản hồi`}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} cấp độ. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">OKAY</button></div>`);
     $('ok').onclick = () => cut(() => { home(n + 1); if (n === POST) mailIn(); });
   }
 
