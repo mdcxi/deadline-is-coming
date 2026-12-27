@@ -15,7 +15,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
   | 7 | Khách giấu tên, thêm ổ gà và bảng xanh tặng quà (+2 ❤️ hoặc +1 🛡️) |
   | 8 | Mưa |
   | 9 | Cạn xăng (mèo đen giải thích bình xăng lần đầu), thêm thứ rượt theo |
-  | 10 | Bản đồ ngã rẽ (mèo đen giải thích ba lối ở ngã tư đầu tiên) và boss Thầu Phát (chủ thầu đào đường, hình khách kính đen) |
+  | 10 | Bản đồ ngã rẽ và boss Thầu Phát (chủ thầu đào đường, hình khách kính đen) |
   | 11 tới 20 | Trộn bảng tim và người giúp, thêm bốn người mới và chuyện ngoài phố. Mini boss level 15, boss Bà Nga level 20 |
 
 - Nhịp level 11 trở đi theo LastZ (`beats` trong `LEVELS`, xếp bằng `lay()`): thứ để gom hoặc việc phải giải, một đợt vật cản, rồi đợt sau đông hơn. Sau boss là một level dễ thở. Ngoài việc, bảng tim, bảng tặng (`crate`), đèn, còn có `wave` (một đoạn chỉ toàn vật cản), `hunt` (thứ rượt theo từ phía sau), `row` (hàng robot chừa một khe), `combo` (việc cần hai người) và `way` (hầm chui hay cầu vượt, muốn vào thì vào). Đường dài thì bình xăng cũng to theo.
@@ -67,7 +67,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 ## Quy ước
 
 - Có bản mới thì game tự biết và tự tải lại khi đang ở màn hình chính, không mất tiến trình, không cần mở cửa sổ ẩn.
-- Cài đặt (nút bánh răng ở màn hình chính): nhạc nền, âm thanh, ngôn ngữ ENG/VN (mặc định là tiếng Anh, chọn VN thì máy nhớ). Viết chữ mới bằng tiếng Việt, rồi thêm bản tiếng Anh vào `lang.js`; câu nào chưa có thì vẫn hiện tiếng Việt. Nhạc nền là file `music.m4a` (bài `game_track` của BMWRacing, đã cắt đúng nhịp để lặp lại mượt); muốn đổi bài thì thay file này.
+- Cài đặt (nút bánh răng ở màn hình chính): nhạc nền, âm thanh, ngôn ngữ ENG/VN (có cả trong bảng tạm dừng khi đang chạy) (mặc định là tiếng Anh, chọn VN thì máy nhớ). Viết chữ mới bằng tiếng Việt, rồi thêm bản tiếng Anh vào `lang.js`; câu nào chưa có thì vẫn hiện tiếng Việt. Nhạc nền là file `music.m4a` (bài `game_track` của BMWRacing, đã cắt đúng nhịp để lặp lại mượt); muốn đổi bài thì thay file này.
 - Tiền: icon rồi tới số, ví dụ `💵 110`. Trong chữ cứ viết 💵, game tự vẽ thành đồng xu. Không viết "đ" hay "k".
 - Giờ: một giây chạy xe là một phút trên đồng hồ trong game (cả game chạy nhanh hơn 15%, chỉnh ở `PACE`). Lúc xe tự chậm lại cho người chơi suy nghĩ thì đồng hồ cũng chậm theo; kẹt, bị cản, té xe hay hết xăng thì không. Đồng hồ hiện "Bây giờ" và "Giao trước", đều màu trắng; còn dưới 12 phút thì "Bây giờ" đổi đỏ và nhấp nháy.
 - Khúc cua là góc phố thật: đường có hình dạng thật (`shape`, `spot` trong `game.js`), máy quay quay theo. Góc cua tự dời tới chỗ không có việc, bảng, đèn hay đường tránh (`corners`). Ngã tư ở level 10 và 18 có đủ các nhánh phố, chọn nhánh nào thì quẹo vô nhánh đó.

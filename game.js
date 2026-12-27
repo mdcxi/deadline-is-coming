@@ -33,22 +33,26 @@
       ac = ac || new AudioContext(); sfx = ac.createGain(); tune = ac.createGain(); sfx.connect(ac.destination);
       song = new Audio(); song.preload = 'none'; song.loop = true; song.src = 'music.m4a'; ac.createMediaElementSource(song).connect(tune).connect(ac.destination); volume();
     }
-    if (ac.state === 'suspended' && !document.hidden) ac.resume(); if (!loaded) load(); music(); return ac;
+    if (ac.state !== 'running' && !document.hidden /* an iPhone also says 'interrupted', after a call */) ac.resume(); if (!loaded) load(); music(); return ac;
   }
   function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
-  // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out.
-  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 }, moto: { f: 'horn_moto', ext: 'm4a', from: 0, vol: .35 }, car: { f: 'horn_car', ext: 'm4a', from: 0, vol: .5 } };
-  const HORN = { punk: 'moto', ninja: 'moto', car1: 'car', car2: 'car', bus: 'car', tin: 'car' }; // who honks on showing up, as an overtaker or a chaser
-  const honk = k => { clip(HORN[k], 0); if (HORN[k] === 'car') clip('car', .62); }; // cars and trucks: twice
+  // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out. lift: decibels more above 700 Hz, for a sound that is nearly all bass, which the speaker of a phone cannot play.
+  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5, lift: 9 }, bump: { f: 'explode1', from: .075, vol: 2.6, lift: 9 }, boost: { f: 'boost', ext: 'm4a', from: 0, vol: .8 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 }, moto: { f: 'horn_moto', ext: 'm4a', from: 0, vol: .5 }, car: { f: 'horn_car', ext: 'm4a', from: 0, vol: .68 }, quack: { f: 'quack', from: .015, vol: .6 } };
+  const HORN = { punk: 'moto', ninja: 'moto', balloon: 'moto', car1: 'car', car2: 'car', bus: 'car', tin: 'car', goose: 'quack' }; // what is heard when one shows up, as an overtaker or a chaser
+  const honk = k => ({ car: [0, .62], quack: [0, .28, .56] }[HORN[k]] || [0]).forEach(at => clip(HORN[k], at, 360, .25, 'sawtooth', .06, 350)); // cars and trucks twice, the goose three times
   let loaded = 0;
+  function fetchClip(c) { // until it is there the beep stands in. A failed one is asked for again the next time it is needed
+    if (c.buf || c.busy) return; c.busy = 1; const fail = () => { c.busy = 0; };
+    fetch(`sound/${c.f}.${c.ext || 'mp3'}`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { c.buf = d; c.busy = 0; }, fail)).catch(fail);
+  }
   function load() {
-    loaded = 1; for (const c of Object.values(CLIPS)) fetch(`sound/${c.f}.${c.ext || 'mp3'}`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { c.buf = d; }, () => { /* the beep stands in */ })).catch(() => { /* the beep stands in */ });
+    loaded = 1; Object.values(CLIPS).forEach(fetchClip);
     ac.decodeAudioData(Uint8Array.from(atob(A.TAP), c => c.charCodeAt(0)).buffer, b => { tock = b; if (early) tap(); }, () => { /* silent taps */ });
   }
   let engine = null; // the start-up being heard, cut short when the ride is left
   function clip(name, wait, ...beeps) { // beeps: what to play while the file is not there
-    const c = CLIPS[name]; if (!c.buf) { if (beeps.length) beep(...beeps); return; } audio();
-    const s = ac.createBufferSource(), g = ac.createGain(), at = ac.currentTime + wait; s.buffer = c.buf; g.gain.value = c.vol; s.connect(g).connect(sfx); s.start(at, c.from);
+    const c = CLIPS[name]; if (!c.buf) { if (loaded) fetchClip(c); if (beeps.length) beep(...beeps); return; } audio();
+    const s = ac.createBufferSource(), g = ac.createGain(), at = ac.currentTime + wait; s.buffer = c.buf; g.gain.value = c.vol; s.connect(g); let out = g; if (c.lift) { out = ac.createBiquadFilter(); out.type = 'highshelf'; out.frequency.value = 700; out.gain.value = c.lift; g.connect(out); } out.connect(sfx); s.start(at, c.from);
     if (name === 'engine') { hushEngine(); engine = { s, g }; s.onended = () => { if (engine && engine.s === s) engine = null; }; }
   }
   function hushEngine() { if (!engine) return; engine.g.gain.setTargetAtTime(0, ac.currentTime, .05); engine.s.stop(ac.currentTime + .3); engine = null; }
@@ -74,7 +78,7 @@
 
   // ---------- screens ----------
   const GOAL = '#e8352c'; // the destination is red everywhere: the pin on the map, on the horizon and at the end of the bar, the line where the customers wait
-  $('prog').querySelector('u').style.backgroundImage = `url("${A.url(A.src.face)}")`; document.documentElement.style.setProperty('--gas', `url("${A.url(A.src.gas)}")`); document.documentElement.style.setProperty('--clock', `url("${A.url(A.src.clock)}")`);
+  $('prog').querySelector('s').style.backgroundImage = `url("${A.url(A.src.face)}")`; document.documentElement.style.setProperty('--gas', `url("${A.url(A.src.gas)}")`); document.documentElement.style.setProperty('--clock', `url("${A.url(A.src.clock)}")`);
   const show = id => document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id || (id === 'home' && s.id === 'ride'))); // home sits on top of the live street
   // Outlined icons used across the game. Text may contain these emoji; they are swapped for the drawings on the page and on the canvas.
   const ICONS = { '❤️': { d: 'M0 13C-22 -2 -13 -17 0 -7C13 -17 22 -2 0 13Z', c: '#ff4d4d', n: 'tim' }, '🛡️': { d: 'M0 -14C4 -10 9 -9 13 -9C13 3 9 10 0 14C-9 10 -13 3 -13 -9C-9 -9 -4 -10 0 -14Z', c: '#4aa8ff', n: 'khiên' }, '💵': { d: 'M-13 0A13 13 0 1 0 13 0A13 13 0 1 0 -13 0Z', c: '#ffc93c', n: 'tiền' }, '⛽': { d: 'M-9 13L-9 -13L6 -13L6 13Z', c: '#ef5f55', n: 'xăng' } }, ICON = /(❤️|🛡️|💵|⛽)/, PICS = { '❤️': 'heart', '💵': 'coin', '⛽': 'gas' };
@@ -196,20 +200,22 @@
     many.forEach((q, leg) => { const o = order(lay({ ...lv, ...q, ...(Array.isArray(lv.time) ? { time: lv.time[leg] } : {}) }), n, leg, all); if (leg) o.time += all[leg - 1].time; if (pt && pt.done[leg]) Object.assign(o, pt.done[leg]); all.push(o); }); // every deadline counts from setting off
     const long = all.reduce((q, o) => q + o.len, 0); all.forEach(o => { if (o.beats && n < 9) o.tank = long * 1.6; /* petrol only matters from level 9 on */ else if (o.beats && long > TANK * .9) o.tank = long * 1.15; }); all.forEach((o, i) => { o.more = all.slice(i + 1); o.all = all; }); return all[pt ? pt.done.length : 0]; // a bigger tank for a longer ride
   }
+  const words = r => { const k = Math.floor(r() * D.ITEMS.length), at = () => tr`Số ${1 + Math.floor(r() * 90)} ${pick(r, D.STREETS)}`; return { item: D.ITEMS[k], shop: D.SHOPS[k], from: at(), to: at() }; }; // of an order: always the same ones for the same id
+  const reword = o => Object.assign(o, words(rng(o.id)), { name: D.LEVELS[o.n - 1].name, note: D.LEVELS[o.n - 1].note }); // the language was changed during the ride
   function order(lv, n, leg, before) {
-    const id = 'level' + (lv.seed || n) + (leg ? '-' + leg : ''), r = rng(id), k = Math.floor(r() * D.ITEMS.length);
-    return mix({ ...lv, id, n, leg, item: D.ITEMS[k], shop: D.SHOPS[k], from: tr`Số ${1 + Math.floor(r() * 90)} ${pick(r, D.STREETS)}`, to: tr`Số ${1 + Math.floor(r() * 90)} ${pick(r, D.STREETS)}`,
+    const id = 'level' + (lv.seed || n) + (leg ? '-' + leg : ''), r = rng(id);
+    return mix({ ...lv, id, n, leg, ...words(r),
       time: Math.round((lv.safe ? 1 : 1 - swifter() * .65) * (lv.time || Math.ceil((lv.len / V * lv.ease + 2.5 + (lv.boss ? 11 : 0) + lv.lights.length * 3) / (lv.beats ? 1 : 5)) * (lv.beats ? 1 : 5))), route: route(r, lv.turns) }, before);
   }
   const orders = o => 1 + (o.more || []).length; // how many customers on this ride
   const mystery = o => o.hidden ? D.PROFILE[o.cust] : null, about = o => o.gossip ? rumours(R ? R.tips : []) : profile(mystery(o), o); // the profile, when the customer has to be deduced
   const profile = (q, o) => `<div class="prof"><small>${tr`Hồ sơ khách`}</small>${q.map(r => `<p><span>${r[0]}</span>${clue(bare(r[1], o))}</p>`).join('')}<b>${tr`Nhớ kỹ nha! Tới nơi có ba người, nhìn xem ai hợp với thói quen này.`}</b></div>`;
   const clues = o => `<span class="clues">${D.PROFILE[o.cust].map(r => `<span>${clue(bare(r[1], o))}</span>`).join('')}</span>`; // the same profile, short, for the end of every ride
-  const heard = q => `<span class="clues">${[0, 1, 2].map(i => `<span>${q[i] ? clue(bare(q[i], R.o)) : '? ? ?'}</span>`).join('')}</span>`; // on `gossip` levels: only what the helpers have told
-  const rumours = q => q.length ? `<div class="prof"><span class="clues">${q.map(t => `<span>${clue(bare(t, R.o))}</span>`).join('')}</span></div>` : ''; // on the pause screen: what has been told so far, no empty slots
+  const heard = q => `<span class="clues">${[0, 1, 2].map(i => `<span>${i in q ? clue(bare(D.GOSSIP[R.o.cust][q[i]], R.o)) : '? ? ?'}</span>`).join('')}</span>`; // on `gossip` levels: only what the helpers have told
+  const rumours = q => q.length ? `<div class="prof"><span class="clues">${q.map(t => `<span>${clue(bare(D.GOSSIP[R.o.cust][t], R.o))}</span>`).join('')}</span></div>` : ''; // on the pause screen: what has been told so far, no empty slots
   function learn(id) { // the right helper did the job: they tell one more thing about the customer
-    if (!R.o.gossip || R.tips.length > 2) return; const run = R, line = D.GOSSIP[R.o.cust][R.o.told[R.tips.length]]; R.tips.push(line); hudAt = 0;
-    const tell = () => { if (R !== run || R.state !== 'ride' || R.asked) return; if (R.offer) setTimeout(tell, 500); /* one frame at a time */ else hint(`<b class="ask">${tr`${D.CREW[id].n} mách`}</b>${clue(bare(line, R.o))}`, 3.4); }; setTimeout(tell, 1100);
+    if (!R.o.gossip || R.tips.length > 2) return; const run = R, i = R.o.told[R.tips.length]; R.tips.push(i); hudAt = 0;
+    const tell = () => { if (R !== run || R.state !== 'ride' || R.asked) return; if (R.offer) setTimeout(tell, 500); /* one frame at a time */ else hint(`<b class="ask">${tr`${D.CREW[id].n} mách`}</b>${clue(bare(D.GOSSIP[R.o.cust][i], R.o))}`, 3.4); }; setTimeout(tell, 1100);
   }
   const foe = o => (D.BOSSES[D.LEVELS[o.n - 1].boss] || {}).who; // the neighbour who is the boss of this level: not among the customers
   const alike = (a, b) => [[a, b], [b, a]].some(([p, q]) => (A.CUST.find(c => c.id === p).unlike || []).includes(q)); // never at the same finish, see CUST
@@ -513,14 +519,6 @@
   function thirsty() { // level 9, shortly before its pump comes into sight: what the gauge means
     const p = R.ev.find(v => v.t === 'pump'); if (!p || p.s - R.dist > 72 || calling() || jobs().length || R.inv > 0) return; save.met.fuel = 1; persist(); const L = { fuel: 1, aim: lit() }; talk(['guide', D.GUIDE.thirst, 0, L], ['guide', D.GUIDE.pump, 0, L]);
   }
-  function crossing() { // the first junction of the map level: steer to choose, then the three roads one by one, then the hand leads to the easy one
-    const e = R.ents.find(q => q.t === 'junc' && !q.past && q.z < 12); if (!e || calling()) return; save.met.junc = 1; persist();
-    const G = D.GUIDE, at = t => e.roads.findIndex(q => q.type === t), one = t => ({ aim: lit({ ...e, only: at(t) }) }), easy = at('chill'), d = easy ? 1 : -1;
-    talk(['guide', G.junc, 0, { aim: lit(e) }], ['guide', G.short, 0, one('short')], ['guide', G.chill, 0, one('chill')], ['guide', G.alley, 0, one('alley')], ['guide', G.easy, 0, { way: () => d, ok: () => laneOf() === easy }]);
-  }
-  function parting() { // the first parting inside the purple alley: the signs show what waits on either side
-    const e = R.ents.find(q => q.t === 'tee' && !q.past && q.z < 7); if (!e || calling()) return; save.met.tee = 1; persist(); talk(['guide', D.GUIDE.tee, 0, { aim: lit(e) }]);
-  }
   function passing() { // the first time a vehicle comes up from behind, the cat explains it once
     const e = R.ents.find(q => q.t === 'over' && !q.dead && q.z > -1.7); if (!e || calling()) return; save.met.over = 1; persist();
     talk(['guide', D.GUIDE.over, 0, { aim: lit(e) }]);
@@ -555,7 +553,7 @@
     else if (R.t > R.restAt) { R.gift = 0; talk([R.guide, D.GUIDE.saved]); }
   }
   function offer() { // a side route or a junction comes into sight: a frame asks whether to take it and says what it gives, or which way to go. Nobody has to: it goes once the entrance is behind
-    const e = calling() ? null : R.ents.find(q => (q.t === 'fork' && q.k !== 'fuel' || q.t === 'junc' && !q.open && !q.gave && !q.id && (R.o.n !== 10 || save.met.junc)) && !q.past && q.z > .1 && q.z < (q.t === 'junc' ? D.GATE.see : D.WAY.see)) || null; if (e === (R.offer || null)) return; R.offer = e; if (!e) return hush();
+    const e = calling() ? null : R.ents.find(q => (q.t === 'fork' && q.k !== 'fuel' || q.t === 'junc' && !q.open && !q.gave && !q.id) && !q.past && q.z > .1 && q.z < (q.t === 'junc' ? D.GATE.see : D.WAY.see)) || null; if (e === (R.offer || null)) return; R.offer = e; if (!e) return hush();
     if (e.t === 'junc') hint(`<b class="ask">${tr`Chọn lối nào?`}</b>`, 60); else { const w = D.WAYS[e.k]; hint(`<b class="ask">${e.k === 'up' ? tr`Lên cầu vượt không?` : tr`Vào hầm chui không?`}</b>${tr`+${D.WAY.heart} ❤️, sớm ${D.WAY.bonus} phút`}<span class="clues"><span>${w.but}</span></span>`, 60); } e.foot = $('hint').offsetTop + $('hint').offsetHeight; if (e.mull == null) { e.mull = ($('hint').textContent.trim().split(/\s+/).length + (e.t === 'junc' ? e.roads.map(q => D.ROADS[q.type].go).join(' ').split(/\s+/).length : 0)) / D.WAY.read + D.WAY.think; beep(440, .2, 'triangle', .05, 660); }
   }
   $('talk').addEventListener('click', () => { tap(); nextTalk(); });
@@ -722,7 +720,7 @@
   function crash(e, why) {
     if (R.inv > 0 || R.pin != null || R.state !== 'ride') return; // nobody is hurt by what they are not free to dodge
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
-    if (R.shield > 0) { puff(R.x, .13, 0, 14, { s: 'shard', me: 1, w: .6, v: .9, up: .3, g: 1.2, r: .036, life: .8 }); /* from where the shields stood */ R.shield--; R.smash = R.t + .8; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
+    if (R.shield > 0) { puff(R.x, .13, 0, 14, { s: 'shard', me: 1, w: .6, v: .9, up: .3, g: 1.2, r: .036, life: .8 }); /* from where the shields stood */ R.shield--; R.smash = R.t + .8; hint(tr`🛡️ chặn rồi!`, 1.4); clip('bump', 0); beep(500, .2, 'triangle', .06, 250); return; }
     R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; fumes(16, .11); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, 1.25); /* over what they say */
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
@@ -732,17 +730,17 @@
     const b = D.BOARDS[q.k];
     if (wx) { // dressed for the weather or not
       const w = D.WEATHER[wx];
-      if (b.good) { R.wear = w.wear; R.coins += 2; hint(w.ok, 2.4); beep(520, .2, 'triangle', .06, 1000); } else { R.buff[w.ill] = 14; R.cough = .6; hint(w.bad, 2.6); beep(260, .3, 'triangle', .06, 110); }
+      if (b.good) { R.wear = w.wear; R.coins += 2; hint(w.ok, 2.4); clip('boost', 0, 520, .2, 'triangle', .06, 1000); } else { R.buff[w.ill] = 14; R.cough = .6; hint(w.bad, 2.6); beep(260, .3, 'triangle', .06, 110); }
       return;
     }
     if (b.buff) { delete R.buff[{ jam: 'speed', speed: 'jam' }[b.buff[0]]]; R.buff[b.buff[0]] = b.buff[1]; if (b.buff[0] === 'speed') clip('fly', 0); }
     if (b.time > 0) gain(b.time, 30); else if (b.time) R.extra += b.time; if (b.coins) R.coins += b.coins; if (b.fuel) R.fuel = 1; if (b.shield) R.shield = Math.min(2, R.shield + 1);
     if (b.hp) mend(b.hp);
-    if (b.hp > 0) wonHearts(b.hp, 1); else pop(b.up, R.x, 1, .9); beep(520, .2, 'triangle', .06, 1000);
+    if (b.hp > 0) wonHearts(b.hp, 1); else pop(b.up, R.x, 1, .9); if (!b.buff || b.buff[0] !== 'speed') clip('boost', 0, 520, .2, 'triangle', .06, 1000); /* that one has its own */
   }
   function pickPower(op) {
     const was = R.pow, up = op.plus; R.pow = take(was, op); R.path.push(op.big);
-    if (R.pow > was) wonHearts(R.pow - was, 1); else if (R.pow < was) pop(`−${was - R.pow} ❤️`, R.x, 0, .95); beep(up ? 520 : 300, .22, 'triangle', .06, up ? 700 + Math.min(900, R.pow * 40) : 160);
+    if (R.pow > was) wonHearts(R.pow - was, 1); else if (R.pow < was) pop(`−${was - R.pow} ❤️`, R.x, 0, .95); if (up) clip('boost', 0, 520, .22, 'triangle', .06, 1000); else beep(300, .22, 'triangle', .06, 160);
   }
   function breakWall(e) {
     e.dead = 1;
@@ -989,9 +987,7 @@
     offer();
     if (!save.met.light && R.o.n === 3 && !R.lesson) { lights(); if (R.state !== 'ride') return; }
     if (R.o.n === 9 && !save.met.fuel) { thirsty(); if (R.state !== 'ride') return; }
-    if (R.o.n === 10 && !save.met.junc) { crossing(); if (R.state !== 'ride') return; }
     if (R.o.n === 11 && !save.met.white) { ramming(); if (R.state !== 'ride') return; }
-    if (R.o.n === 10 && !save.met.tee) { parting(); if (R.state !== 'ride') return; }
     if (!save.met.over && R.o.n <= 10 && !R.lesson) { passing(); if (R.state !== 'ride') return; }
     const lamp = R.ents.find(e => e.t === 'light' && e.z > 1);
     if (lamp && lamp.z < 44) {
@@ -1116,7 +1112,7 @@
   }
 
   function openCrate(e) {
-    e.dead = 1; R.fx.push({ loot: e.c, x: e.x, z: e.z, a: 0 }); glow('#54cf7a', .5); beep(600, .2, 'triangle', .06, 1200);
+    e.dead = 1; R.fx.push({ loot: e.c, x: e.x, z: e.z, a: 0 }); glow('#54cf7a', .5); clip('boost', 0, 600, .2, 'triangle', .06, 1200);
     if (e.c === 'mend') { mend(2); wonHearts(2, 1); } else { R.shield = Math.min(2, R.shield + 1); pop('+1 🛡️', R.x, 1, .9); }
   }
   function move(dt) {
@@ -1126,7 +1122,7 @@
       if (e.t === 'e') {
         const k = D.KINDS[e.k]; e.z -= R.sp * (1 - k.v / KV) * dt; if (e.walk) e.x = clamp(e.x0 + Math.sin(R.t * 1.3 + e.ph) * e.walk, -.9, .9);
         if (k.sting) { if (near(e, k.w, .4) && R.inv <= 0) { sting(e); if (R.state !== 'ride') return; defeat(e, k); } }
-        else if (R.pow >= e.req && !R.o.minus) { if (near(e, k.w, k.alive ? 1.3 : .7)) defeat(e, k); }
+        else if (R.pow >= e.req && !R.o.minus) { if (near(e, k.w, k.alive ? 1.3 : .7)) { clip('bump', 0); defeat(e, k); } }
         else if (near(e, k.w, .4) && R.inv <= 0) { const hits = R.hits; crash(e); if (R.state !== 'ride') return; if (R.hits > hits) R.buff.broken = 4; defeat(e, { ...k, coin: 0 }); }
       } else if (e.t === 'hole') { e.z -= R.sp * dt; if (!e.hit && (!R.way || e.way) && Math.abs(e.x - R.x) < .36 && Math.abs(e.z) < .5) { e.hit = 1; if (R.inv <= 0) { sting(e); if (R.state !== 'ride') return; R.slow = .5; } } }
       else if (e.t === 'light') {
@@ -1158,7 +1154,7 @@
         // peek in slowly at the bottom edge, draw level, then pull ahead
         const past = e.z > .9; e.v = Math.min(past ? 7 : 1.8, e.v + dt * (past ? 3 : .4)); e.z += (e.v + (R.top - R.sp) * .6) * dt; // others keep rolling when we slow down
         e.x0 = e.x0 == null ? e.x : e.x0; { const m = .98 - D.OVERTAKE[e.k].dw / 2; e.x = clamp(e.x0 + Math.sin(R.t * 1.1 + e.ph) * .05, -m, m); } /* all of it on the road */
-        if (!e.said && e.z > -2.3) { e.said = 1; murmur(e, pick(Math.random, D.OVERTAKE[e.k].say), 2); if (HORN[e.k] && CLIPS[HORN[e.k]].buf) honk(e.k); else beep(360, .2, 'sawtooth', .02, 350); }
+        if (!e.said && e.z > -2.3) { e.said = 1; murmur(e, pick(Math.random, D.OVERTAKE[e.k].say), 2); honk(e.k); }
         if (!e.hit && Math.abs(e.z) < .55 && Math.abs(e.x - R.x) < D.OVERTAKE[e.k].w + .1) { e.hit = 1; e.v = 3.2; e.x0 = clamp(e.x0 + (e.x0 >= R.x ? .4 : -.4), -.8, .8); crash(e, tr`Bị quẹt xe!`); }
         if (e.z > FAR) e.dead = 1;
       } else if (e.t === 'hunt') { // closes in from behind and lines up with the rider, its lane turns red, then it shoots forward: be somewhere else
@@ -1190,6 +1186,11 @@
 
   // ---------- ride: hud ----------
   let hudAt = 0; const arrow = d => d > 0 ? '→' : '←';
+  let head = 0; // the shipper on the progress bar: moved every frame and by transform, so it glides between whole pixels
+  function progress(dt) {
+    if (!R || !R.o || R.state === 'home') return; const goal = clamp(gone() / R.o.len, 0, 1); head += (goal - head) * Math.min(1, dt * 8);
+    const [bar, face] = $('prog').children; bar.style.transform = `scaleX(${head.toFixed(5)})`; face.style.transform = `translateX(${(head * 100).toFixed(3)}%)`;
+  }
   function hud() {
     if (R.t < hudAt) return; hudAt = R.t + .1;
     const o = R.o, left = o.time + R.extra - R.clk, t = $('time');
@@ -1199,7 +1200,6 @@
     $('hpbox').innerHTML = R.shield ? icons(`<b>🛡️ ${R.shield}</b>`) : ''; cv.setAttribute('aria-label', tr`Đường phố. Còn ${R.pow} tim`);
     $('fuelBar').style.width = R.fuel * 100 + '%'; $('fuel').className = R.fuel < .25 ? 'low' : R.fuel < .55 ? 'mid' : ''; $('fuel').setAttribute('aria-label', tr`Bình xăng còn ${Math.round(R.fuel * 100)}%`);
     $('buffs').innerHTML = Object.entries(R.buff).map(([k, v]) => `<span class="${D.BUFFS[k][1] ? '' : 'bad'}">${D.BUFFS[k][0]} · ${Math.ceil(v)}s</span>`).join('');
-    $('prog').firstElementChild.style.width = clamp(gone() / o.len * 100, 0, 100) + '%';
     team();
     drawMap($('mapS'), o, Math.max(.001, gone() / o.len), 1.7);
   }
@@ -1222,7 +1222,7 @@
   function openPhone() {
     if (!R || R.state !== 'ride') return; R.state = 'pause'; const o = R.o, c = custOf(o), late = o.time + R.extra - R.clk;
     const tile = (k, v, bad) => `<span><small>${k}</small><b${bad ? ' class="neg"' : ''}>${v}</b></span>`, wall = !(o.crew && !mixed(o) || !R.pz.need || !R.wall && gone() > o.len * .9 || !o.crew && R.pz.open);
-    sheet(`<div class="bh"><span>Level ${o.n}</span><span>${cash(save.money)}</span></div><div class="chart${o.map ? ' tall' : ''}"><canvas id="big"></canvas></div><div class="in">${o.map ? `<p class="roads">${Object.values(D.ROADS).map(q => `<span><i style="background:${q.c}"></i>${q.n}</span>`).join('')}</p>` : ''}<h2>${mystery(o) ? tr`Khách là ai đây?` : 'Giao cho ' + c.n}</h2><b class="to">${o.to}</b>${mystery(o) ? '' : `<p class="to">${c.d}</p>`}<p class="q">“${o.note}”</p>
+    sheet(`<div class="bh"><span>Level ${o.n}</span><span>${cash(save.money)}</span></div><div class="chart${o.map ? ' tall' : ''}"><canvas id="big"></canvas></div><div class="in">${o.map ? `<p class="roads">${Object.values(D.ROADS).map(q => `<span><i style="background:${q.c}"></i>${q.n}</span>`).join('')}</p>` : ''}<h2>${mystery(o) ? tr`Khách là ai đây?` : tr`Giao cho ${c.n}`}</h2><b class="to">${o.to}</b>${mystery(o) ? '' : `<p class="to">${c.d}</p>`}<p class="q">“${o.note}”</p>
       <div class="tiles">${tile(tr`Còn lại`, `${meters(Math.max(0, togo()))} m`)}${tile(tr`Bây giờ`, clock(o, R.clk))}${tile(tr`Giao trước`, clock(o, o.time + R.extra), late < 10)}${wall ? tile(D.WALLS[R.pz.wall].n, R.pow >= R.pz.need ? tr`đủ ❤️ phá` : tr`thiếu ${R.pz.need - R.pow} ❤️`, R.pow < R.pz.need) : ''}</div>
       ${!mystery(o) ? '' : o.gossip ? about(o) : `<div class="prof"><small>${tr`Hồ sơ khách`}</small>${clues(o)}</div>`}${o.crew ? crewCard(o, rest, R.did) : ''}
       <div class="two"><button class="btn line" id="quit">${tr`Về nhà`}</button><button class="btn" id="go">${tr`Chạy tiếp`}</button></div></div>`);
@@ -1233,7 +1233,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) openPhone(); });
 
   // ---------- results ----------
-  const again = o => o.leg ? tr`Chạy lại đơn ${o.leg + 1}` : tr`Chơi lại level ${o.n}`; // lost: from the order they were on
+  const again = () => tr`Chơi lại`;
   function finish(ok, wall) {
     if (R.state === 'over') return; R.state = 'over'; $('hint').classList.remove('on');
     if (!ok) { // lost: same order, same boards, try another way
@@ -1241,7 +1241,7 @@
       setTimeout(() => { if (R !== run) return;
         sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : heroPic()])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : run.late ? tr`Trễ giờ rồi!` : tr`Hết ❤️ rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : run.late ? tr`Đồ nguội hết, khách hủy đơn. Thử lại nha!` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
           ${wall ? `<div class="kv"><span>${tr`❤️ của bạn`}</span><b class="neg">${R.pow}</b></div><div class="kv"><span>${tr`Cần có`}</span><b>${R.pz.need}</b></div><div class="kv"><span>${tr`Đã chọn`}</span><b style="white-space:normal;text-align:right">${R.path.join(', ')}</b></div><p class="q">${tr`Các bảng vẫn y như cũ. Thử đổi một lựa chọn xem!`}</p>` : ''}
-          <button class="btn" id="again">${again(run.o)}</button><button class="btn line" id="give">${tr`Về nhà`}</button></div>`);
+          <button class="btn" id="again">${again()}</button><button class="btn line" id="give">${tr`Về nhà`}</button></div>`);
         $('again').onclick = () => cut(() => run.o.crew && run.o.n > 4 ? phone(run.o.n) : startRide(run.o)); $('give').onclick = () => cut(home0);
       }, 900); return;
     }
@@ -1260,7 +1260,7 @@
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
-      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[R.hits ? tr`bị va chạm` : '', R.wrongs ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again(o) : first ? tr`Về phòng trọ` : next ? tr`Tới level ${o.n + 1}` : tr`Về nhà`}</button></div>`);
+      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[R.hits ? tr`bị va chạm` : '', R.wrongs ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again() : first ? tr`Về phòng trọ` : next ? tr`Level tiếp theo` : tr`Về nhà`}</button></div>`);
       $('ok').onclick = () => right && first && o.n > 1 ? night(o.n) : cut(() => !right ? (o.crew && o.n > 4 || o.hidden ? phone(o.n) : startRide(o)) : home(next ? o.n + 1 : o.n));
     };
     R.bubbles = [];
@@ -1273,16 +1273,19 @@
     $('ok').onclick = hideSheet;
   }
   const KNOBS = { music: 'Nhạc nền', sound: 'Âm thanh' };
-  function settings(riding) { // also the pause menu of a ride, as in LastZ: the same sheet, with the way on and the way home instead of the language
+  function settings(riding) { // also the pause menu of a ride, as in LastZ: the same sheet, with the way on and the way home
     if (riding) { if (!R || R.state !== 'ride') return; R.state = 'pause'; }
     sheet(`<div class="bh"><span>${riding ? tr`Tạm dừng` : tr`Cài đặt`}</span></div><div class="in setts">${Object.keys(KNOBS).map(k => `<label><b>${tr(KNOBS[k])}</b><input type="range" min="0" max="100" step="5" data-knob="${k}"></label>`).join('')}
-      ${riding ? '' : `<div class="lang"><b>${tr`Ngôn ngữ`}</b><span role="group" aria-label="${tr`Ngôn ngữ`}"><button data-lang="en" lang="en" aria-label="English">ENG</button><button data-lang="vi" lang="vi" aria-label="Tiếng Việt">VN</button></span></div>`}<button class="btn" id="ok">${riding ? tr`Chạy tiếp` : tr`Đóng`}</button>${riding ? `<button class="btn line" id="quit">${tr`Về nhà`}</button>` : ''}</div>`);
+      <div class="lang"><b>${tr`Ngôn ngữ`}</b><span role="group" aria-label="${tr`Ngôn ngữ`}"><button data-lang="en" lang="en" aria-label="English">ENG</button><button data-lang="vi" lang="vi" aria-label="Tiếng Việt">VN</button></span></div><button class="btn" id="ok">${riding ? tr`Chạy tiếp` : tr`Đóng`}</button>${riding ? `<button class="btn line" id="quit">${tr`Về nhà`}</button>` : ''}</div>`);
     document.querySelectorAll('[data-knob]').forEach(q => {
       const k = q.dataset.knob, shown = () => { q.style.setProperty('--v', q.value + '%'); };
       q.value = Math.round(set[k] * 100); shown(); q.oninput = () => { set[k] = q.value / 100; shown(); volume(); }; q.onchange = () => { keepSet(); if (k === 'sound') beep(620, .14, 'triangle', .06, 900); };
     });
-    document.querySelectorAll('[data-lang]').forEach(q => { q.setAttribute('aria-pressed', q.dataset.lang === set.lang); q.onclick = () => { if (q.dataset.lang === set.lang) return; set.lang = q.dataset.lang; keepSet(); speak(); home(); settings(); beep(520, .06); }; });
+    document.querySelectorAll('[data-lang]').forEach(q => { q.setAttribute('aria-pressed', q.dataset.lang === set.lang); q.onclick = () => { if (q.dataset.lang === set.lang) return; set.lang = q.dataset.lang; keepSet(); speak(); if (riding) retell(); else home(); settings(riding); beep(520, .06); }; });
     $('ok').onclick = () => { hideSheet(); if (riding) R.state = 'ride'; }; if (riding) $('quit').onclick = () => cut(home0);
+  }
+  function retell() { // the ride goes on in the other language: whatever is on the screen is said again
+    [R.o, ...R.legs].forEach(reword); R.state = 'ride'; R.bubbles = []; R.offer = null; $('memo').classList.remove('on'); hush(); if (R.asked) hint(wanted(R.o), 12); hudAt = 0; hud();
   }
   const FIXED = [...document.querySelectorAll('[aria-label]')].map(q => [q, q.getAttribute('aria-label')]); // texts written in index.html
   function speak() { window.LANG.set(set.lang); FIXED.forEach(([q, v]) => q.setAttribute('aria-label', tr(v))); $('skip').textContent = tr`Bỏ qua`; }
@@ -1452,8 +1455,8 @@
       const k = (f.a / .6) ** 2, p = P(f.x + (R.x - f.x) * k, .78 - .3 * k + Math.sin(k * Math.PI) * .3, f.z * (1 - k)); loot(f.loot, p[0], p[1], half * .17 * (1 - k * .5));
     }
     for (const f of R.fx) if (f.t) { const p = P(f.x, f.y, Math.max(-.5, f.z)), z = f.z < 2 ? 28 : clamp(34 * p[2], 16, 28) /* one size for all that is said at the rider, however the camera turns */, k = f.n ? clamp((f.a - f.end + FLY.drop) / FLY.drop, 0, 1) : 0, e = k * k, up = risen(f.n ? Math.min(f.a, f.end - FLY.drop) : f.a), l = f.t.toUpperCase().split('\n'); ctx.globalAlpha = f.n ? 1 : clamp((FLY.life - f.a) / .8, 0, 1); ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const m = Math.max(...l.map(t => wide(t, z))) / 2 + 8; ctx.save(); const home = lives(), px = clamp(p[0], m, cw - m), py = p[1] - up; ctx.translate(lerp(px, home[1], e) + Math.sin(Math.PI * k) * 34, lerp(py, home[2], e) - Math.sin(Math.PI * k) * 12); ctx.scale(popIn(f.a) * (1 - .25 * e), popIn(f.a) * (1 - .25 * e)); if (!LID || py - z * l.length > LID) l.forEach((t, i) => label(t, 0, (i - l.length + 1) * z * 1.08, z, '#fff', '#20242e', 1)); ctx.restore(); ctx.globalAlpha = 1; }
-    R.bubbles.forEach(bubble);
     if (R.state !== 'home') power(...lives());
+    R.bubbles.forEach(bubble); // what is said lies over the hearts
     if (R.sky === 'rain' && !reduce && !inside) { ctx.strokeStyle = 'rgba(235,245,255,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 46; i++) { const x = (i * 97.3 + R.t * 60) % (cw + 40), y = (i * 53.7 + R.t * 760) % ch; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 17); } ctx.stroke(); }
     if (R.sky === 'heat') { const sx = cw * .78, sy = hy * .52; ctx.fillStyle = 'rgba(255,250,210,.35)'; ctx.beginPath(); ctx.arc(sx, sy, 48 + (reduce ? 0 : Math.sin(R.t * 3) * 4), 0, TAU); ctx.fill(); ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(sx, sy, 28, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,170,40,.13)'; ctx.fillRect(-9, 0, cw + 18, ch); }
     if (R.sky === 'cold') { ctx.fillStyle = 'rgba(215,232,245,.2)'; ctx.fillRect(-9, 0, cw + 18, ch); if (!reduce) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const x = (i * 143 + R.t * 330) % (cw + 200) - 100, y = ch * (.2 + (i * 37 % 60) / 100); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 30, y - 9, x + 64, y); ctx.stroke(); } } }
@@ -1493,7 +1496,7 @@
     const o = at(-.28, .27), end = at(.3, .27), len = end[0] - o[0], w = len * .15; ctx.save(); ctx.translate(o[0], o[1]); ctx.rotate(-up); ctx.fillStyle = '#20242e'; ctx.fillRect(-w * .2, -w * .68, len + w * .4, w * 1.36); for (let j = 0; j < 6; j++) { ctx.fillStyle = j % 2 ? '#fff' : '#e8352c'; ctx.fillRect(j * len / 6, -w / 2, len / 6 + .5, w); } ctx.restore();
     box(-.37, -.21, 0, .38, '#20242e'); box(-.355, -.225, .015, .365, '#ffb02e'); const l = at(-.29, .29), r0 = Math.abs(at(-.25, .29)[0] - l[0]); ctx.fillStyle = '#54cf7a'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = Math.max(1, r0 * .3); ctx.beginPath(); ctx.arc(l[0], l[1], r0, 0, TAU); ctx.fill(); ctx.stroke(); return true; // the post, its light green
   }
-  function junction(e) { // the alley's gate with what is wrong there, and for each way an arrow with a few words on what it is like; the one the rider is heading for is yellow. only: just this one, for the lesson
+  function junction(e) { // the alley's gate with what is wrong there, and for each way an arrow with a few words on what it is like; the one the rider is heading for is yellow.
     if (e.past) return; const a = e.roads.findIndex(q => q.type === 'alley'), c = (a - 1) * .66;
     const gz = spotZ(e); if (e.open && gz > -3.4) { if (mended(e, c, gz)) return; } if ((!e.open || R.t - e.open < .16) && gz > -3.4) {
       for (const x of [c - .27, c + .27]) { const q = (a, b, lo, hi, k) => { const l = P(x + a, lo, gz), t = P(x + b, hi, gz); ctx.fillStyle = k; ctx.fillRect(l[0], t[1], t[0] - l[0], l[1] - t[1]); }; q(-.02, .02, 0, .36, '#6b7280'); q(-.07, .07, 0, .03, '#444a55'); } // its two legs, standing on the road
@@ -1502,12 +1505,12 @@
       if (who) sprite('c_' + keeper(), c - .08, gz - .2, .38 * girth(keeper()), e.lock === 'nurse' ? { rot: -1.45, piv: .5 } : { rot: reduce ? 0 : Math.sin(R.t * 3) * .03 });
       if (e.lock === 'gym') { const q = (a, b, lo, hi, k) => { const l = P(c + a, lo, gz - .1), t = P(c + b, hi, gz - .1); ctx.fillStyle = k; ctx.fillRect(l[0], t[1], t[0] - l[0], l[1] - t[1]); }; for (let j = 0; j < 7; j++) q(-.29 + j * .09, -.25 + j * .09, 0, .54, '#3a4152'); for (const y of [.06, .44]) q(-.31, .31, y, y + .05, '#565f73'); } // a heavy iron gate
     }
-    if (e.only == null && LID && posted() === e) { const z = TEXT() * (.8 + .2 * smooth(Math.min(1, (R.zoom || 0) * 1.25))), t = wording(D.LOCKS[e.lock], R.o, e.lock); tops.push(() => plate(cap(t), cw / 2, SLOT + z * .98, z)); }
-    if (e.only == null && (LID || e.open || e.gave || e.id || R.state === 'ride' && R.offer !== e)) return; // somebody is being chosen: nothing else to read
-    const now = e.only == null ? laneOf() : e.only, z = e.only == null ? clamp(cw * .045, 15, 19) : 24, s = z * 2, note = R.state === 'talk' && $('talk').querySelector('div'), top = note ? note.offsetTop + note.offsetHeight + 8 : R.offer === e ? e.foot : 0;
+    if (LID && posted() === e) { const z = TEXT() * (.8 + .2 * smooth(Math.min(1, (R.zoom || 0) * 1.25))), t = wording(D.LOCKS[e.lock], R.o, e.lock); tops.push(() => plate(cap(t), cw / 2, SLOT + z * .98, z)); }
+    if (LID || e.open || e.gave || e.id || R.state === 'ride' && R.offer !== e) return; // somebody is being chosen: nothing else to read
+    const now = laneOf(), z = clamp(cw * .045, 15, 19), s = z * 2, note = R.state === 'talk' && $('talk').querySelector('div'), top = note ? note.offsetTop + note.offsetHeight + 8 : R.offer === e ? e.foot : 0;
     const y = Math.max(Math.min(P(0, .78, gz)[1], lives()[2] - 40) - s - z * 3, top + 10); // clear of the gate
     e.roads.forEach((q, i) => {
-      if (e.only != null && i !== e.only) return; const on = i === now, [t, sub] = D.ROADS[q.type].go.split('\n'), x = cw / 2 + (e.only == null ? (i - 1) * Math.min(cw * .33, Math.max(cw * .3, P(.66, 0, e.z)[0] - P(0, 0, e.z)[0])) : 0);
+      const on = i === now, [t, sub] = D.ROADS[q.type].go.split('\n'), x = cw / 2 + (i - 1) * Math.min(cw * .33, Math.max(cw * .3, P(.66, 0, e.z)[0] - P(0, 0, e.z)[0]));
       tops.push(() => { wayArrow(x, y + s - z * .45, s * (on ? 1 : .85), i - 1, on); 
         plate(t, x, y + s + z * 1.35, z, on ? '#ffd23c' : '#fffdee', sub); }); // the frame of the hint, yellow for the way being taken
     });
@@ -1690,7 +1693,7 @@
       if (R.state === 'ride') { const d = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0); if (d) R.tx = clamp(R.tx + d * h / R.tempo * 2.3, -.86, .86); update(h); }
       else if (R.state === 'home') { R.t += h; R.scroll += V * .6 * h; R.sway += h * 3; exhaust(h, V * .6); }
     }
-    stepPx(dt); draw();
+    stepPx(dt); progress(dt); draw();
   }
   // ---------- new editions ----------
   // The page may come from the browser's cache or stay open for days. It asks the server which files are current, and once the player is at home it reloads itself with the new ones; the save stays.
