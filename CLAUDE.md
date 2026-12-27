@@ -12,7 +12,7 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 - **Run `./stamp.sh` before every commit.** It writes the first 8 characters of each file's sha1 into the `?v=` links in `index.html`, so browsers never mix old and new files. Never edit those hashes by hand. In a merge they always conflict: take either side, then run the script again.
 - Open one level directly with `index.html?thu=N` (N = 1 to 20). It skips the story and uses its own save.
 - Lines are long and dense on purpose. Match the style: `const` arrow helpers, one short English comment saying why. On-screen text is Vietnamese.
-- The game speaks Vietnamese and English. Write new text in Vietnamese: plain in `data.js` and `art.js`, as tr\`...\` in `game.js` (values inside become `{0}`, `{1}`). Then add the English to `lang.js`; a text missing there stays Vietnamese. When a Vietnamese text changes, change its key in `lang.js` too.
+- The game speaks English (the default, the user's rule) and Vietnamese (once chosen in the settings, it is kept). Write new text in Vietnamese: plain in `data.js` and `art.js`, as tr\`...\` in `game.js` (values inside become `{0}`, `{1}`). Then add the English to `lang.js`; a text missing there stays Vietnamese. When a Vietnamese text changes, change its key in `lang.js` too.
 - Tune numbers in `data.js`, not in `game.js`.
 - After a change to the ride, play one level of each kind: 1 to 5 (heart boards), 6 to 9 (helpers), 10 and 18 (random map), 11 to 20 (both, laid out from `beats`). They break separately.
 

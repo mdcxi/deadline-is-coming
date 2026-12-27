@@ -404,6 +404,7 @@
     'Chú rút cục wifi rồi mà còn 4G...': 'I unplugged the wifi, but there\'s still 4G...',
     'Con này không chịu dỗ, chỉ chịu sạc pin!': 'This one won\'t be soothed, only charged!',
     'Ủa, rớt sóng rồi!': 'Oh no, lost signal!',
+    'Ơ, đang quẩy mà!': 'Hey, I was dancing!',
     'Mải bấm điện thoại, cần giữ *trật tự*': 'Glued to their phones, need *order*',
     'Vừa đi vừa bấm máy, *cản trở giao thông*': 'Walking and texting, *blocking traffic*',
     'Mắt dán vô màn hình, *bóp kèn cũng kệ*': 'Eyes on the screen, *deaf to every horn*',
