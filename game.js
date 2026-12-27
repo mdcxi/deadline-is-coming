@@ -343,7 +343,7 @@
   const NEAR0 = D.JOB.near; // see seat()
   function seat(b) { // the helpers stand right above the job they are for: over the houses, never over the job or its label, even one still far off behind a gate
     view(); const s = sc(NEAR0 + D.WAY.at), hud = underHud(), foot = hy + (py - hy) * s - .95 * half * s - 26;
-    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + (squat() ? 132 : 150))) + 'px');
+    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + (squat() ? 120 : 131))) + 'px');
     // the helpers appear once the job is close enough to be seen whole below its sign: on a short screen that is nearer. The seconds to choose stay the same, see pace()
     let z = NEAR0; while (z > 4.5 && hy + (py - hy) * sc(z) - .64 * half * sc(z) < FOOT + (squat() ? 68 : 80)) z -= .25; D.JOB.near = z;
   }
