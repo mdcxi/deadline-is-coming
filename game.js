@@ -529,7 +529,7 @@
   function lights() { // the first traffic light, when the speed boards before it are close: what is coming, what the boards do, then the right side
     const e = R.ents.find(q => q.t === 'pad' && !q.dead && q.z < 9), l = R.ents.find(q => q.t === 'light' && !q.past); if (!e || !l || calling()) return; save.met.light = l.hid = 1; persist(); const G = D.GUIDE, d = e.fast ? 1 : -1;
     const big = () => { // the light larger, hanging right under the note, which would cover it on a phone; the real one is not drawn meanwhile
-      const f = P(1.15, 0, l.z), top = P(1.15, 1.05, l.z)[1] - 3.2 * Math.max(half * f[2] * .15, 9), note = $('talk').querySelector('div'), low = note ? note.offsetTop + note.offsetHeight + 12 : 0, /* not its rectangle: it pops in */ n = tops.length;
+      const f = P(1.15, 0, l.z), top = P(1.15, 1.05, l.z)[1] - 2.8 * Math.max(half * f[2] * .15, 9), note = $('talk').querySelector('div'), low = note ? note.offsetTop + note.offsetHeight + 12 : 0, /* not its rectangle: it pops in */ n = tops.length;
       ctx.save(); ctx.translate(Math.min(f[0], cw - 100), Math.max(top, low)); ctx.scale(2.2, 2.2); ctx.translate(-f[0], -top); l.hid = 0; ent(l); tops.splice(n).forEach(q => q()); l.hid = 1; ctx.restore(); R.hero(); power(...lives());
     };
     talk(['guide', G.light, 0, { aim: big }], ['guide', G.pad, 0, { aim: () => { l.hid = 0; lit(e)(); } }], ['guide', G.hurry, 0, { aim: lit(e), clock: 1 }], ['guide', G.fast, 0, { way: () => d, ok: () => R.x * d > .2 }]);
@@ -1482,7 +1482,7 @@
   }
   const cap = t => t.replace(/\p{L}/u, c => c.toUpperCase());
   const NEEDY = { curl: 1, chief: 1, nurse: 1 }; // here somebody stands at the gate, being the trouble themselves; elsewhere nobody, so that the helper is the only person there
-  const GATEKEEP = { tank: ['armgate', .56], non: ['mcat', .42], fire: ['trash', .5], police: ['car1', .43] }; // what is wrong at the gate, by the person who can deal with it
+  const GATEKEEP = { tank: ['armgate', .56], non: ['mcat', .42], fire: ['trash', .5], police: ['car1', .41] }; // what is wrong at the gate, by the person who can deal with it
   function mended(e, c, gz) { // the gate made whole: hidden by a burst of smoke, then there it is with a little bounce, and its arm goes up
     const t = R.t - e.open; if (t < .16) return false; const k = reduce ? 1 : 1 + .28 * Math.exp(-7 * (t - .16)) * Math.cos((t - .16) * 20), up = smooth((t - .4) / .35) * 1.35, at = (x, y) => P(c + x * k, y * k, gz);
     const box = (a, b, lo, hi, f) => { const l = at(a, lo), h = at(b, hi); ctx.fillStyle = f; ctx.fillRect(l[0], h[1], h[0] - l[0], l[1] - h[1]); };
@@ -1617,10 +1617,10 @@
       const big = Math.max(half * P(1.15, 0, 2)[2] * .15, 9), edge = cw - big - clamp(big * 1.3, 17, 40) * 1.75, /* as wide as it gets while waiting, so the limit itself never moves */ want = red ? 1 : clamp((e.z - 1.5) / 5, 0, 1); e.keep = e.keep == null ? want : e.keep + (want - e.keep) * .2;
       const x = Math.max(0, f[0] > edge ? lerp(f[0], edge, e.keep) : f[0]), y = t[1]; e.sx = x; 
       // the picture in three pieces, so that only the post gets longer: the box with the lamps, the post, the foot
-      const im = A.img.lightPole, k = u * 3.4 / 452, part = (from, to, top, h) => { if (im.naturalWidth) ctx.drawImage(im, 0, from, 226, to - from, x - 113 * k, top, 226 * k, h); }, foot = 85 * k;
-      part(470, 660, y + u * .1, f[1] - foot - y - u * .1 + 1); part(673, 758, f[1] - foot, foot); tops.push(() => { part(0, 452, y - u * 3.2, u * 3.4);
-      [['lampRed', red], ['lampAmber', soon], ['lampGreen', !red && !soon]].forEach(([n, on], i) => { const q = A.img[on ? n : 'lampOff'], w = 108 * k; if (q.naturalWidth) ctx.drawImage(q, x - w / 2, y - u * 3.2 + (116 + 115 * i) * k - w / 2, w, w); });
-      if (e.z < 44 && !e.past && (red || e.go > 0)) label(Math.ceil(red ? e.stop : e.go) + 's', x + u * .95 + fs * .8, y - u * 1.1, fs); });
+      const im = A.img.lightPole, k = u * 3 / 452, part = (from, to, top, h) => { if (im.naturalWidth) ctx.drawImage(im, 0, from, 226, to - from, x - 113 * k, top, 226 * k, h); }, foot = 85 * k;
+      part(470, 660, y + u * .1, f[1] - foot - y - u * .1 + 1); part(673, 758, f[1] - foot, foot); tops.push(() => { part(0, 452, y - u * 2.8, u * 3);
+      [['lampRed', red], ['lampAmber', soon], ['lampGreen', !red && !soon]].forEach(([n, on], i) => { const q = A.img[on ? n : 'lampOff'], w = 108 * k; if (q.naturalWidth) ctx.drawImage(q, x - w / 2, y - u * 2.8 + (116 + 115 * i) * k - w / 2, w, w); });
+      if (e.z < 44 && !e.past && (red || e.go > 0)) label(Math.ceil(red ? e.stop : e.go) + 's', x + u * .85 + fs * .8, y - u, fs); });
     }
     else if (e.t === 'hunt') {
       const k = D.HUNT.KINDS[e.k], H = { ...D.HUNT, ...k }, hot = e.at > H.aim && e.z < .5; if (hot) { ctx.globalAlpha *= reduce ? .6 : .45 + .3 * Math.sin(e.at * 26); strip(e.x - k.w, e.x + k.w, Math.max(-1, e.z), 13, '#e8352c'); ctx.globalAlpha = 1; }
@@ -1640,7 +1640,7 @@
     }
     else if (e.t === 'job') {
       const j = D.JOBS[e.k], how = howOf(e), x1 = e.thin ? 1.06 * THIN : 1.06, duo = e.mate && !e.mate.dead;
-      if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .15, e.z + .35, stopLine()); if (fenced(e)) for (const x of [-.7, .7]) sprite('barrier', x, e.z, seen(.5, e.z)); if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
+      if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .15, e.z + .35, stopLine()); if (fenced(e)) for (const x of [-.7, .7]) sprite('barrier', x, e.z, seen(.46, e.z)); if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
       if (j.fume && !e.done) spread(e).forEach((x, i) => fume(x, e.z + (i % 2 ? .35 : 0), i));
       if (e.done || e.skip) return; if (!e.id && !aside(e) && !(e.top && duo) && e.z > 0) { const f = P(0, (duo ? perch(e.mate) + tall(e.mate) : tall(e)) + .04, e.z), fz = clamp(48 * f[2], 18, 30), n = !e.mate ? harder(R.o.hurt || D.JOB.hurt) : harder(D.JOB.hurt2) * (duo && !e.mate.done ? 2 : 1); const l = lives(), hit = Math.abs(l[1] - f[0]) < 90 && f[1] > l[2] - l[3] - 4 && f[1] - fz < l[2]; if (!hit) tops.push(() => power(n, f[0], f[1], fz, HURTS)); /* fixed on top of the thing itself, never pushed along by the rider; it goes when the rider's own hearts get there */ }
       const p = P(0, e.mate ? 1.2 : e.thin ? .95 : Math.max(.55, tall(e) + .05), e.z), into = LID && posted() === e ? 1 : 0, s = into ? TEXT() * (.8 + .2 * smooth(Math.min(1, (R.zoom || 0) * 1.25))) : clamp(48 * p[2], 18, TEXT()), y = into ? SLOT + s * .98 : p[1] - (aside(e) ? s * 1.75 : s * .55), t = e.id || !into ? '' : wording(j, R.o); // what is wrong: only once it is close, together with the helpers, until someone takes it. A second line with what it gives: a bonus, not in the way

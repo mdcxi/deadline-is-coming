@@ -252,8 +252,8 @@ window.DATA = {
     boulder: { req: 8, img: 'rock', w: .2, dw: .46, roll: 1 },
     candy: { req: 5, img: 'candy', w: .16, dw: .4, say: 'Mua kẹo đi anh ơi!' },
     // harder ones: from = first block of levels (as in JOBS), and their own numbers in place of the ones above
-    dump: { req: 9, img: 'dump', from: 2, fume: 1.7, w: .25, dw: .66, say: 'Đứt thắng rồi, né giùm!' },
-    punk: { req: 6, img: 'punk', from: 3, fume: 1, w: .15, dw: .36, aim: 2, lock: .6, dash: 13, turn: 1.3, say: 'Đua không? Không cũng đua!' },
+    dump: { req: 9, img: 'dump', from: 2, fume: 1.7, w: .25, dw: .62, say: 'Đứt thắng rồi, né giùm!' },
+    punk: { req: 6, img: 'punk', from: 3, fume: 1, w: .15, dw: .37, aim: 2, lock: .6, dash: 13, turn: 1.3, say: 'Đua không? Không cũng đua!' },
   } },
   // req = [lowest, highest] strength number it can carry, half-width on the road (road runs -1..1), drawn width, own forward speed
   LITTLE: ['bot', 'kitty', 'chick', 'calf'], // who walks along the road with one heart, in turn
@@ -278,17 +278,17 @@ window.DATA = {
     ninja: { req: [4, 14], alive: 1, fume: 1, w: 0.15, dw: 0.37, v: 4, walk: .28, coin: 3, bye: ['Ơ cái thằng này!'] },
     balloon: { req: [4, 14], alive: 1, fume: 1, w: 0.21, dw: 0.5, v: 3.5, coin: 3, bye: ['Bay hết rồi!'] },
     cart: { req: [5, 16], alive: 1, w: 0.28, dw: 0.72, v: 1, coin: 3, bye: ['Từ từ, đổ xe bánh!'] },
-    dump: { req: [9, 99], fume: 1.7, w: 0.37, dw: 0.92, v: 3, coin: 4, bye: ['Rớt rác rồi!'] },
-    barrier: { req: [7, 99], w: 0.35, dw: 0.88, v: 0, coin: 3, bye: ['Hết kinh phí, nghỉ!'] },
+    dump: { req: [9, 99], fume: 1.7, w: 0.37, dw: 0.87, v: 3, coin: 4, bye: ['Rớt rác rồi!'] },
+    barrier: { req: [7, 99], w: 0.35, dw: 0.8, v: 0, coin: 3, bye: ['Hết kinh phí, nghỉ!'] },
     buffalo: { req: [10, 99], alive: 1, w: 0.3, dw: 0.78, v: .5, coin: 5, bye: ['Về ruộng đây!'] },
   },
   OVERTAKE: {
-    punk: { req: 5, fume: 1, w: .13, dw: .35, say: ['Tránh ra cho người ta bốc đầu!', 'Xe em không có phanh!', 'Ê, đua không?'] },
+    punk: { req: 5, fume: 1, w: .13, dw: .36, say: ['Tránh ra cho người ta bốc đầu!', 'Xe em không có phanh!', 'Ê, đua không?'] },
     ninja: { req: 5, fume: 1, w: .14, dw: .35, say: ['Đi chậm thế con!', 'Cô vội đón cháu!'] },
-    car1: { req: 8, fume: 1.6, w: 0.25, dw: 0.62, say: ['Bíp bíp! Vợ tui sắp đẻ!', 'Mượn đường tí nha!'] },
-    car2: { req: 8, fume: 1.6, w: 0.25, dw: 0.62, say: ['Tui mới lái, né tui ra!', 'Phanh là cái nào ta?'] },
-    car3: { req: 8, fume: 1.6, w: 0.25, dw: 0.62, say: ['Taxi đây, lên xe em ơi!', 'Khách tui trễ giờ bay rồi!'] },
-    bus: { req: 10, fume: 1.9, w: 0.27, dw: 0.66, say: ['Hà Nội Hà Nội, lên xe em ơi!', 'Còn chỗ, còn chỗ!'] },
+    car1: { req: 8, fume: 1.6, w: 0.25, dw: 0.56, say: ['Bíp bíp! Vợ tui sắp đẻ!', 'Mượn đường tí nha!'] },
+    car2: { req: 8, fume: 1.6, w: 0.25, dw: 0.56, say: ['Tui mới lái, né tui ra!', 'Phanh là cái nào ta?'] },
+    car3: { req: 8, fume: 1.6, w: 0.25, dw: 0.56, say: ['Taxi đây, lên xe em ơi!', 'Khách tui trễ giờ bay rồi!'] },
+    bus: { req: 10, fume: 1.9, w: 0.26, dw: 0.6, say: ['Hà Nội Hà Nội, lên xe em ơi!', 'Còn chỗ, còn chỗ!'] },
     balloon: { req: 4, fume: 1, w: .16, dw: .4375, say: ['Gạt chân chống kìa em!', 'Bóng này chạy bằng gió!'] },
   },
   // Trade boards: every side gives something (up) and costs something (down), so the right one depends on the moment.
