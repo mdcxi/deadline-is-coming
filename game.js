@@ -21,8 +21,8 @@
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage blocked */ } };
 
   // settings are shared by every save on this device
-  const SET = 'shipper.deadline.set', set = { music: .5, sound: .8, lang: 'en' };
-  try { const s = JSON.parse(localStorage.getItem(SET)) || {}; for (const k of ['music', 'sound']) if (s[k] >= 0 && s[k] <= 1) set[k] = s[k]; if (s.lang === 'vi') set.lang = 'vi'; /* English until Vietnamese is chosen */ } catch (e) { /* storage blocked or empty */ }
+  const SET = 'shipper.deadline.set', set = { music: 1, sound: 1, lang: 'en', v: 2 };
+  try { const s = JSON.parse(localStorage.getItem(SET)) || {}; if (s.v === set.v /* saved while the volumes started lower: both start again at the top */) for (const k of ['music', 'sound']) if (s[k] >= 0 && s[k] <= 1) set[k] = s[k]; if (s.lang === 'vi') set.lang = 'vi'; /* English until Vietnamese is chosen */ } catch (e) { /* storage blocked or empty */ }
   const keepSet = () => { try { localStorage.setItem(SET, JSON.stringify(set)); } catch (e) { /* storage blocked */ } };
   window.LANG.set(set.lang);
 
@@ -35,7 +35,7 @@
     }
     if (ac.state !== 'running' && !document.hidden /* an iPhone also says 'interrupted', after a call */) ac.resume(); if (!loaded) load(); music(); return ac;
   }
-  function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
+  function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .8 * set.music ** 1.5; music(); } }
   // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out. lift: decibels more above 700 Hz, for a sound that is nearly all bass, which the speaker of a phone cannot play.
   const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5, lift: 9 }, bump: { f: 'explode1', from: .075, vol: 2.6, lift: 9 }, boost: { f: 'boost', ext: 'm4a', from: 0, vol: .8 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 }, moto: { f: 'horn_moto', ext: 'm4a', from: 0, vol: .5 }, car: { f: 'horn_car', ext: 'm4a', from: 0, vol: .68 }, quack: { f: 'quack', from: .015, vol: .6 }, paper: { f: 'paper', from: .44, vol: 2 } };
   const HORN = { punk: 'moto', ninja: 'moto', balloon: 'moto', car1: 'car', car2: 'car', car3: 'car', bus: 'car', dump: 'car', goose: 'quack' }; // what is heard when one shows up, as an overtaker or a chaser
@@ -74,9 +74,10 @@
   // Background music: BMWRacing's game_track, cut to 50 whole bars so that it loops on the beat. Loaded at once, heard from the first tap, and only if it is on.
   // Played like the effects, not through an <audio>: the browser inside Messenger let the effects through but not that.
   const BARS = 6225882 / 44100, LEAD = 2112 / 44100; // the 50 bars in seconds, and the silence some decoders leave in front of them
+  let decoder; // kept here: a browser may throw away one that nobody holds, along with its answer
   function fetchMusic() { // decoded without the player's tap, so that it is ready for it
-    if (score || scoring) return; scoring = 1; const fail = () => { scoring = 0; /* the next tap tries again */ };
-    fetch('music.m4a').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { const by = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100); by.decodeAudioData(b, d => { score = d; scoring = 0; music(); }, fail); }).catch(fail);
+    const own = ac ? 2 : 1; if (score || scoring >= own) return; scoring = own; /* 1: asked before the first tap, 2: after it. Some browsers never answer the first, so the tap asks again */ const fail = () => { if (scoring === own) scoring = 0; /* the next tap tries again */ };
+    fetch('music.m4a').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { decoder = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100); decoder.decodeAudioData(b, d => { if (!score) { score = d; music(); } scoring = 0; }, fail); }).catch(fail);
   }
   function music() {
     if (set.music && !score) return fetchMusic(); if (!ac) return;

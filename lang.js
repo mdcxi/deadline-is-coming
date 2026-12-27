@@ -782,7 +782,7 @@
     'TRÀ ĐÁ + NÓN': 'ICED TEA + HAT',
     'ÁO PHAO': 'PUFFER JACKET',
     'LẨU CAY': 'SPICY HOTPOT',
-    'ÁO LEN': 'SWEATER',
+    'KHĂN LEN': 'SCARF',
     'QUẦN ĐÙI': 'SHORTS',
     'Chạy nhanh': 'Fast',
     'Chạy chậm': 'Slow',
