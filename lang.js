@@ -582,7 +582,7 @@
     'Về nhà': 'Home',
     'Không đủ ❤️!': 'Not enough ❤️!',
     'Hết tim rồi!': 'Out of hearts!',
-    'Nằm bẹp dí như cái CV bị từ chối.': 'Flat as a rejected CV.',
+    'Hết sức giao hàng rồi!': 'You can\'t deliver anymore!',
     '❤️ của bạn': 'Your ❤️',
     'Cần có': 'Needed',
     'Đã chọn': 'You picked',
