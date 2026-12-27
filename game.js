@@ -696,7 +696,7 @@
       const k = Math.min(1, R.dark * 3, (D.SKILLS.dark.last - R.dark) * 4), p = P(R.x, .2, 0), q = P(R.x * .6, .1, 9), g = ctx.createRadialGradient(p[0], (p[1] + q[1]) / 2, cw * .13, p[0], (p[1] + q[1]) / 2, cw * .5); g.addColorStop(0, 'rgba(8,10,28,0)'); g.addColorStop(1, `rgba(8,10,28,${.95 * k})`); ctx.fillStyle = g; ctx.fillRect(-9, 0, cw + 18, ch); }
     if (R.frozen > 0) { // everything under ice, frost growing in from the edges
       ctx.fillStyle = 'rgba(150,215,255,.3)'; ctx.fillRect(-9, 0, cw + 18, ch); edge('#e8f8ff', .95); const s = cw * .16, y = ch * .36; ctx.save(); ctx.translate(cw / 2, y); ctx.lineCap = 'round';
-      for (const [c, w] of [['#20242e', 13], ['#fff', 7]]) { ctx.strokeStyle = c; ctx.lineWidth = w; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s); ctx.moveTo(-s * .24, -s * .86); ctx.lineTo(0, -s * .62); ctx.lineTo(s * .24, -s * .86); ctx.stroke(); ctx.rotate(TAU / 6); } } ctx.restore(); }
+      for (const [c, w] of [['#5cb3e8', 13], ['#fff', 7]]) { ctx.strokeStyle = c; ctx.lineWidth = w; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s); ctx.moveTo(-s * .24, -s * .86); ctx.lineTo(0, -s * .62); ctx.lineTo(s * .24, -s * .86); ctx.stroke(); ctx.rotate(TAU / 6); } } ctx.restore(); }
     if (beat > 0) edge('#e8352c', beat); if (R.glow) edge(R.glow.c, R.glow.a);
   }
   const OUCH = () => [tr`Không sao... chắc vậy!`, tr`Ui, cái lưng của tui!`, tr`Đau hơn bị HR từ chối!`, tr`Fix sau, giao trước!`];
