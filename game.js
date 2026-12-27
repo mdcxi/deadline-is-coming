@@ -601,7 +601,7 @@
     star(r, p) { const im = tinted(p.c), z = r * 2; if (im) ctx.drawImage(im, -z / 2, -z / 2, z, z * im.height / im.width); }, // the UI kit's star
     dust(r, p, k) { cloud(0, 0, r * (.6 + k * .7), p.rot); }, // the same soft puff as the exhaust: no outline, growing as it fades
     conf(r, p) { const f = Math.cos(p.rot * 1.7); if (p.v2) { ctx.strokeStyle = p.c; ctx.lineWidth = r * .42; ctx.beginPath(); for (let i = 0; i < 9; i++) ctx.lineTo((i / 4 - 1) * r * 1.3, Math.sin(i * 1.5 + p.rot) * r * .4); return ctx.stroke(); } ctx.fillRect(-r * .75, -r * .45 * Math.abs(f), r * 1.5, r * .9 * Math.abs(f) + 1); if (f < 0) { ctx.fillStyle = SHADE; ctx.fillRect(-r * .75, -r * .45 * -f, r * 1.5, r * .9 * -f + 1); } },
-    line(r, p) { ctx.beginPath(); ctx.moveTo(r * 1.2, 0); ctx.lineTo(0, r * .3); ctx.lineTo(-r * 1.6, 0); ctx.lineTo(0, -r * .3); ctx.closePath(); inked(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(r * .9, 0); ctx.lineTo(0, r * .12); ctx.lineTo(-r * .5, 0); ctx.lineTo(0, -r * .12); ctx.fill(); },
+    line(r, p) { ctx.strokeStyle = '#702038'; ctx.fillStyle = p.c === STAR[2] ? '#ffae5c' : '#ffdc88'; ctx.beginPath(); ctx.moveTo(r * 1.2, 0); ctx.lineTo(0, r * .3); ctx.lineTo(-r * 1.6, 0); ctx.lineTo(0, -r * .3); ctx.closePath(); inked(); }, // a spark, in the colours and the outline of the kit's star
     flame(r, p) { // three tongues round a yellow heart
       for (const [c, q] of [[p.c, 1.25], ['#ffe27a', .65]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-r * .75 * q, r * .2 * q); [[-.62, -.75, -.32, -.25], [.05, -1.45, .32, -.3], [.66, -.85, .75, .2]].forEach(([x, y, a, b]) => { ctx.quadraticCurveTo(x * r * q - r * .12 * q, y * r * .4 * q, x * r * q, y * r * q); ctx.quadraticCurveTo(x * r * q + r * .12 * q, y * r * .5 * q, a * r * q, b * r * q); }); ctx.quadraticCurveTo(r * .7 * q, r * .85 * q, 0, r * .85 * q); ctx.quadraticCurveTo(-r * .7 * q, r * .85 * q, -r * .75 * q, r * .2 * q); ctx.fill(); } },
     drop(r) { ctx.beginPath(); ctx.moveTo(0, -r * 1.2); ctx.quadraticCurveTo(r * 1.1, r * .3, 0, r * .8); ctx.quadraticCurveTo(-r * 1.1, r * .3, 0, -r * 1.2); inked(); dot(-r * .15, r * .25, r * .16, SHINE); },
@@ -680,7 +680,7 @@
   function crash(e, why) {
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
-    if (R.shield > 0) { ring(R.x, .3, 0, '#ffcf4a', 1); puff(R.x, .3, 0, 12, { s: 'shard', me: 1, w: .5, v: 1.4, r: .09, life: .9 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
+    if (R.shield > 0) { puff(R.x, .2, 0, 14, { s: 'shard', me: 1, w: .55, v: 1.1, up: .5, g: 1.6, r: .05, life: .8 }); /* from where the shields stood */ R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
     R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; fumes(16, .11); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, 1.25); /* over what they say */
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
@@ -900,7 +900,7 @@
       const ok = Object.keys(D.BOARDS).filter(k => !D.BOARDS[k].wx && k !== 'fuel' && !(k === 'shortcut' && R.pow < 4)), a = v.low ? 'fuel' : pick(R.r, ok), g = [a, pick(R.r, ok.filter(k => k !== a))];
       if (R.r() < .5) g.reverse(); hint(v.low ? tr`Sắp hết xăng!` : tr`Chọn một bên!`, 2); R.ents.push({ t: 'gate', z, g: g.map(k => ({ k })), x: 0 });
     }
-    else if (v.t === 'crate') { const c = v.c || pick(R.r, ['coffee', 'mend', 'helmet']); const left = R.r() < .5, big = { coffee: tr`☕ NHANH`, mend: '+2 ❤️', helmet: '+1 🛡️' }[c], one = { big, plus: 1 }; R.ents.push({ t: 'crate', x: left ? -.55 : .55, z, c, g: left ? [one, null] : [null, one] }); } // a gift: one blue board on one side, nothing to lose on the other
+    else if (v.t === 'crate') { const c = v.c || pick(R.r, ['mend', 'shield']); const left = R.r() < .5, big = { mend: '+2 ❤️', shield: '+1 🛡️' }[c], one = { big, plus: 1 }; R.ents.push({ t: 'crate', x: left ? -.55 : .55, z, c, g: left ? [one, null] : [null, one] }); } // a gift: one blue board on one side, nothing to lose on the other
     else if (v.t === 'fork') { const side = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'fork', k: v.k, side, x: side * .42, z, s0: v.s, open: 1 }); }
     else if (v.t === 'pump') { const side = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'fork', k: 'fuel', lock: 'tank', side, x: side * .5, z, s0: v.s }); hint(tr`Đổ xăng: lái sát mép ${side > 0 ? tr`phải` : tr`trái`}, gọi người sửa.`, 3.5); beep(330, .2, 'triangle', .05, 440); }
     else if (v.t === 'row') R.ents.push({ t: 'row', x: 0, z, ph: Math.random() * 6.3 });
@@ -1061,7 +1061,7 @@
 
   function openCrate(e) {
     e.dead = 1; R.fx.push({ loot: e.c, x: e.x, z: e.z, a: 0 }); glow('#54cf7a', .5); beep(600, .2, 'triangle', .06, 1200);
-    if (e.c === 'coffee') { delete R.buff.jam; R.buff.speed = 5; pop(tr`Chạy nhanh!`, R.x, 1, .9); } else if (e.c === 'mend') { mend(2); wonHearts(2, 1); } else { R.shield = Math.min(2, R.shield + 1); pop('+1 🛡️', R.x, 1, .9); }
+    if (e.c === 'mend') { mend(2); wonHearts(2, 1); } else { R.shield = Math.min(2, R.shield + 1); pop('+1 🛡️', R.x, 1, .9); }
   }
   function move(dt) {
     const near = (e, w, dz) => (!R.way || e.way) && Math.abs(R.x - e.x) < w + .09 && Math.abs(e.z) < dz;
@@ -1515,7 +1515,7 @@
   const even = z => Math.min(1, 1 / sc(z)); // behind the rider nothing grows any further, so overtakers stay the shipper's size
   const seen = (w, z) => w * (1 + .45 * (1 - sc(Math.max(0, z)))); // draw far things a little bigger than true perspective so they read early
   const FLAT = { gate: 1, pow: 1, crate: 1, pad: 1, junc: 1, tee: 1, wall: 1, light: 1 }; // boards that only make sense from the front
-  function loot(c, x, y, s) { if (c === 'mend') return icon('❤️', x, y, s * .55); ctx.font = `${s}px sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#20242e'; ctx.fillText({ coffee: '☕', helmet: '⛑️' }[c], x, y + s * .36); }
+  function loot(c, x, y, s) { icon(c === 'mend' ? '❤️' : '🛡️', x, y, s * .55); }
   // the cat breathes, blinks, and its pupils follow the rider; eye positions are in the picture's own pixels (532 wide)
   function catLife(e) {
     const t = R.t + e.ph, shut = !reduce && t % 2.8 < .14;

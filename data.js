@@ -300,7 +300,7 @@ window.DATA = {
   BOARDS: {
     shortcut: { big: 'ĐƯỜNG TẮT', up: 'Nhanh 8s', down: '−2 ❤️', buff: ['speed', 8], hp: -2 },
     mend: { big: 'NƯỚC MÍA', up: '+2 ❤️', down: '−5 ⏰', hp: 2, time: -5 },
-    helmet: { big: 'MUA MŨ', up: '+1 🛡️', down: '💵 −4', shield: 1, coins: -4 },
+    helmet: { big: 'MUA KHIÊN', up: '+1 🛡️', down: '💵 −4', shield: 1, coins: -4 },
     beg: { big: 'XIN THÊM GIỜ', up: '+10 ⏰', down: '💵 −5', time: 10, coins: -5 },
     ride: { big: 'CHỞ KÉ', up: '💵 +10', down: 'Chậm 5s', coins: 10, buff: ['jam', 5] },
     fuel: { big: 'ĐỔ XĂNG', up: '⛽ 100%', down: '💵 −3', fuel: 1, coins: -3 }, // only offered when the tank is low
@@ -341,7 +341,7 @@ window.DATA = {
     // d = what it does, step = how much of unit each level adds. Small steps: the levels are balanced for a player who buys them along the way, so they help but never win a level alone
     box: { i: '💊', n: 'Vitamin', d: 'Thêm tim', step: 2, unit: '❤️', price: [40, 80, 130, 190, 260], max: 5 },
     spd: { i: '🛵', n: 'Tốc độ', d: 'Xe nhanh hơn', step: 3, unit: '%', price: [50, 100, 150, 210, 280], max: 5 },
-    hat: { i: '⛑️', n: 'Mũ xịn', d: 'Thêm khiên', step: 1, unit: '🛡️', price: [60, 180], max: 2 },
+    hat: { i: '🛡️', n: 'Khiên xịn', d: 'Thêm khiên', step: 1, unit: '🛡️', price: [60, 180], max: 2 },
   },
   MAIL: [
     ['Công ty Siêu Khởi Nghiệp', 'Cảm ơn em đã ứng tuyển. Bên anh trả lương bằng niềm vui và cổ phần của niềm vui. Em cân nhắc nhé!'],
