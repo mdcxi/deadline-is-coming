@@ -263,7 +263,7 @@
     const o = makeLevel(sel), old = sel < save.level;
     f.innerHTML = `<article class="card${o.crew ? ' brief' : ''}${o.map ? ' plan' : ''}"><div class="oh"><div class="who">${mystery(o) ? '<i class="anon">?</i>' : `<i style="background-image:url(&quot;${A.url(A.src['c_' + o.cust]).replace(/'/g, '%27')}&quot;)"></i>`}<div><span class="fine">${tr`Người đặt`}</span><b>${orders(o) > 1 ? tr`${orders(o)} khách giấu tên` : mystery(o) ? tr`Khách giấu tên` : custOf(o).n}</b></div></div><span class="pay">${icons(cash(old ? o.pay / 2 : o.pay))}</span></div><h3>${o.item}</h3>${bundle(o)}
         <canvas id="omap" width="640" height="${o.map ? 600 : 400}"></canvas>${o.map ? legend() : ''}<p class="pt"><b>${o.shop}</b><span>${o.from}</span></p><p class="pt to"><b>${tr`Giao tới`}</b><span>${o.to}</span></p>
-        <p class="tip"><small>${tr`Ghi chú của khách`}</small>“${o.note}”</p>${mystery(o) ? about(o) : ''}<div class="ft"><span class="fine">${tr`Giao trước ${by(o)}`}</span><button class="btn" data-go="${sel}">${tr`Nhận đơn`}${save.level < 2 ? HAND : ''}</button></div>${o.leg ? `<button class="btn line" data-anew="${sel}" style="order:3">${tr`Chạy lại từ đơn 1`}</button>` : ''}</article>`;
+        <p class="tip"><small>${tr`Ghi chú của khách`}</small>“${o.note}”</p>${mystery(o) && !o.gossip ? about(o) : ''}<div class="ft"><span class="fine">${tr`Giao trước ${by(o)}`}</span><button class="btn" data-go="${sel}">${tr`Nhận đơn`}${save.level < 2 ? HAND : ''}</button></div>${o.leg ? `<button class="btn line" data-anew="${sel}" style="order:3">${tr`Chạy lại từ đơn 1`}</button>` : ''}</article>`;
     drawMap(f.querySelector('canvas'), o, 0);
   }
   $('play').onclick = () => {
