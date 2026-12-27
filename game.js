@@ -542,16 +542,40 @@
 
   const murmur = (e, t, d) => { if (!R.bubbles.length && Math.random() < .35) say(e, t, d); }; // small talk from the street: now and then, one at a time
   const say = (e, t, d = 1.9) => { if (R.bubbles.length < 2 && !(e.t === 'e' && R.ents.some(g => (g.t === 'gate' || g.t === 'pow' || g.t === 'job' || g.t === 'wall') && g.z > 0 && g.z < 24))) R.bubbles.push({ e, t, d }); };
-  const pop = (t, x, z, c = '#fff', y = .5) => R.fx.push({ t, x, z, y: z < 2 ? Math.max(.95, y) : y, c, a: 0 }); // near the rider: over the hearts, never on the head
+  // Floating words and amounts, always in capitals, white with a dark outline like the hearts; \n starts a new line. Near the rider: over the hearts, never on the head
+  const pop = (t, x, z, y = .5) => R.fx.push({ t, x, z, y: z < 2 ? Math.max(.95, y) : y, a: 0 });
+  // The motion of FarmOnline (hud.gd there): amounts pop in a little too big, rise ever more slowly and fade; minutes won wait a moment, fly along a bend to the deadline, which jumps and counts up as they land
+  const FLY = { pop: .14, set: .08, hold: .55, go: .75, drop: .45, count: .22, rise: 46, life: 1.3 }, popIn = a => a < FLY.pop ? 1.15 * (1 - (1 - a / FLY.pop) ** 3) : a < FLY.pop + FLY.set ? 1.15 - .15 * (a - FLY.pop) / FLY.set : 1, risen = a => FLY.rise * (1 - (1 - Math.min(1, a / FLY.life)) ** 2);
+  let gains = [];
+  // hearts won: the amount pops up, then drops into the rider's own number, which counts up once it is there. Hearts lost are only a pop above it
+  const wonHearts = (n, z = 0, y = .95) => R.fx.push({ t: `+${n} ❤️`, x: R.x, z, y: Math.max(.95, y), a: 0, n, end: FLY.pop + FLY.set + FLY.hold + FLY.drop });
+  const dueAt = () => R.o.time + R.extra - gains.reduce((q, g) => q + g.n, 0); // the deadline without the minutes still on their way
+  function gain(n, lift = 0) { // n minutes more, starting over the rider; lift: a line higher, in pixels
+    R.extra += n; const el = document.createElement('b'), p = P(R.x, .95, 0); el.className = 'gain'; el.textContent = tr`+${n} phút`.toUpperCase(); el.style.opacity = 0; $('ride').append(el); gains.push({ r: R, n, el, a: 0, x: clamp(p[0], 70, cw - 70), y: Math.max(p[1] - lift - 8, under() || SLOT + 20) });
+  }
+  function flyGains(dt) { // on real time
+    gains = gains.filter(g => g.r === R && R.state !== 'home' || g.el.remove()); if (!['ride', 'over'].includes(R.state)) return;
+    const to = $('time').lastElementChild, box = $('ride').getBoundingClientRect(), wait = FLY.pop + FLY.set + FLY.hold;
+    gains = gains.filter(g => {
+      g.a += dt; const k = clamp((g.a - wait) / (reduce ? .01 : FLY.go), 0, 1), e = (1 - Math.cos(Math.PI * k)) / 2, y0 = g.y - risen(Math.min(g.a, wait)), q = to.getBoundingClientRect(), X = ((q.left + q.right) / 2 - box.left) / SHRINK, Y = (q.top + q.height * .68 - box.top) / SHRINK, bx = lerp(g.x, X, .1), by = Y + (y0 - Y) * .1;
+      g.el.style.opacity = 1; g.el.style.transform = `translate(${lerp(lerp(g.x, bx, e), lerp(bx, X, e), e)}px,${lerp(lerp(y0, by, e), lerp(by, Y, e), e)}px) translate(-50%,-50%) scale(${popIn(g.a)})`;
+      if (k < 1) return true; g.el.remove(); R.due = R.due == null ? dueAt() : R.due; R.tick = 1 / FLY.count; R.jump = .3; beep(880, .14, 'triangle', .05, 1320); return false;
+    });
+    const goal = dueAt(); if (R.due == null || R.due > goal || !R.tick) R.due = goal; else if (R.due < goal) { R.due = Math.min(goal, R.due + dt * R.tick); hudAt = 0; if (R.due === goal) R.tick = 0; } // counted one by one
+    if (R.jump > 0) { R.jump -= dt; hudAt = 0; }
+    // the rider's own hearts count too, and are a little bigger meanwhile
+    const own = R.pow - R.fx.reduce((q, f) => q + (f.n || 0), 0); if (R.shown == null || R.leg !== R.shownLeg) { R.shown = R.from = own; R.shownLeg = R.leg; } if (R.from !== own) { R.from = own; R.rate = Math.abs(own - R.shown) / (own > R.shown ? .55 : .3); } if (R.shown !== own) R.shown = R.shown < own ? Math.min(own, R.shown + R.rate * dt) : Math.max(own, R.shown - R.rate * dt);
+  }
   // ---------- effects: chunky cartoon shapes with the same dark outline as the drawings ----------
   // puff(where, how many, look): s = shape, c = colours, v = how far they fly, up = lift, g = gravity, life in seconds, r = size, me = stays with the rider
   const STAR = ['#ffcf33', '#ffcf33', '#ff8f2e'], PARTY = ['#ffcf33', '#54cf7a', '#4aa8ff', '#ff5a8a', '#fff'];
   function puff(x, y, z, n, o = {}) {
     if (reduce) return; const q = { s: 'star', c: STAR, v: .9, up: 1.1, g: 2.4, life: .7, r: .07, ...o }, m = Math.random;
-    for (let i = 0; i < n && R.px.length < 170; i++) { const a = m() * TAU, v = q.v * (.4 + m() * .8); R.px.push({ s: q.s, me: q.me, x: x + (q.w || 0) * (m() - .5), y, z, vx: Math.cos(a) * v + (q.dx || 0), vy: q.up * (.5 + m() * .8), g: q.g, a: 0, life: q.life * (.7 + m() * .5), r: q.r * (.7 + m() * .6), c: q.c[Math.floor(m() * q.c.length)], rot: m() * TAU, spin: (m() - .5) * (q.s === 'feather' || q.s === 'leaf' ? 5 : 12), v2: m() < .35 }); }
+    for (let i = 0; i < n && R.px.length < 170; i++) { const a = m() * TAU, v = q.v * (.4 + m() * .8); R.px.push({ s: q.s, me: q.me, ahead: q.both && i % 2, thick: q.thick, x: x + (q.w || 0) * (m() - .5), y, z, vx: Math.cos(a) * v + (q.dx || 0), vy: q.up * (.5 + m() * .8), g: q.g, a: 0, life: q.life * (.7 + m() * .5), r: q.r * (.7 + m() * .6), c: q.c[Math.floor(m() * q.c.length)], rot: m() * TAU, spin: (m() - .5) * (q.s === 'feather' || q.s === 'leaf' ? 5 : 12), v2: m() < .35 }); }
   }
   const glow = (c, a = .55) => { R.glow = { c, a }; }, ring = (x, y, z, c, me) => { if (!reduce) R.px.push({ s: 'ring', me, x, y, z, vx: 0, vy: 0, g: 0, a: 0, life: .45, r: .5, c, rot: 0, spin: 0 }); };
   function stepPx(dt) { // runs on real time, so the last ones still fall after the finish
+    flyGains(dt);
     if (R.state !== 'ride' && R.state !== 'over') return; const go = R.state === 'ride' ? R.sp || 0 : 0;
     for (const p of R.px) { p.a += dt; p.x += p.vx * dt; p.y = Math.max(.01, p.y + p.vy * dt); p.vy -= p.g * dt; p.rot += p.spin * dt; if (!p.me) p.z -= go * dt; }
     R.px = R.px.filter(p => p.a < p.life && p.z > -3); if (R.glow && (R.glow.a -= dt * .9) <= 0) R.glow = null;
@@ -564,6 +588,7 @@
       if (turning) R.px.push({ s: 'skid', x: R.x, y: .01, z: -.2, vx: 0, vy: 0, g: 0, a: 0, life: .8, r: 1, rot: 0, spin: 0 }); } // tyre marks in a corner
     if (R.o.time + R.extra - R.clk < D.HURRY && (R.sweat = (R.sweat || 0) - dt) <= 0) { R.sweat = .32; for (const s of [-1, 1]) puff(R.x + s * .15, .5, 0, 1, { s: 'drop', me: 1, c: ['#a8dcff'], v: .15, dx: s * .5, up: .8, g: 2.6, life: .5, r: .035 }); } // sweating over the deadline
   }
+  const fumes = (n, r) => puff(R.x, .14, 0, n, { s: 'dust', me: 1, thick: 1, c: ['#f0f3f8', '#dde2ea', '#c3c9d4'], w: .7, v: .55, up: .75, g: .3, life: 1.1, r }); // thick smoke all round the rider: a crash, the wrong person
   const quick = () => R.sp > R.top * 1.2 && !R.stuck;
   // What flies off each thing on the road: [shape, colours]; and what each helper works with
   const BITS = { guide: ['feather', ['#2b2b30', '#fff']], mcat: ['feather', ['#ffa877', '#fff']], kitty: ['feather', ['#ffa877', '#fff']], chick: ['feather', ['#fff', '#ffcf33']], calf: ['feather', ['#fff', '#b9bcc4']], haggle: ['leaf', ['#54cf7a', '#ffcf33']], pyramid: ['chip', ['#ffcf33', '#b57bee']], tourist: ['chip', ['#fff', '#54cf7a']], armgate: ['nut', ['#aeb8c6', '#e8352c']], robodog: ['nut', ['#aeb8c6', '#58e6ff']], atm: ['chip', ['#54cf7a', '#fff']], buffCart: ['nut', ['#aeb8c6', '#a8703d']], ambulance: ['nut', ['#aeb8c6', '#e8352c']], pigs: ['leaf', ['#ff9db8', '#54cf7a']], monkey: ['leaf', ['#ffcf33', '#54cf7a']], catCar: ['feather', ['#fff', '#ffb05a']], safe: ['chip', ['#aeb8c6', '#ffcf33']], fridge: ['chip', ['#dff1fb', '#aeb8c6']], wardrobe: ['chip', ['#a8703d', '#e9c38c']], racers: ['nut', ['#aeb8c6', '#7a3ff2']], fakeFaint: ['chip', ['#ffcf33', '#fff']], chess: ['chip', ['#e8352c', '#e9c38c']], land: ['chip', ['#d9a566', '#54cf7a']], trash: ['drop', ['#ff8f2e', '#ffcf33']], candles: ['drop', ['#ffcf33', '#ff8fb3']], scrape: ['drop', ['#a8dcff', '#fff']], boxer: ['drop', ['#a8dcff', '#ffcf33']], nephew: ['chip', ['#20242e', '#ffcf33']], rumour: ['note', ['#ff5a8a', '#b57bee']], swoon: ['drop', ['#a8dcff', '#ff8fb3']], evict: ['chip', ['#a8703d', '#5b7fd1']], bill: ['chip', ['#fff', '#54cf7a']], jealous: ['chip', ['#ff4d6d', '#fff']], clash: ['chip', ['#4aa8ff', '#ffcf33']], thief: ['bone', ['#fff', '#f4ead2']], wedding: ['chip', PARTY], bride: ['leaf', ['#ff8fb3', '#e8352c']], karaoke: ['note', ['#ff4d6d', '#ffcf33']], bbq: ['drop', ['#ff8f2e', '#ffcf33']], wire: ['drop', ['#ffcf33', '#fff1b8']], bees: ['drop', ['#ffcf33', '#fff']], drunk: ['drop', ['#ffcf33', '#fff1b8']], faint: ['drop', ['#a8dcff', '#fff']], dev: ['nut', ['#58e6ff', '#aeb8c6']], bot: ['nut', ['#aeb8c6', '#4aa8ff']], chicken: ['feather', ['#fff', '#ffcf33']], cat: ['feather', ['#fff', '#f3cfba']], dog: ['feather', ['#2b2b30', '#fff']], stools: ['chip', ['#e8352c', '#4a7fd0']], walker: ['note', ['#ff8fb3', '#7cc7f0']], aunties: ['note', ['#ff5a8a', '#b57bee']], ninja: ['leaf', ['#ff8fb5', '#54cf7a']], balloon: ['chip', PARTY], cart: ['crumb', ['#e0a04a', '#f3c97a']], tin: ['chip', ['#aeb8c6', '#dfe6ee']], barrier: ['chip', ['#ff8f2e', '#fff']], buffalo: ['leaf', ['#54cf7a', '#9bd45a']], quarrel: ['chip', ['#ffcf33', '#ff8f2e']], vending: ['nut', ['#aeb8c6', '#54cf7a']], kittens: ['feather', ['#fff', '#ffb05a']], boxes: ['chip', ['#d9a566', '#f0cf96']], pipe: ['drop', ['#8fd3ff', '#4aa8ff']], papers: ['chip', ['#fff', '#4a7fd0', '#ffcf33']], client: ['note', ['#ff5a4a', '#ffcf33']], laptop: ['chip', ['#58e6ff', '#54cf7a']], cow: ['feather', ['#fff', '#b9bcc4']], goose: ['feather', ['#fff', '#e4ebf3']], candy: ['note', ['#ff5a8a', '#ffcf33']], deadCar: ['nut', ['#aeb8c6', '#e2574c']], deadBus: ['nut', ['#aeb8c6', '#ffd84a']], badBot: ['nut', ['#aeb8c6', '#ffcf33']], rock: ['chip', ['#8f98a8', '#b7bfcc']], tree: ['leaf', ['#54b04a', '#a8703d']], signGap: ['chip', ['#c98a4b', '#e0b070']], signFlood: ['drop', ['#4aa8ff', '#a8dcff']] };
@@ -600,9 +625,9 @@
         if (p.s === 'wind') { const t = P(p.x - p.vx * .12, p.y, p.z + 1.1 + R.rush); ctx.strokeStyle = '#fff'; ctx.globalAlpha = .7 * Math.sin(Math.PI * k); ctx.lineWidth = Math.max(1.5, .014 * half * q[2]); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(t[0], t[1]); ctx.stroke(); ctx.globalAlpha = 1; return; }
         if (p.s === 'skid') { const t = P(p.x, .01, p.z + .5); ctx.strokeStyle = '#20242e'; ctx.globalAlpha = .4 * (1 - k); ctx.lineWidth = Math.max(1.5, .035 * half * q[2]); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(t[0], t[1]); ctx.stroke(); ctx.globalAlpha = 1; return; }
         const r = p.r * half * q[2] * (p.s === 'ring' ? .3 + k : p.s === 'dust' ? 1 : p.s === 'bam' ? Math.min(1, .45 + k * 2.4) * (k > .7 ? (1 - k) / .3 : 1) : 1 - k * k * k * .8); if (r < 1) return;
-        ctx.save(); ctx.translate(q[0], q[1]); ctx.globalAlpha = p.s === 'dust' ? .75 * (1 - k) * Math.min(1, k * 8) : FADES[p.s] ? 1 - k : Math.min(1, (1 - k) * 5); ctx.fillStyle = p.c; ctx.strokeStyle = '#20242e'; ctx.lineWidth = clamp(r * .26, 1.5, 5);
+        ctx.save(); ctx.translate(q[0], q[1]); ctx.globalAlpha = p.s === 'dust' ? p.thick ? .92 * Math.min(1, (1 - k) * 1.6) * Math.min(1, k * 10) : .75 * (1 - k) * Math.min(1, k * 8) : FADES[p.s] ? 1 - k : Math.min(1, (1 - k) * 5); ctx.fillStyle = p.c; ctx.strokeStyle = '#20242e'; ctx.lineWidth = clamp(r * .26, 1.5, 5);
         ctx.rotate(p.s === 'line' ? Math.atan2(-p.vy, p.vx) : p.s === 'note' ? Math.sin(p.rot) * .4 : p.s === 'flame' ? Math.PI : UPRIGHT[p.s] ? 0 : p.rot); SHAPES[p.s](r, p, k); ctx.restore(); };
-      const g = p.me ? onDeck(f) : f; all.push({ z: p.s === 'bam' ? Math.max(0, p.z) + .1 : p.z < -.15 && (p.y + p.r < .26 || Math.abs(p.x - R.x) > .24 + p.r) ? p.z : Math.max(.05, p.z - .1), f: g });
+      const g = p.me ? onDeck(f) : f; all.push({ z: p.ahead ? -3.58 : p.s === 'bam' ? Math.max(0, p.z) + .1 : p.z < -.15 && (p.y + p.r < .26 || Math.abs(p.x - R.x) > .24 + p.r) ? p.z : Math.max(.05, p.z - .1), f: g });
     }
     return all;
   }
@@ -618,6 +643,16 @@
   function daze(front) {
     if (R.state !== 'ride' || !(R.dizzy > R.t) || reduce || !KSTAR.naturalWidth) return; const im = A.img[heroPic()], p = P(R.x, 0, 0), w = .35 * half * p[2], top = p[1] - w * im.naturalHeight / im.naturalWidth, fade = Math.min(1, (R.dizzy - R.t) * 4);
     for (let i = 0; i < 3; i++) { const a = R.t * 5 + i * TAU / 3, d = Math.sin(a); if (d > 0 !== front) continue; const z = w * (.2 + .045 * d); ctx.save(); ctx.globalAlpha = fade * (front ? 1 : .85); ctx.translate(p[0] + Math.cos(a) * w * .56, top + w * (.2 + .13 * d)); ctx.rotate(Math.sin(a * 2) * .25); ctx.drawImage(KSTAR, -z / 2, -z / 2, z, z); ctx.restore(); }
+  }
+  // the helmet's shield, after BombermanParty's: four golden shields of light turning round the rider, with small twinkles. Those in front stay below the head
+  function guard(front) {
+    if (!R.shield) return; const p = P(R.x, 0, 0), u = half * p[2], T0 = reduce ? .4 : performance.now() / 1000;
+    for (let i = 0; i < 4; i++) {
+      const a = T0 * 2.97 + i * TAU / 4, d = Math.cos(a); if (d > 0 !== front) continue; const w = u * .15 * Math.max(.12, Math.abs(d)), h = u * .19, x = p[0] + Math.sin(a) * u * .3, y = p[1] - u * (front ? .2 : .27);
+      ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-w, -h * .78); ctx.quadraticCurveTo(-w * .45, -h * .84, 0, -h); ctx.quadraticCurveTo(w * .45, -h * .84, w, -h * .78); ctx.lineTo(w, -h * .1); ctx.quadraticCurveTo(w * .9, h * .62, 0, h); ctx.quadraticCurveTo(-w * .9, h * .62, -w, -h * .1); ctx.closePath();
+      ctx.globalAlpha = front ? 1 : .8; ctx.fillStyle = 'rgba(255,170,30,.24)'; ctx.fill(); for (const [c, l] of [['rgba(255,140,0,.28)', .06], ['rgba(255,190,40,.6)', .032], ['#fff1b0', .013]]) { ctx.strokeStyle = c; ctx.lineWidth = u * l; ctx.stroke(); } ctx.restore();
+    }
+    for (let i = 0; i < 4; i++) { if (i % 2 === (front ? 1 : 0)) continue; const c = T0 * 1.25 + i * .27, k = c % 1, n = Math.floor(c) * 7 + i * 13, z = u * .05 * Math.sin(k * Math.PI), x = p[0] + Math.sin(n * 2.4) * u * .34, y = p[1] - u * (.12 + .5 * Math.abs(Math.sin(n * 1.7)) + k * .08); ctx.fillStyle = '#ffe88a'; ctx.beginPath(); for (let q = 0; q < 8; q++) { const l = q % 2 ? z * .28 : z, b = q * TAU / 8; ctx.lineTo(x + Math.sin(b) * l, y - Math.cos(b) * l); } ctx.fill(); }
   }
   function drawScreenFx() { // speed lines, and the glow around the edge: green for a good pick, red for a bad one, a red heartbeat when the deadline is close
     const gust = Math.max(R.rush || 0, R.breeze || 0); if (R.state === 'ride' && gust > .04 && !reduce) { ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; const X = cw / 2, Y = hy + 20, me = P(R.x, 0, 0); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + .2, k = (R.t * 2.6 + i * .37) % 1, l = cw * (.36 + k * .42), e = l + cw * .15; if (Math.sin(a) < -.75 || [0, .5, 1].some(q => { const m = l + (e - l) * q; return Math.abs(X + Math.cos(a) * m - me[0]) < .26 * half * me[2] && Y + Math.sin(a) * m * 1.3 > me[1] - .75 * half * me[2]; })) continue; /* none across the rider */ ctx.globalAlpha = (.1 + .75 * gust) * Math.min(1, gust * 5) * Math.sin(k * Math.PI); ctx.lineWidth = 2 + k * (2 + 3.5 * gust); ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * l, Y + Math.sin(a) * l * 1.3); ctx.lineTo(X + Math.cos(a) * e, Y + Math.sin(a) * e * 1.3); ctx.stroke(); } ctx.globalAlpha = 1; }
@@ -637,13 +672,13 @@
   const vigor = () => save.up.box * D.UP.box.step + rider().hp; // hearts on top of the level's own: vitamins and the rider
   const bump = n => Math.min(R.pow, Math.max(1, n || Math.round(R.pow * .25))); // hearts lost in a crash: the number on an obstacle (n)
   function sting(e) { // little robots and potholes: always cost their hearts, however strong the rider is, but the bike rolls on
-    R.inv = .5; R.hits++; R.pow -= e.req; hudAt = 0; hud(); glow('#e8352c'); clip('crash', 0, 170, .12, 'sawtooth', .04, 90); pop(`−${e.req} ❤️`, R.x, 0, '#ffb3a8', .9); if (R.pow <= 0) finish(false);
+    R.inv = .5; R.hits++; R.pow -= e.req; hudAt = 0; hud(); glow('#e8352c'); clip('crash', 0, 170, .12, 'sawtooth', .04, 90); pop(`−${e.req} ❤️`, R.x, 0, .9); if (R.pow <= 0) finish(false);
   }
   function crash(e, why) {
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
-    if (R.shield > 0) { ring(R.x, .3, 0, '#78dcff', 1); puff(R.x, .3, 0, 10, { s: 'glass', me: 1, c: ['#78dcff', '#c8f1ff'], v: 1.1 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
-    R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', 1.25); /* over what they say */
+    if (R.shield > 0) { ring(R.x, .3, 0, '#ffcf4a', 1); puff(R.x, .3, 0, 12, { s: 'glass', me: 1, c: ['#ffcf4a', '#fff1b0', '#ffae2e'], w: .4, v: 1.3 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
+    R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; fumes(16, .11); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, 1.25); /* over what they say */
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
     say({ x: R.x, z: 0, h: .695 }, OUCH()[R.hits % OUCH().length], 1.4);
@@ -656,24 +691,24 @@
       return;
     }
     if (b.buff) { delete R.buff[{ jam: 'speed', speed: 'jam' }[b.buff[0]]]; R.buff[b.buff[0]] = b.buff[1]; }
-    if (b.time) R.extra += b.time; if (b.coins) R.coins += b.coins; if (b.fuel) R.fuel = 1; if (b.shield) R.shield = Math.min(2, R.shield + 1);
+    if (b.time > 0) gain(b.time, 30); else if (b.time) R.extra += b.time; if (b.coins) R.coins += b.coins; if (b.fuel) R.fuel = 1; if (b.shield) R.shield = Math.min(2, R.shield + 1);
     if (b.hp) mend(b.hp);
-    pop(b.up, R.x, 1, '#b8ffcb', .9); beep(520, .2, 'triangle', .06, 1000);
+    if (b.hp > 0) wonHearts(b.hp, 1); else pop(b.up, R.x, 1, .9); beep(520, .2, 'triangle', .06, 1000);
   }
   function pickPower(op) {
     const was = R.pow, up = op.plus; R.pow = take(was, op); R.path.push(op.big);
-    pop(`❤️ ${was} → ${R.pow}`, R.x, 1, up ? '#ffe08a' : '#ffb3a8', .9); beep(up ? 520 : 300, .22, 'triangle', .06, up ? 700 + Math.min(900, R.pow * 40) : 160);
+    if (R.pow > was) wonHearts(R.pow - was, 1); else if (R.pow < was) pop(`−${was - R.pow} ❤️`, R.x, 0, .95); beep(up ? 520 : 300, .22, 'triangle', .06, up ? 700 + Math.min(900, R.pow * 40) : 160);
   }
   function breakWall(e) {
     e.dead = 1;
     if (R.pow < e.need) { R.shake = reduce ? 0 : .5; clip('crash', 0, 140, .5, 'sawtooth', .08, 50); return finish(false, true); }
-    R.wall = null; R.pz.open = 1; R.coins += 4; R.inv = Math.max(R.inv, .8); R.shake = reduce ? 0 : .3; beep(200, .35, 'square', .06, 900);
-    [-.66, 0, .66].forEach((x, i) => R.fx.push({ img: e.k, x, z: 1.2, fly: i === 1 ? .4 : x < 0 ? -1 : 1, a: 0, y: 0, dw: .7 })); pop(tr`PHÁ CHỐT! 💵 +4`, R.x, 1, '#b8ffcb', 1); glow('#54cf7a'); bam(0, .4, 1.1, .8, '#ff8f2e'); bits(BITS.barrier, 0, .4, 1, 14, { w: 1.4, v: 1.4 }); puff(0, .3, 1, 16, { w: 1.8, v: 1.4 });
+    R.wall = null; R.pz.open = 1; R.coins += 4; R.smash = R.t + 1; R.inv = Math.max(R.inv, .8); R.shake = reduce ? 0 : .3; beep(200, .35, 'square', .06, 900);
+    [-.66, 0, .66].forEach((x, i) => R.fx.push({ img: e.k, x, z: 1.2, fly: i === 1 ? .4 : x < 0 ? -1 : 1, a: 0, y: 0, dw: .7 })); pop(tr`PHÁ CHỐT!` + '\n+4 💵', R.x, 1, 1); glow('#54cf7a'); bam(0, .4, 1.1, .8, '#ff8f2e'); bits(BITS.barrier, 0, .4, 1, 14, { w: 1.4, v: 1.4 }); puff(0, .3, 1, 16, { w: 1.8, v: 1.4 });
   }
   function defeat(e, k) { // things go flying, people and animals just hop aside
     e.dead = 1; puff(e.x, .12, e.z, 5, { s: 'dust', c: ['#efe9dc', '#fff'], v: .7, up: .5, g: .4, life: .5, r: .09 }); bits(BITS[e.k], e.x, .25, e.z, 6); if (k.coin) bam(e.x, .28, e.z, .34, '#fff'); R.coins += k.coin * .25; beep(420 + Math.random() * 160, .07, 'square', .025, 760);
     R.fx.push({ img: k.img || e.k, x: e.x, z: e.z, fly: e.x < R.x ? -1 : 1, soft: k.alive, a: 0, y: 0, dw: k.dw });
-    if (Math.random() < .25) R.fx.push({ t: pick(Math.random, k.bye), x: e.x, z: e.z, y: k.dw + .45, c: '#fff', a: 0 });
+    if (Math.random() < .25) R.fx.push({ t: pick(Math.random, k.bye), x: e.x, z: e.z, y: k.dw + .45, a: 0 });
   }
 
   const jobs = () => R.ents.filter(e => e.t === 'job' && !e.dead && !e.done && !e.skip), howOf = e => (D.JOBS[e.k] || {}).how, tails = e => howOf(e) === 'slow', aside = e => howOf(e) === 'bonus'; // tails: hold the rider back without stopping them. aside: inside the road at one edge, in nobody's way
@@ -705,7 +740,7 @@
   function slip(e) { // true when the rider made it through
     e.tried = 1; const d = Math.abs(R.x - slotX(e)), S = D.SLOT;
     if (d < S.row.half) {
-      puff(R.x, .3, 0, 7, { me: 1, w: .5, v: 1.2 }); ring(R.x, .3, 0, '#b8ffcb', 1); R.coins += S.prize; pop(tr`Lách đẹp! 💵 +${S.prize}`, R.x, 0, '#b8ffcb', .95); beep(700, .16, 'triangle', .06, 1300); return true;
+      puff(R.x, .3, 0, 9, { me: 1, both: 1, w: .5, v: 1.2 }); ring(R.x, .3, 0, '#b8ffcb', 1); R.coins += S.prize; pop(tr`Lách đẹp!` + `\n+${S.prize} 💵`, R.x, 0, .95); beep(700, .16, 'triangle', .06, 1300); return true;
     }
     crash({ req: 1 }, tr`Hụt rồi!`); // robots, one heart like the others. A job has its own price: see miss()
     return false;
@@ -745,7 +780,7 @@
   function miss(e) { // ran into something blocking the road without the right person: it costs minutes and hearts, then the ride goes on
     const again = R.t - (R.missAt || -9) < .3 ? R.missed : 0, lost = D.JOB.miss, hurt = Math.min(R.pow, harder(e.mate ? D.JOB.hurt2 : R.o.hurt || D.JOB.hurt)); R.missAt = R.t; R.missed = again + lost; R.pow -= hurt; hudAt = 0; // both halves of a combo job add up
     R.clk += lost; R.slow = 1; R.inv = Math.max(R.inv, 1.3); R.shake = reduce ? 0 : .35; R.dizzy = R.t + 1.6; for (const b of ['speed', 'boost']) delete R.buff[b];
-    glow('#e8352c'); clip('crash', 0, 150, .3, 'sawtooth', .06, 70); clip('dead', .15); pop(`−${hurt} ❤️`, R.x, e.mate && e.top ? .6 : 0, '#ffb3a8', .95);
+    glow('#e8352c'); clip('crash', 0, 150, .3, 'sawtooth', .06, 70); clip('dead', .15); pop(`−${hurt} ❤️`, R.x, e.mate && e.top ? .6 : 0, .95);
     hint(tr`${e.id ? tr`Sai người!` : tr`Đụng rồi!`} Trễ thêm ${R.missed} phút.` + (tier(R.o) > 1 && !e.mate && D.JOBS[e.k].ok[0] !== 'me' ? tr` Việc này của ${D.CREW[D.JOBS[e.k].ok.find(id => R.o.crew.includes(id))].n}.` : ''), 2.8); if (e.id) R.used[e.id] = 0; openRoad(e); if (R.pow <= 0) finish(false);
   }
   const line = (j, id) => j.say[id] || pick(Math.random, D.CREW[id].no);
@@ -757,7 +792,7 @@
     if (!e.told) { e.told = R.t; R.bubbles = []; say(e.id === 'me' ? { get x() { return R.x; }, z: 0, h: .695 } : { x: e.x, get z() { return e.dead ? 3 : runZ(e); }, h: .72 }, line(j, e.id), 2.8); if (!ok) beep(260, .3, 'triangle', .06, 120); }
     if (ok) {
       if (R.t - e.told < .7 && !last) return;
-      spend(e.id, e); R.right++; learn(e.id); if (how === 'bonus') { R.won = (R.won || 0) + 1; mend(D.JOB.heart); R.fuel = Math.min(1, R.fuel + sip()); pop(`+${D.JOB.heart} ❤️ +⛽`, R.x, 0, '#b8ffcb', .95); } else R.extra += D.JOB.bonus; { const z = Math.max(.6, e.z); glow('#54cf7a'); ring(e.x, .4, z, '#b8ffcb'); bam(e.x, .36, z, .42, '#54cf7a'); bits(BITS[j.img], e.x, .35, z, 9, { w: .8, v: 1.2 }); bits(CREWFX[e.id], e.x, .6, z, 4, { w: .5 }); puff(e.x, .4, z, 3, { w: .8, v: 1.2 }); puff(e.x, .6, z, 14, { s: 'conf', c: PARTY, w: .8, up: 1.7, life: 1.1, r: .05 }); } hint(how === 'bonus' ? tr`Đúng người! +${D.JOB.heart} ❤️ +⛽` : tr`Đúng người! +${D.JOB.bonus} phút`, 1.8); // minutes for anything in the way, a heart and petrol at the roadside
+      spend(e.id, e); R.right++; learn(e.id); if (how === 'bonus') { R.won = (R.won || 0) + 1; mend(D.JOB.heart); R.fuel = Math.min(1, R.fuel + sip()); wonHearts(D.JOB.heart); pop('+⛽', R.x, 0, 1.15); } else gain(D.JOB.bonus); { const z = Math.max(.6, e.z); glow('#54cf7a'); ring(e.x, .4, z, '#b8ffcb'); bam(e.x, .36, z, .42, '#54cf7a'); bits(BITS[j.img], e.x, .35, z, 9, { w: .8, v: 1.2 }); bits(CREWFX[e.id], e.x, .6, z, 4, { w: .5 }); puff(e.x, .4, z, 3, { w: .8, v: 1.2 }); puff(e.x, .6, z, 14, { s: 'conf', c: PARTY, w: .8, up: 1.7, life: 1.1, r: .05 }); } hint(how === 'bonus' ? tr`Đúng người! +${D.JOB.heart} ❤️ +⛽` : tr`Đúng người!`, 1.8); // minutes for anything in the way, a heart and petrol at the roadside
       beep(523, .12, 'triangle', .06); setTimeout(() => beep(784, .2, 'triangle', .06), 110); openRoad(e);
     } else if (last || near && R.t - e.told > .7) (aside(e) ? pass : miss)(e); // after they have said their line
   }
@@ -779,7 +814,7 @@
     const ok = id === e.lock; if (ok) { spend(id, e); learn(id); } else R.used[id] = e.stop + 1; e.id = null; e.told = 0; hudAt = 0;
     R.fx.push({ img: 'c_' + id, x: e.x, z: Math.max(.7, e.z - .9), fly: e.x < 0 ? 1 : -1, soft: 1, a: 0, y: 0, dw: .4 });
     if (ok) { const z = Math.max(.6, e.z); glow('#54cf7a', .4); ring(e.x, .4, z, '#b8ffcb'); puff(e.x, .4, z, 12); }
-    if (ok && e.k === 'fuel') { e.open = 1; R.fuel = 1; pop(tr`Đầy bình!`, R.x, 0, '#b8ffcb', .95); beep(523, .12, 'triangle', .06); setTimeout(() => beep(784, .2, 'triangle', .06), 110); }
+    if (ok && e.k === 'fuel') { e.open = 1; R.fuel = 1; pop(tr`Đầy bình!`, R.x, 0, .95); beep(523, .12, 'triangle', .06); setTimeout(() => beep(784, .2, 'triangle', .06), 110); }
     else if (ok) { e.open = 1; hint(e.t === 'junc' ? tr`Mở hẻm rồi!` : faces(e) ? tr`Mở rồi!` : tr`Mở rồi! Lái sát mép ${e.side > 0 ? tr`phải` : tr`trái`}.`, 2.4); beep(523, .12, 'triangle', .06); setTimeout(() => beep(784, .2, 'triangle', .06), 110); }
   }
   // ---------- ride: junctions on a map level ----------
@@ -833,7 +868,7 @@
     if (e.k === 'up') { const c = e.side * EDGE * (1 - k); R.tx = clamp(R.tx, c - .16, c + .16); }
     if (R.dist < e.s0 + D.WAY.len) return;
     const w = D.WAYS[e.k]; R.way = null; R.ents.forEach(q => { if (q.way || (q.t !== 'end' && q.t !== 'light' && q.t !== 'pad' && q.z < 6)) q.dead = 1; }); // nothing right under the wheels
-    if (w.speed) R.buff.speed = w.speed; R.extra += D.WAY.bonus; mend(D.WAY.heart); hudAt = 0; glow('#54cf7a', .4); pop(tr`+${D.WAY.bonus} phút` + `, +${D.WAY.heart} ❤️`, R.x, 0, '#b8ffcb', .95);
+    if (w.speed) R.buff.speed = w.speed; gain(D.WAY.bonus, 30); mend(D.WAY.heart); hudAt = 0; glow('#54cf7a', .4); wonHearts(D.WAY.heart); // under the minutes
     beep(520, .2, 'triangle', .06, 1000);
   }
 
@@ -938,8 +973,8 @@
     if (R.nar > .02) { const m = lerp(.86, .46, R.nar); R.tx = clamp(R.tx, -m, m); R.x = clamp(R.x, -m, m); }
     if (tight && !tight.done) { // a square corner in the alley: the inside is quick, the outer wall slows down
       const out = -tight.dir * R.x, u = (R.dist - tight.s) / arc(tight), A = D.ROADS.alley;
-      if (u > .3 && out > .41) { tight.done = 1; R.flow = 0; R.scrape = A.scrape[1]; R.shake = reduce ? 0 : .2; glow('#ff8f2e', .4); puff(R.x, .2, 0, 7, { s: 'line', me: 1, v: 1, dx: -Math.sign(R.x) * .8, r: .06, life: .4 }); pop(tr`Quẹt tường!`, R.x, 0, '#ffb3a8', .95); beep(190, .25, 'sawtooth', .05, 80); }
-      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; puff(R.x, .25, 0, 6, { me: 1, w: .5, v: 1.2 }); pop(tr`Cua đẹp!`, R.x, 0, '#b8ffcb', .95); beep(620, .14, 'triangle', .05, 1100); } }
+      if (u > .3 && out > .41) { tight.done = 1; R.flow = 0; R.scrape = A.scrape[1]; R.shake = reduce ? 0 : .2; glow('#ff8f2e', .4); puff(R.x, .2, 0, 7, { s: 'line', me: 1, v: 1, dx: -Math.sign(R.x) * .8, r: .06, life: .4 }); pop(tr`Quẹt tường!`, R.x, 0, .95); beep(190, .25, 'sawtooth', .05, 80); }
+      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; puff(R.x, .25, 0, 8, { me: 1, both: 1, w: .5, v: 1.2 }); pop(tr`Cua đẹp!`, R.x, 0, .95); beep(620, .14, 'triangle', .05, 1100); } }
     }
     R.next = nt ? { dir: nt.dir, d: Math.max(0, dTurn) } : null;
     // at most two obstacles ahead: the next one shows up once an earlier one is behind
@@ -972,7 +1007,7 @@
   // Several orders on one ride: the right customer has theirs, and the same street goes on to the next one with new jobs, new clues and a new deadline.
   function handOver() {
     const o = R.o, e = R.end, i = e.ids.indexOf(o.cust), next = R.legs[++R.leg], G = D.DROP, who = { x: (i - 1) * .66, get z() { return e.z + .5; }, h: .92 };
-    mend(G.hp); R.stay = G.stay; R.bubbles = [{ e: who, t: pick(Math.random, D.TALK[o.cust].ok)[0], d: G.stay }]; hush(); glow('#54cf7a', .6); pop(`+${G.hp} ❤️`, R.x, 0, '#b8ffcb', .95); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 12, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); beep(523, .2, 'triangle', .07, 1046);
+    mend(G.hp); R.stay = G.stay; R.bubbles = [{ e: who, t: pick(Math.random, D.TALK[o.cust].ok)[0], d: G.stay }]; hush(); glow('#54cf7a', .6); wonHearts(G.hp); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 12, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); beep(523, .2, 'triangle', .07, 1046);
     R.served = e; R.end = null; R.base = e.s; Object.assign(R, { asked: 0, wrong: 0, warned: 0, wall: null, road: null, maze: null, used: {}, did: [], tips: [], path: [] }); // everyone is rested again
     R.o = { ...next, life: Math.max(3, Math.round(R.pow * G.keep)) }; const p = plan(R.o), turns = R.o.map ? [] : corners(R.o, p.ev), on = q => ({ ...q, s: q.s + R.base }); // the road is planned for the hearts the rider has by now
     Object.assign(R, { ...p, ev: p.ev.map(on) }); R.turns.push(...turns.map(on)); shape(); hudAt = 0;
@@ -987,7 +1022,7 @@
 
   function askAgain(id) { // the first wrong person at the finish only costs time and a star: they stay where they are with a ❌ over the head (e.no), the scooter rolls back and the rider chooses again. Riding into the same person again is a wrong choice too. Always leaves time for that second try
     const lost = Math.round(clamp(R.o.time + R.extra - R.clk - 5, 0, D.JOB.miss)); (R.end.no = R.end.no || {})[id] = 1; R.wrong = 1; R.wrongs++; R.back = 20; R.clk += lost;
-    glow('#e8352c'); beep(300, .25, 'triangle', .07, 150); if (lost) pop(tr`−${lost} phút`, R.x, 0, '#ffb3a8', .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
+    glow('#e8352c'); fumes(30, .16); beep(300, .25, 'triangle', .07, 150); if (lost) pop(tr`−${lost} phút`, R.x, 0, .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
   }
   const asksFor = id => Object.keys(D.JOBS).find(q => D.JOBS[q].boss === R.o.boss && D.JOBS[q].ok[0] === id); // what this boss can demand of this person, if anything
   function demand(b) { // one of the boss's demands comes up the road: an ordinary roadblock, so the helpers, the bar and the penalty work as always. A different person each time, then the one only the shipper can do
@@ -1023,7 +1058,7 @@
 
   function openCrate(e) {
     e.dead = 1; R.fx.push({ loot: e.c, x: e.x, z: e.z, a: 0 }); glow('#54cf7a', .5); beep(600, .2, 'triangle', .06, 1200);
-    if (e.c === 'coffee') { delete R.buff.jam; R.buff.speed = 5; pop(tr`Chạy nhanh!`, R.x, 1, '#b8ffcb', .9); } else if (e.c === 'mend') { mend(2); pop('+2 ❤️', R.x, 1, '#b8ffcb', .9); } else { R.shield = Math.min(2, R.shield + 1); pop('+1 🛡️', R.x, 1, '#b8ffcb', .9); }
+    if (e.c === 'coffee') { delete R.buff.jam; R.buff.speed = 5; pop(tr`Chạy nhanh!`, R.x, 1, .9); } else if (e.c === 'mend') { mend(2); wonHearts(2, 1); } else { R.shield = Math.min(2, R.shield + 1); pop('+1 🛡️', R.x, 1, .9); }
   }
   function move(dt) {
     const near = (e, w, dz) => (!R.way || e.way) && Math.abs(R.x - e.x) < w + .09 && Math.abs(e.z) < dz;
@@ -1071,11 +1106,11 @@
         const k = D.HUNT.KINDS[e.k], H = { ...D.HUNT, ...k }; e.at += dt; if (k.say && !e.said) { e.said = 1; say(e, k.say, 1.8); }
         if (e.at < H.aim) { e.z += (-1.25 - e.z) * Math.min(1, dt * 3); { const m = .98 - k.dw / 2; e.x = clamp(e.x + clamp(R.x - e.x, -H.turn * dt, H.turn * dt), -m, m); } }
         else if (e.at < H.aim + H.lock) { if (!e.lock) { e.lock = 1; beep(300, .3, 'square', .05, 520); } }
-        else { e.z += H.dash * dt; if (!e.hit && Math.abs(e.z) < .45 && Math.abs(e.x - R.x) < k.w + .09) { e.hit = 1; crash(e, tr`Thấy vệt đỏ thì né!`); if (R.state !== 'ride') return; } else if (!e.hit && !e.free && e.z > .6) { e.free = 1; pop(tr`Né đẹp!`, R.x, 0, '#b8ffcb', .9); beep(700, .14, 'triangle', .05, 1200); } if (e.z > 34) e.dead = 1; }
+        else { e.z += H.dash * dt; if (!e.hit && Math.abs(e.z) < .45 && Math.abs(e.x - R.x) < k.w + .09) { e.hit = 1; crash(e, tr`Thấy vệt đỏ thì né!`); if (R.state !== 'ride') return; } else if (!e.hit && !e.free && e.z > .6) { e.free = 1; pop(tr`Né đẹp!`, R.x, 0, .9); beep(700, .14, 'triangle', .05, 1200); } if (e.z > 34) e.dead = 1; }
       } else if (e.t === 'debt') { // runs ahead; tail him to get the money back, then he escapes
         e.at += dt; e.z += (e.at < 7 ? (13 - e.z) * Math.min(1, dt * 2) : 16 * dt); e.x = Math.sin(e.at * 1.5) * .6;
         if (!e.said && e.z < 18) { e.said = 1; say(e, tr`Tháng sau tao trả mà!`, 2.6); hint(tr`Bám sau lưng nó để đòi nợ!`, 2.6); }
-        if (e.z < 18 && e.c < 12 && Math.abs(e.x - R.x) < .24 && (e.owe = (e.owe || 0) + dt) > .25) { e.owe = 0; e.c++; e.f = .1; R.coins++; pop('💵 +1', e.x, e.z, '#ffe08a'); beep(980, .06, 'triangle', .03, 1300); }
+        if (e.z < 18 && e.c < 12 && Math.abs(e.x - R.x) < .24 && (e.owe = (e.owe || 0) + dt) > .25) { e.owe = 0; e.c++; e.f = .1; R.coins++; pop('+1 💵', e.x, e.z); beep(980, .06, 'triangle', .03, 1300); }
         if (e.z > 46) e.dead = 1;
       } else if (e.t === 'boss') {
         e.z += ((jobs().some(q => q.toss) ? 21 : 15) - e.z) * Math.min(1, dt * 1.5); e.at += dt; e.x = Math.sin(e.at * .9) * .5; // steps back while someone deals with its demand
@@ -1085,12 +1120,12 @@
         if (e.road != null && (due || busy)) e.shot = Math.max(e.shot, .6); else if ((e.shot -= dt) <= 0) { // a full boss gets worse as it loses patience, like LastZ's: one sheet, then two at once, then faster
           const left = e.hp / e.max, mood = R.o.mini && !(left <= R.o.mad) ? 1 : left; e.shot = mood > .3 ? 1.5 : 1.25; toss(e); if (mood <= .6) toss(e, R.x + (R.x > 0 ? -.75 : .75));
         }
-      } else if (e.t === 'jd') { e.z -= 6.5 * dt; if (e.side) { const was = e.x; e.x = e.side * .8 * Math.cos((e.ph += dt) * 2.6); e.vx = (e.x - was) / Math.max(dt, 1e-4); } else e.x += e.vx * dt; if (Math.abs(e.x - R.x) < (e.w || .22) && Math.abs(e.z) < .4) { e.dead = 1; crash(e); } else if (e.z < -.5 && e.free) e.dead = 1; else if (e.z < -.5 && R.boss) { e.dead = 1; pop(tr`Né đẹp!`, R.x, 0, '#b8ffcb', .9); R.boss.f = .15; if (--R.boss.hp <= 0 && !R.boss.dead) bossOut(); } }
+      } else if (e.t === 'jd') { e.z -= 6.5 * dt; if (e.side) { const was = e.x; e.x = e.side * .8 * Math.cos((e.ph += dt) * 2.6); e.vx = (e.x - was) / Math.max(dt, 1e-4); } else e.x += e.vx * dt; if (Math.abs(e.x - R.x) < (e.w || .22) && Math.abs(e.z) < .4) { e.dead = 1; crash(e); } else if (e.z < -.5 && e.free) e.dead = 1; else if (e.z < -.5 && R.boss) { e.dead = 1; pop(tr`Né đẹp!`, R.x, 0, .9); R.boss.f = .15; if (--R.boss.hp <= 0 && !R.boss.dead) bossOut(); } }
       if (e.z < -3.4) e.dead = 1;
     }
     R.ents = R.ents.filter(e => !e.dead);
     for (const f of R.fx) { f.a += dt; if (f.fly) { f.x += f.fly * dt * 1.7; f.z -= R.sp * .35 * dt; } }
-    R.fx = R.fx.filter(f => f.a < 1.1);
+    R.fx = R.fx.filter(f => f.a < (f.end || (f.t ? FLY.life : 1.1)));
     for (const b of R.bubbles) b.d -= dt; R.bubbles = R.bubbles.filter(b => b.d > 0 && !b.e.dead);
   }
 
@@ -1099,7 +1134,7 @@
   function hud() {
     if (R.t < hudAt) return; hudAt = R.t + .1;
     const o = R.o, left = o.time + R.extra - R.clk, t = $('time');
-    t.classList.toggle('hold', !!R.hold); t.innerHTML = `<span><small>${tr`Bây giờ`}</small>${clock(o, R.clk)}</span><span><small>${tr`Giao trước`}</small>${clock(o, o.time + R.extra)}</span>`; t.classList.toggle('hot', left < D.HURRY && !o.safe);
+    t.classList.toggle('hold', !!R.hold); t.innerHTML = `<span><small>${tr`Bây giờ`}</small>${clock(o, R.clk)}</span><span${R.jump > 0 || R.due < dueAt() ? ' class="up"' : ''}><small>${tr`Giao trước`}</small>${clock(o, R.due == null ? dueAt() : R.due)}</span>`; t.classList.toggle('hot', left < D.HURRY && !o.safe);
     $('turn').textContent = R.boss ? D.BOSSES[R.o.boss].n : R.junc < 70 ? tr`Ngã ba · ${meters(Math.max(0, R.junc))} m` : R.road && R.road.type === 'alley' && (R.wind || !R.next || R.next.d > 20) ? (R.wind ? arrow(R.wind) : '') : R.next ? arrow(R.next.dir) + (R.next.d < 8 ? '' : ` ${meters(R.next.d)} m`) : ''; // empty on a straight road: the pin on the horizon has the distance
     $('title').textContent = 'LEVEL ' + o.n + (R.legs[1] ? ` · ${R.leg + 1}/${R.legs.length}` : ''); // which order of how many
     $('hpbox').innerHTML = R.shield ? icons(`<b>🛡️ ${R.shield}</b>`) : ''; cv.setAttribute('aria-label', tr`Đường phố. Còn ${R.pow} tim`);
@@ -1170,7 +1205,7 @@
       save.stars[o.n] = Math.max(save.stars[o.n] || 0, stars); if (first) save.level = o.n + 1; if (point(o.n)) delete save.point;
     }
     const sum = rows.reduce((q, w) => q + w[1], 0); save.money = Math.max(0, save.money + sum); persist();
-    if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); puff(R.x, .3, 0, 12, { s: 'dust', c: ['#f0f3f8', '#c3c9d4'], w: .5, up: .7, g: .2, life: 1, r: .1 }); }
+    if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); fumes(30, .16); }
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
@@ -1259,8 +1294,8 @@
     let l = x - wide(t, size) / 2; ctx.textAlign = 'left'; for (const [i, p] of String(t).split(ICON).entries()) { if (ICONS[p]) { icon(p, l + size * HW / 2, y - size * .34, size * .4); l += size * HW + air(String(t).split(ICON), i); } else p.split('*').forEach((q, i) => { if (q) { paint(q, l, i % 2); l += ctx.measureText(q).width; } }); } ctx.textAlign = 'center';
   }
   const BROWN = '#5a2a24'; // outline of white writing, as on the kit
-  function label(t, x, y, size, fill = '#fff', stroke = '#20242e') {
-    if (LID && y - size < LID) return;
+  function label(t, x, y, size, fill = '#fff', stroke = '#20242e', free) { // free: drawn in a frame of its own, checked by the caller
+    if (!free && LID && y - size < LID) return;
     ctx.font = `800 ${size}px "Baloo 2",sans-serif`; rich(t, x, y, size, (p, l, key) => { ctx.lineJoin = 'round'; ctx.lineWidth = size * .19; ctx.strokeStyle = stroke; ctx.strokeText(p, l, y); ctx.fillStyle = key ? '#6fe0ff' : fill; ctx.fillText(p, l, y); });
   }
   const sip = () => D.JOB.fuel * (R.o.beats && R.o.tank ? TANK / R.o.tank : 1); // petrol for a bonus, as a share of the tank: the same distance from any tank
@@ -1342,7 +1377,7 @@
     }
     const hop = R.ents.find(e => e.done && e.k === 'bridge' && e.z < .3 && e.z > -2.8), jump = hop && !reduce ? Math.sin((.3 - hop.z) / 3.1 * Math.PI) * .22 : 0;
     for (const e of R.ents) if ((e.z > -3.6 || e.t === 'fork') && !!e.way === inside) list.push({ z: e.t === 'hole' ? 99 : e.t === 'fork' ? w ? -3.5 : Math.max(e.z, .05) : e.z, f: () => { const away = askew(e.z), n = tops.length; if (away > 1 && FLAT[e.t]) return; ctx.save(); ctx.globalAlpha = clamp((R.t - e.born) * 2.5, 0, 1); ent(e); ctx.restore(); if (away > .8) tops.length = n; } }); // round the corner: no signs yet
-    R.hero = onDeck(() => { daze(false); const q = sprite(heroPic(), R.x, 0, .35, { rot: R.dx + R.bend * .13 + (reduce ? 0 : Math.sin(R.sway) * .012), sq: reduce ? 0 : Math.sin(R.sway * 2) * .012, y: jump, alpha: /* no blinking while something flies about behind them: it would show through the head */ R.inv > 0 && R.state === 'ride' && !R.buff.broken && !R.px.some(p => p.y + p.r > .26 && Math.abs(p.z) < 1.2 && Math.abs(p.x - R.x) < .5) ? .7 + .3 * Math.cos(R.inv * 20) : 1 }); if (q && R.shield) { ctx.strokeStyle = 'rgba(120,220,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(q[0], q[1] + q[3] / 2, q[2] * .62, q[3] * .58, 0, 0, TAU); ctx.stroke(); } daze(true); }); // kept for `tut`, which draws the rider again on top of the dark
+    R.hero = onDeck(() => { daze(false); guard(false); const q = sprite(heroPic(), R.x, 0, .35, { rot: R.dx + R.bend * .13 + (reduce ? 0 : Math.sin(R.sway) * .012), sq: reduce ? 0 : Math.sin(R.sway * 2) * .012, y: jump, alpha: /* no blinking while something flies about behind them: it would show through the head */ R.inv > 0 && R.state === 'ride' && !R.buff.broken && !(R.smash > R.t) && !R.px.some(p => p.y + p.r > .26 && Math.abs(p.z) < 1.2 && Math.abs(p.x - R.x) < .5) ? .7 + .3 * Math.cos(R.inv * 20) : 1 }); guard(true); daze(true); }); // kept for `tut`, which draws the rider again on top of the dark
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.55 : 0, f: R.hero });
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.56 : -.02, f: onDeck(() => { for (const q of R.puffs) { const p = P(q.x, .1 + q.a * .03, q.z); if (p[5] < NEAR) continue; ctx.fillStyle = `rgba(240,243,248,${.75 * (1 - q.a) * Math.min(1, q.a * 8)})`; cloud(p[0], p[1], half * p[2] * (.024 + q.a * .046) * q.r, q.v * 20); } }) });
     for (const e of R.ents) if (e.done) { if (e.id && e.z > -3) list.push({ z: e.z, f: () => sprite('c_' + e.id, .8, e.z - .3, .4, { rot: Math.sin(R.t * 7) * .05 }) }); } // standing by the way they made
@@ -1359,7 +1394,7 @@
     for (const f of R.fx) if (f.loot && f.a < .6) { // what was inside flies over to the rider
       const k = (f.a / .6) ** 2, p = P(f.x + (R.x - f.x) * k, .78 - .3 * k + Math.sin(k * Math.PI) * .3, f.z * (1 - k)); loot(f.loot, p[0], p[1], half * .17 * (1 - k * .5));
     }
-    for (const f of R.fx) if (f.t) { const p = P(f.x, f.y + f.a * .5, Math.max(-.5, f.z)); ctx.globalAlpha = clamp(2.2 - f.a * 2, 0, 1); label(f.t, clamp(p[0], 60, cw - 60), p[1], clamp(30 * p[2], 14, 24), f.c); ctx.globalAlpha = 1; }
+    for (const f of R.fx) if (f.t) { const p = P(f.x, f.y, Math.max(-.5, f.z)), z = clamp(34 * p[2], 16, 28), k = f.n ? clamp((f.a - f.end + FLY.drop) / FLY.drop, 0, 1) : 0, e = k * k, up = risen(f.n ? Math.min(f.a, f.end - FLY.drop) : f.a), l = f.t.toUpperCase().split('\n'); ctx.globalAlpha = f.n ? 1 : clamp((FLY.life - f.a) / .8, 0, 1); ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const m = Math.max(...l.map(t => wide(t, z))) / 2 + 8; ctx.save(); const home = lives(), px = clamp(p[0], m, cw - m), py = p[1] - up; ctx.translate(lerp(px, home[1], e) + Math.sin(Math.PI * k) * 34, lerp(py, home[2], e) - Math.sin(Math.PI * k) * 12); ctx.scale(popIn(f.a) * (1 - .25 * e), popIn(f.a) * (1 - .25 * e)); if (!LID || py - z * l.length > LID) l.forEach((t, i) => label(t, 0, (i - l.length + 1) * z * 1.08, z, '#fff', '#20242e', 1)); ctx.restore(); ctx.globalAlpha = 1; }
     R.bubbles.forEach(bubble);
     if (R.state !== 'home') power(...lives());
     if (R.sky === 'rain' && !reduce && !inside) { ctx.strokeStyle = 'rgba(235,245,255,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 46; i++) { const x = (i * 97.3 + R.t * 60) % (cw + 40), y = (i * 53.7 + R.t * 760) % ch; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 17); } ctx.stroke(); }
@@ -1434,7 +1469,7 @@
     const p = P(s * EDGE, e.k === 'up' ? .2 : .8, e.z + 3), z = clamp(44 * p[2], 17, 25), t = w.n + (hot ? ' ✓' : ''); ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const h = wide(t, z) / 2 + 10, x = clamp(p[0], h, cw - h); y = Math.max(p[1], R.offer === e ? e.foot + z * 2.7 : 0); /* clear of the frame that asks */ tops.push(() => { pointer(x, y, z * 1.6); label(t, x, y - z * 1.45, z, '#fff', BROWN); }); // the triangle hops right under the middle of the name
   }
   // Strength reads the same everywhere: a heart and a number, over the rider and over every obstacle.
-  function lives() { const p = P(R.x, .62, 0); return [R.pow, p[0], p[1] - 3, 32]; } // the rider's own hearts, just clear of the helmet
+  function lives() { const p = P(R.x, .62, 0); const n = R.state === 'ride' && R.shown != null ? R.shown : R.pow; return [Math.round(n), p[0], p[1] - 3, n === R.from || R.state !== 'ride' ? 32 : 37]; } // the rider's own hearts, just clear of the helmet
   function power(n, x, y, size) {
     if (LID && y - size < LID) return; // half behind the cards: it shows once it has come closer
     ctx.font = `800 ${size}px "Baloo 2",sans-serif`; const rad = size * .42, gap = size * .16 + 2, w = ctx.measureText(n).width, all = rad * 2 + gap + w; x = clamp(x, all / 2 + 6, cw - all / 2 - 6);

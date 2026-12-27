@@ -178,3 +178,6 @@ body{background:#4a2a26}
 #team{bottom:auto;top:var(--cards,250px);align-items:start}#team button{transform-origin:50% 0}/* they grow downwards, never up over the sign */#ride.hascrew:has(#team:not(.done)) #hint.top{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}
 #count{top:var(--bar,190px);margin-top:0;z-index:1;left:calc(50% + 12px);width:min(343px,calc(100% - 44px));overflow:visible}
 #count:before{content:"";position:absolute;z-index:1;left:-21px;top:-11px;width:36px;height:39px;background:var(--clock) center/contain no-repeat;transform-origin:50% 60%}#count.hot:before{animation:tick .28s infinite alternate ease-in-out}@keyframes tick{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+/* minutes on their way to the deadline, and the deadline as they land */
+.gain{position:absolute;z-index:9;left:0;top:0;pointer-events:none;white-space:nowrap;font:800 28px/1 "Baloo 2",sans-serif;color:#fff;-webkit-text-stroke:5.5px #20242e;paint-order:stroke fill;will-change:transform}
+#time span{transform-origin:0 80%}#time .up{scale:1.18;color:#ffe27a}
