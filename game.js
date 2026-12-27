@@ -1288,7 +1288,7 @@
   }
   function mailbox() { // job replies so far, newest first; opening it clears the red dot
     save.read = save.level - 1; persist(); $('mailb').classList.remove('new');
-    sheet(`<div class="bh"><span>${tr`Hộp thư`}</span></div><div class="in">${D.MAIL.slice(0, save.level - 1).reverse().map(m => `<h3>${m[0]}</h3><p class="q">${m[1]}</p>`).join('')}<button class="btn" id="ok">${tr`Đóng`}</button></div>`);
+    sheet(`<div class="bh"><span>${tr`Hộp thư`}</span></div><div class="in mails">${D.MAIL.slice(POST - 1 /* only letters that have come as a popup */, save.level - 1).reverse().map(m => `<h3>${m[0]}</h3><p class="q">${m[1]}</p>`).join('')}</div><div class="foot"><button class="btn" id="ok">${tr`Đóng`}</button></div>`);
     $('ok').onclick = hideSheet;
   }
   const KNOBS = { music: 'Nhạc nền', sound: 'Âm thanh' };
