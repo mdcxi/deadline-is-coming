@@ -930,6 +930,7 @@
     R.served = e; R.end = null; R.base = e.s; Object.assign(R, { asked: 0, wrong: 0, warned: 0, wall: null, road: null, maze: null, used: {}, did: [], tips: [], path: [] }); // everyone is rested again
     R.o = { ...next, life: Math.max(3, Math.round(R.pow * G.keep)) }; const p = plan(R.o), turns = R.o.map ? [] : corners(R.o, p.ev), on = q => ({ ...q, s: q.s + R.base }); // the road is planned for the hearts the rider has by now
     Object.assign(R, { ...p, ev: p.ev.map(on) }); R.turns.push(...turns.map(on)); shape(); hudAt = 0;
+    { const rest = R.legs.slice(R.leg).reduce((q, l) => q + l.len, 0), left = R.o.time - R.legs[R.leg - 1].time; R.fuel = Math.max(R.fuel, Math.min(1, rest * 1.08 / (R.o.tank || TANK))); R.extra += Math.max(0, Math.ceil(12 - (R.o.time + R.extra - R.clk - left))); } // never save a ride that can no longer be won: enough petrol for the rest, and 12 minutes in hand
     const { clk, fuel, coins, hits, wrongs, won, right, wear, sky } = R; // the checkpoint. own: hearts that come from upgrades and the rider, counted again on the next try
     save.point = { n: o.n, done: R.legs.slice(0, R.leg).map(q => ({ cust: q.cust, jobs: q.jobs })), pow: R.pow, own: vigor(), shield: R.shield, extra: R.extra, has: { clk, fuel, coins, hits, wrongs, won, right, wear, sky } }; persist();
   }
