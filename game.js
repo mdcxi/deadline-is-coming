@@ -72,7 +72,7 @@
 
   // ---------- screens ----------
   const GOAL = '#e8352c'; // the destination is red everywhere: the pin on the map, on the horizon and at the end of the bar, the line where the customers wait
-  $('prog').querySelector('u').style.backgroundImage = `url("${A.url(A.src.face)}")`; document.documentElement.style.setProperty('--gas', `url("${A.url(A.src.gas)}")`);
+  $('prog').querySelector('u').style.backgroundImage = `url("${A.url(A.src.face)}")`; document.documentElement.style.setProperty('--gas', `url("${A.url(A.src.gas)}")`); document.documentElement.style.setProperty('--clock', `url("${A.url(A.src.clock)}")`);
   const show = id => document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id || (id === 'home' && s.id === 'ride'))); // home sits on top of the live street
   // Outlined icons used across the game. Text may contain these emoji; they are swapped for the drawings on the page and on the canvas.
   const ICONS = { '❤️': { d: 'M0 13C-22 -2 -13 -17 0 -7C13 -17 22 -2 0 13Z', c: '#ff4d4d', n: 'tim' }, '🛡️': { d: 'M0 -14C4 -10 9 -9 13 -9C13 3 9 10 0 14C-9 10 -13 3 -13 -9C-9 -9 -4 -10 0 -14Z', c: '#4aa8ff', n: 'khiên' }, '💵': { d: 'M-13 0A13 13 0 1 0 13 0A13 13 0 1 0 -13 0Z', c: '#ffc93c', n: 'tiền' }, '⛽': { d: 'M-9 13L-9 -13L6 -13L6 13Z', c: '#ef5f55', n: 'xăng' } }, ICON = /(❤️|🛡️|💵|⛽)/, PICS = { '❤️': 'heart', '💵': 'coin', '⛽': 'gas' };
@@ -343,7 +343,7 @@
   const NEAR0 = D.JOB.near; // see seat()
   function seat(b) { // the helpers stand right above the job they are for: over the houses, never over the job or its label, even one still far off behind a gate
     view(1); const s = sc(NEAR0 + D.WAY.at), hud = underHud(), foot = hy + (py - hy) * s - .95 * half * s - 26;
-    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + (squat() ? 128 : 143))) + 'px');
+    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + (squat() ? 143 : 153))) + 'px');
     // the helpers appear once the job is close enough to be seen whole below its sign: on a short screen that is nearer. The seconds to choose stay the same, see pace()
     let z = 10; /* close enough to be seen well */ while (z > 4.5 && hy + (py - hy) * sc(z) - .64 * half * sc(z) < FOOT + (squat() ? 68 : 80)) z -= .25; D.JOB.near = z;
     // what a helper says meanwhile goes between the job and the rider's hearts if there is room, else to the very bottom
@@ -674,7 +674,7 @@
   function pace(dt) { // each choice gets JOB.pick real seconds: time runs just slowly enough for the impact to come when they are up. The bar under the helpers shows them
     const e = R.state === 'ride' && R.o.crew ? threat() : null, box = $('count'); box.classList.toggle('on', !!e); if (!e) { R.tempo += (1 - R.tempo) * Math.min(1, dt * 7); return; }
     const full = e.mate ? D.JOB.both : R.o.pick || D.JOB.pick; if (e.left == null) e.left = full; e.left = Math.max(0, e.left - dt); if (e.mate) e.mate.left = e.left; // a combo job has one bar for both people
-    const need = gapTo(e) / Math.max(.5, R.sp || R.top) / D.PACE; R.tempo += (clamp(need / Math.max(.05, e.left), .04, 2) - R.tempo) * Math.min(1, dt * 14);
+    const need = gapTo(e) / Math.max(.5, R.sp || R.top) / D.PACE; const slow = clamp(need / Math.max(.05, e.left), .008, 2); R.tempo += (slow - R.tempo) * Math.min(1, dt * (slow < R.tempo ? 45 : 14)); // brakes hard: on a short screen the job is already near, and every second promised has to be there
     const k = e.left / full; box.firstElementChild.style.transform = `scaleX(${k})`; box.classList.toggle('hot', k < .35);
   }
   function waiting() { // the job that gets the next person: the nearest. In a combo job assign() works out which half they are for
@@ -1359,7 +1359,8 @@
     tops = []; list.sort((a, b) => b.z - a.z).forEach(q => { if (q.z > -3.6) q.f(); }); tops.forEach(f => f());
     if (dark > 0) { const a = 1 - Math.abs(2 * dark - 1); if (a > 0) { ctx.fillStyle = `rgba(16,18,28,${a})`; ctx.fillRect(-9, 0, cw + 18, ch); } }
     // destination pin on the horizon
-    if (!R.end && R.state !== 'home' && !inside) { const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = GOAL; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); }
+    const far = 1 - 4 * (R.zoom || 0); // gone while a helper is chosen: its distance would seem to belong to the time bar in front of it
+    if (!R.end && R.state !== 'home' && !inside && far > 0) { ctx.save(); ctx.globalAlpha = far; const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = GOAL; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); ctx.restore(); }
     if (R.state !== 'home') drawPx(); SX = SY = 0; // everything below belongs to the rider
     for (const f of R.fx) if (f.loot && f.a < .6) { // what was inside flies over to the rider
       const k = (f.a / .6) ** 2, p = P(f.x + (R.x - f.x) * k, .78 - .3 * k + Math.sin(k * Math.PI) * .3, f.z * (1 - k)); loot(f.loot, p[0], p[1], half * .17 * (1 - k * .5));

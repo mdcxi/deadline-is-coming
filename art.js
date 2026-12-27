@@ -149,6 +149,8 @@
     heroRain: wearing(WEAR.Rain), goldRain: wearing(WEAR.Rain, GOLD),
     heroHeat: wearing(WEAR.Heat), goldHeat: wearing(WEAR.Heat, GOLD),
     heroCold: wearing(WEAR.Cold), goldCold: wearing(WEAR.Cold, GOLD),
+    // a stopwatch, after the one in the user's UI kit: gold rim, a knob on top
+    clock: svg(112, 120, `<g transform="translate(6 6)">` + C(50, 60, 42, '#fff', 'style="stroke:#fff;stroke-width:17"') + R(42, 3, 16, 14, 4, '#fff', 'style="stroke:#fff;stroke-width:16"') + P('M80 24 L88 32', 'none', 'style="stroke:#fff;stroke-width:23"') + R(42, 3, 16, 14, 4, '#ffb52e', 'stroke="#98523f" stroke-width="6"') + P('M80 24 L88 32', 'none', 'stroke="#98523f" stroke-width="13"') + P('M80 24 L88 32', 'none', 'stroke="#ffb52e" stroke-width="5"') + C(50, 60, 42, '#ffc93c', 'stroke="#98523f" stroke-width="7"') + C(50, 60, 29, '#fffdee', 'stroke="#e08a1e" stroke-width="5"') + P('M50 42 L50 61 L63 69', 'none', 'stroke="#98523f" stroke-width="8"') + P('M20 46 Q25 32 37 26', 'none', 'stroke="#fff3c4" stroke-width="5"') + '</g>'),
     // petrol, in the kit's own hand (as its gear and envelope), outlined in the brown of the wooden frames
     gas: `<svg xmlns="http://www.w3.org/2000/svg" width="152" height="188" viewBox="0 3 76 94"><g stroke="#98523f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">` +
       P('M14 82 L14 20 Q14 10 24 10 L52 10 Q62 10 62 20 L62 82 Z', '#ef5f55') + P('M18 66 L58 66 L58 79 L18 79 Z', '#cf4549', N) + R(23, 20, 30, 21, 4, '#fdebc8', 'stroke-width="5"') + R(8, 78, 60, 11, 5, '#fdebc8') +
