@@ -529,8 +529,8 @@
   function lights() { // the first traffic light, when the speed boards before it are close: what is coming, what the boards do, then the right side
     const e = R.ents.find(q => q.t === 'pad' && !q.dead && q.z < 9), l = R.ents.find(q => q.t === 'light' && !q.past); if (!e || !l || calling()) return; save.met.light = l.hid = 1; persist(); const G = D.GUIDE, d = e.fast ? 1 : -1;
     const big = () => { // the light larger, hanging right under the note, which would cover it on a phone; the real one is not drawn meanwhile
-      const f = P(1.15, 0, l.z), top = P(1.15, 1.05, l.z)[1] - 3.1 * Math.max(half * f[2] * .15, 9), note = $('talk').querySelector('div'), low = note ? note.offsetTop + note.offsetHeight + 12 : 0, /* not its rectangle: it pops in */ n = tops.length;
-      ctx.save(); ctx.translate(Math.min(f[0], cw - 90), Math.max(top, low)); ctx.scale(2.2, 2.2); ctx.translate(-f[0], -top); l.hid = 0; ent(l); tops.splice(n).forEach(q => q()); l.hid = 1; ctx.restore(); R.hero(); power(...lives());
+      const f = P(1.15, 0, l.z), top = P(1.15, 1.05, l.z)[1] - 3.2 * Math.max(half * f[2] * .15, 9), note = $('talk').querySelector('div'), low = note ? note.offsetTop + note.offsetHeight + 12 : 0, /* not its rectangle: it pops in */ n = tops.length;
+      ctx.save(); ctx.translate(Math.min(f[0], cw - 100), Math.max(top, low)); ctx.scale(2.2, 2.2); ctx.translate(-f[0], -top); l.hid = 0; ent(l); tops.splice(n).forEach(q => q()); l.hid = 1; ctx.restore(); R.hero(); power(...lives());
     };
     talk(['guide', G.light, 0, { aim: big }], ['guide', G.pad, 0, { aim: () => { l.hid = 0; lit(e)(); } }], ['guide', G.hurry, 0, { aim: lit(e), clock: 1 }], ['guide', G.fast, 0, { way: () => d, ok: () => R.x * d > .2 }]);
   }
@@ -1613,10 +1613,13 @@
       const f = P(1.15, 0, e.z), t = P(1.15, 1.05, e.z), u = Math.max(half * f[2] * .15, 9);
       const fs = clamp(u * 1.3, 17, 40); // the lamp keeps room for the seconds on its right, and is painted after the houses so they never cover it
       // held inside the picture while it matters; close by it is let go, so that it slides off to the right with the street and never drifts back
-      const big = Math.max(half * P(1.15, 0, 2)[2] * .15, 9), edge = cw - big * .8 - clamp(big * 1.3, 17, 40) * 1.75, /* as wide as it gets while waiting, so the limit itself never moves */ want = red ? 1 : clamp((e.z - 1.5) / 5, 0, 1); e.keep = e.keep == null ? want : e.keep + (want - e.keep) * .2;
-      const x = Math.max(0, f[0] > edge ? lerp(f[0], edge, e.keep) : f[0]), y = t[1]; e.sx = x; ctx.fillStyle = '#5b6270'; ctx.fillRect(x - u * .16, y, u * .32, f[1] - y); tops.push(() => { ctx.fillStyle = '#20242e'; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, u * .08); ctx.beginPath(); ctx.roundRect(x - u * .6, y - u * 3.1, u * 1.2, u * 3.3, u * .3); ctx.fill(); ctx.stroke();
-      [['#ff4b3a', red], ['#ffc21a', soon], ['#3fdc6a', !red && !soon]].forEach(([c, on], i) => { ctx.fillStyle = on ? c : '#4a5163'; ctx.beginPath(); ctx.arc(x, y - u * (2.55 - i), u * .42, 0, TAU); ctx.fill(); });
-      if (e.z < 44 && !e.past && (red || e.go > 0)) label(Math.ceil(red ? e.stop : e.go) + 's', x + u * .75 + fs * .8, y - u * 1.1, fs); });
+      const big = Math.max(half * P(1.15, 0, 2)[2] * .15, 9), edge = cw - big - clamp(big * 1.3, 17, 40) * 1.75, /* as wide as it gets while waiting, so the limit itself never moves */ want = red ? 1 : clamp((e.z - 1.5) / 5, 0, 1); e.keep = e.keep == null ? want : e.keep + (want - e.keep) * .2;
+      const x = Math.max(0, f[0] > edge ? lerp(f[0], edge, e.keep) : f[0]), y = t[1]; e.sx = x; 
+      // the picture in three pieces, so that only the post gets longer: the box with the lamps, the post, the foot
+      const im = A.img.lightPole, k = u * 3.4 / 452, part = (from, to, top, h) => { if (im.naturalWidth) ctx.drawImage(im, 0, from, 226, to - from, x - 113 * k, top, 226 * k, h); }, foot = 85 * k;
+      part(470, 660, y + u * .1, f[1] - foot - y - u * .1 + 1); part(673, 758, f[1] - foot, foot); tops.push(() => { part(0, 452, y - u * 3.2, u * 3.4);
+      [['lampRed', red], ['lampAmber', soon], ['lampGreen', !red && !soon]].forEach(([n, on], i) => { const q = A.img[on ? n : 'lampOff'], w = 108 * k; if (q.naturalWidth) ctx.drawImage(q, x - w / 2, y - u * 3.2 + (116 + 115 * i) * k - w / 2, w, w); });
+      if (e.z < 44 && !e.past && (red || e.go > 0)) label(Math.ceil(red ? e.stop : e.go) + 's', x + u * .95 + fs * .8, y - u * 1.1, fs); });
     }
     else if (e.t === 'hunt') {
       const k = D.HUNT.KINDS[e.k], H = { ...D.HUNT, ...k }, hot = e.at > H.aim && e.z < .5; if (hot) { ctx.globalAlpha *= reduce ? .6 : .45 + .3 * Math.sin(e.at * 26); strip(e.x - k.w, e.x + k.w, Math.max(-1, e.z), 13, '#e8352c'); ctx.globalAlpha = 1; }
