@@ -1728,7 +1728,7 @@
   document.addEventListener('visibilitychange', lookUp); setInterval(lookUp, 5e3); lookUp();
   // The loading screen (in index.html, so that it is there before anything else) stays until the pictures and letters are in. A new player then goes: story, the app, level 1; everyone else goes home.
   { const pics = Object.values(A.img), wait = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const one = q => new Promise(r => { if (q.complete) r(); else { q.addEventListener('load', r); q.addEventListener('error', r); } }).then(() => window.LOAD(60 + 40 * ++n / pics.length));
-    Promise.all([wait(reduce ? 300 : 1500), Promise.race([wait(6000), Promise.all([document.fonts && document.fonts.ready, ...pics.map(one)])])]).then(() => { window.LOAD(100); return wait(350); }).then(() => cut(() => { $('load').remove(); if (rookie() && !TRY) story(); })); }
+    Promise.all([wait(reduce ? 300 : 1500), Promise.race([wait(6000), Promise.all([document.fonts && document.fonts.ready, ...pics.map(one)])])]).then(() => { window.LOAD(100); return wait(350); }).then(() => rookie() && !TRY && !(ac && ac.state === 'running') ? new Promise(r => { $('lb').innerHTML = `<p class="go">${tr`Chạm để bắt đầu`}</p>`; $('load').onclick = () => { $('load').onclick = null; tap(); r(); }; }) : 0 /* no browser plays music before the first tap, and the story should have it from its first page */).then(() => cut(() => { $('load').remove(); if (rookie() && !TRY) story(); })); }
   if (TRY) { save.story = 1; save.level = Math.max(save.level, Math.min(TRY, LAST)); home(TRY); phone(TRY); } else home();
   requestAnimationFrame(frame);
 }

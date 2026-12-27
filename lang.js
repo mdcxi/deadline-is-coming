@@ -305,6 +305,7 @@
     'Động đất!': 'Earthquake!',
     'Đóng băng!': 'Freeze!',
     'Cúp điện!': 'Blackout!',
+    'Chạm để bắt đầu': 'Tap to start',
     'Chạm để tiếp tục': 'Tap to continue',
     'Cô nói rát cổ mà có ai nghe đâu!': 'I talked myself hoarse, nobody listens!',
     'Vụ này nói không ăn thua con ơi!': 'Talking will not fix this one, dear!',
