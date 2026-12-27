@@ -617,7 +617,7 @@
     'Đèn xanh đèn đỏ': 'Red light, green light',
     'Đèn đỏ là giờ nghỉ giữa hiệp đó em. Không muốn nghỉ thì lấy x2 SPEED cho kịp đèn xanh!': 'A red light is rest between sets. No rest? Grab x2 SPEED and catch the green!',
     'Kẻ chen người vượt': 'Cutting in, speeding past',
-    'Robot đầy đường, xe sau thì phóng ẩu. Ngó trước ngó sau nha, tui mà có dép là ra đón rồi!': 'Robots ahead, wild drivers behind, so watch both ways. I\'d come and meet you if I owned shoes!',
+    'Khó Bảnh đầy đường, xe sau thì phóng ẩu. Ngó trước ngó sau nha, tui mà có dép là ra đón rồi!': 'KhaBanh ahead, wild drivers behind, so watch both ways. I\'d come and meet you if I owned shoes!',
     'Hát Rờ': 'HR',
     'Hát Rờ tuyển dụng': 'HR is hiring',
     'Ra trường! Bằng Cử nhân IT, bốn năm thức đêm sửa bug. Tương lai rực rỡ đang chờ...': 'Graduation! An IT degree and four years of late-night bug fixing. A bright future awaits...',
