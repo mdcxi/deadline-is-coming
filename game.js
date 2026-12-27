@@ -13,7 +13,7 @@
   function rng(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6d2b79f5; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   // ---------- save ----------
-  const fresh = () => ({ story: 0, money: 0, level: 1, stars: {}, rent: 0, late: 0, read: 0, seen: [], met: {}, up: { box: 0, spd: 0, hat: 0 } }) // level = the furthest one unlocked;
+  const fresh = () => ({ story: 0, money: 0, level: 1, stars: {}, read: 0, seen: [], met: {}, up: { box: 0, spd: 0, hat: 0 } }) // level = the furthest one unlocked;
   let save = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = { ...save, ...s, up: { ...save.up, ...s.up } }; if (save.up.dmg) { save.up.spd = Math.max(save.up.spd, save.up.dmg); } delete save.up.dmg; /* the gym became the bike's speed: what was paid is kept */ if (save.point && save.point.done.some(q => !A.CUST.some(c => c.id === q.cust) || q.jobs.some(j => !D.JOBS[j]))) delete save.point; /* a customer or a job that is gone */ } catch (e) { /* storage blocked or empty */ }
   const ROADS_V = (document.querySelector('script[src^="data.js"]') || document.body).getAttribute('src'); // which edition of the levels this is
@@ -87,18 +87,17 @@
   function sheet(html) { $('box').innerHTML = icons(html); $('sheet').classList.add('on'); $('box').scrollTop = 0; }
   const hideSheet = () => $('sheet').classList.remove('on');
 
-  // Two reels: the opening, and the one for rent that is due but not paid.
-  const REELS = { intro: { pics: A.story, caps: D.STORY, go: 'Mở app Giao Lẹ', end: () => { save.story = 1; persist(); phone(); } }, late: { pics: A.late, caps: D.LATE, go: 'Chạy tiếp kiếm tiền', end: () => { save.late = 1; persist(); home(save.level); } } };
+  // The opening story, picture by picture.
   document.documentElement.style.setProperty('--k-coin', `url(${A.src.coin})`); document.documentElement.style.setProperty('--hand', `url(${A.HAND})`);
-  let page = 0, reel = REELS.intro;
-  function story(i, name) {
-    if (name) reel = REELS[name]; page = i; R = null; hideSheet(); show('story'); const end = i === reel.caps.length - 1;
-    $('dots').innerHTML = reel.caps.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
-    $('pic').innerHTML = `<img alt="" src="${A.url(reel.pics[i])}">`; $('cap').innerHTML = icons(reel.caps[i].replace('300', owed())); $('next').textContent = end ? tr(reel.go) : tr`Tiếp`;
+  let page = 0; const lastPage = () => D.STORY.length - 1, told = () => { save.story = 1; persist(); phone(); };
+  function story(i) {
+    page = i; R = null; hideSheet(); show('story');
+    $('dots').innerHTML = D.STORY.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
+    $('pic').innerHTML = `<img alt="" src="${A.url(A.story[i])}">`; $('cap').innerHTML = icons(D.STORY[i]); $('next').textContent = i === lastPage() ? tr`Mở app Giao Lẹ` : tr`Tiếp`;
   }
-  $('next').onclick = () => { page < reel.caps.length - 1 ? story(page + 1) : cut(reel.end); };
+  $('next').onclick = () => { page < lastPage() ? story(page + 1) : cut(told); };
   $('pic').onclick = () => $('next').click();
-  $('skip').onclick = () => cut(reel.end);
+  $('skip').onclick = () => cut(told);
 
   // ---------- orders ----------
   function route(r, corners) { // north-up polyline on a unit map, shop -> customer
@@ -224,7 +223,7 @@
   const meters = u => Math.round(u * 3 / 10) * 10;
 
   let sel = 0;
-  const TERM = 5, owed = () => D.RENTS[save.rent] || 0, due = () => (save.rent + 1) * TERM; // save.rent = how many rents are paid; the next one falls due after level due()
+  const TERM = 5; // levels shown on one page
   const LAST = D.LEVELS.length, starRow = n => `<span class="st" role="img" aria-label="${tr`${n} trên 3 sao`}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
   function home(n) {
     sel = Math.min(n || sel || save.level, save.level, LAST); idle(); hushEngine(); show('home'); hideSheet(); resize();
@@ -234,7 +233,6 @@
     $('lv').innerHTML = turn(page5, '‹', tr`5 level trước`) + D.LEVELS.slice(page5, page5 + TERM).map((l, i) => { const k = page5 + i + 1, lock = k > save.level; return `<button data-lv="${k}" class="${k === sel ? 'on' : ''}" ${lock ? 'disabled' : ''} aria-label="Level ${k}${lock ? tr`, chưa mở` : ''}"><b>${k}</b>${lock ? '<i class="lock"></i>' : l.boss && !save.stars[k] ? `<span class="st">${l.mini ? 'MINI' : 'BOSS'}</span>` : starRow(save.stars[k] || 0)}</button>`; }).join('') + turn(page5 + TERM + 1, '›', tr`5 level sau`);
     const first = save.level < 2; // the very first visit only shows the road and Play
     $('home').classList.toggle('first', first); $('play').innerHTML = first ? tr`Chạm để chơi` : 'PLAY' + (aim === 'play' ? HAND : ''); $('mailb').classList.toggle('new', save.level - 1 > save.read);
-    $('pay').hidden = !owed(); $('pay').className = save.money >= owed() ? 'ok' : ''; $('pay').innerHTML = icons(`${tr`Đóng trọ`}<b>${cash(owed())}</b>`); // grey until there is enough money
     $('ups').innerHTML = icons(Object.entries(D.UP).map(([k, u]) => { // LastZ's upgrade cards: name, picture, level, what the next level gives, price
       const l = save.up[k], p = u.price[l], max = l >= u.max;
       return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b>${u.n}</b><i>${u.i}</i><em class="lvl">Level ${l + 1}</em><span>${u.d}</span><strong>${max ? '' : `${l * u.step} <u>➜</u> `}${(max ? l : l + 1) * u.step} ${u.unit}</strong><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
@@ -287,9 +285,9 @@
   if (document.fonts) document.fonts.ready.then(() => fitOrder.o && fitOrder()); // the letters may arrive after the card
   $('play').onclick = () => {
     if (['box', 'spd'].includes(coach())) { if (!reduce) press($('play'), [{ scale: '1.15' }, { scale: '.95' }, { scale: '1.04' }, { scale: '1' }], 300, 'none'); return; }
-    beep(520, .12, 'triangle', .05, 900); cut(() => save.story ? phone() : story(0, 'intro'));
+    beep(520, .12, 'triangle', .05, 900); cut(() => save.story ? phone() : story(0));
   };
-  $('back').onclick = () => cut(home0); $('pay').onclick = () => payRent(); $('tale').onclick = () => story(0, 'intro');
+  $('back').onclick = () => cut(home0); $('tale').onclick = () => story(0);
   $('mailb').onclick = () => { mailbox(); };
   $('gear').onclick = () => { settings(); };
   $('feed').onclick = e => { const a = e.target.closest('[data-anew]'); if (a) { delete save.point; persist(); return cut(() => phone(+a.dataset.anew)); } const b = e.target.closest('[data-go]'); if (!b) return; const o = makeLevel(+b.dataset.go); cut(() => startRide(o)); };
@@ -1290,15 +1288,10 @@
   const FIXED = [...document.querySelectorAll('[aria-label]')].map(q => [q, q.getAttribute('aria-label')]); // texts written in index.html
   function speak() { window.LANG.set(set.lang); FIXED.forEach(([q, v]) => q.setAttribute('aria-label', tr(v))); $('skip').textContent = tr`Bỏ qua`; }
   speak();
-  function night(n) { // a job reply after every new level, rent after the last one
-    const m = D.MAIL[n - 1], end = n >= LAST || n % TERM === 0 && owed() && n >= due();
-    sheet(`<div class="bh"><span>${tr`Hộp thư, 23:58`}</span></div><div class="in"><h2>${m[0]}</h2><p class="q">${m[1]}</p><button class="btn" id="ok">${end ? tr`Có tiếng gõ cửa...` : tr`Ngủ, mai chạy level ${n + 1}`}</button></div>`);
-    $('ok').onclick = () => !end ? cut(() => home(n + 1)) : save.money >= owed() ? payRent() : cut(() => story(0, 'late'));
-  }
-  function payRent() { // can be paid early; it falls due after the last level
-    const rent = owed(), left = due() - save.level + 1, paid = save.money >= rent, held = save.late; if (paid && rent) { save.money -= rent; save.rent++; save.late = 0; persist(); beep(700, .2, 'triangle', .06, 1200); }
-    sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src.bossRent)}"><h2${paid ? '' : ' class="bad"'}>${paid ? tr`Đóng đủ tiền trọ!` : left > 0 ? tr`Chưa đủ tiền trọ` : tr`Thiếu tiền trọ!`}</h2><p class="q">${paid ? tr`Bà Nga: “${held ? tr`Đủ rồi hả? Nè, trả lại cái laptop. Cô có lau bụi giùm đó!` : tr`Giỏi! Vậy mà cô tưởng con trốn rồi.`}”${save.level <= LAST || owed() ? '' : tr`<br>Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}` : left > 0 ? tr`Còn thiếu ${cash(rent - save.money)}. Hạn đóng: còn ${left} ngày.` : tr`Bà Nga: “Thiếu ${cash(rent - save.money)} nữa. Laptop cô vẫn giữ đó nha!”<br>Chạy lại level cũ để kiếm thêm.`}</p><button class="btn" id="ok">${paid || left > 0 ? tr`Về nhà` : tr`Con xin cảm ơn cô`}</button></div>`);
-    $('ok').onclick = () => home();
+  function night(n) { // a job reply after every new level
+    const m = D.MAIL[n - 1], end = n >= LAST;
+    sheet(`<div class="bh"><span>${tr`Hộp thư, 23:58`}</span></div><div class="in"><h2>${m[0]}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">${end ? tr`Về nhà` : tr`Ngủ, mai chạy level ${n + 1}`}</button></div>`);
+    $('ok').onclick = () => cut(() => home(n + 1));
   }
 
   // ---------- ride: drawing ----------

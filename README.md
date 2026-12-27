@@ -25,8 +25,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - Nhận đơn xong là chạy luôn, không có thẻ tuyến đường và không chọn shipper. Shipper là người đầu tiên trong `RIDERS` (+2 ❤️).
 - **Mỗi boss một kỹ năng** (`SKILLS`): level 5 vệt đỏ báo trước rồi một cục giấy vò khổng lồ lăn theo vệt đó, level 10 động đất văng đá chừa một khe, level 15 đóng băng thời gian rồi thả giấy ra cùng lúc (không bao giờ trong lúc đang đòi việc), level 20 cúp điện chỉ còn đèn xe, và khi còn nửa máu thì xen thêm dép bay (`rage`).
 - Tên nhân vật đổi theo ngôn ngữ: tiếng Việt là Thảo, My, Hùng..., tiếng Anh là Ms. Rosa, Ms. Lily, Mr. Bob...
-- Tiền trọ đóng sau mỗi 5 level: 300, 450, 700, 1000 (`RENTS`).
-- Màn hình chính: chọn level, mua đồ nghề, đọc hộp thư xin việc (phong bì bên trái, chấm đỏ là có thư mới), đóng trọ, bấm Play để mở app Giao Lẹ nhận đơn.
+- Màn hình chính: chọn level, mua đồ nghề, đọc hộp thư xin việc (phong bì bên trái, chấm đỏ là có thư mới), bấm Play để mở app Giao Lẹ nhận đơn.
 - Kéo ngang để lái. Số tim trên đầu vừa là sức húc vừa là máu: vật cản có số bằng hoặc nhỏ hơn thì húc bay, lớn hơn thì phải né: húc vào là bị trừ đúng số đó, hết tim là thua ngay. Từ level 1 tới 10 thì tông vào vật nào cũng bị trừ đúng số của nó, kể cả khi mình nhiều tim hơn (`minus`). Số màu đỏ là tông vào sẽ mất tim, số trắng là húc bay được; level 11 con mèo giải thích một lần khi gặp số trắng đầu tiên. Level 1: 12 tim, vật cản 8, bảng +5 / −2, vật cản 8, nên sai cả ba lần mới thua. Robot nhỏ, mèo cam, gà, bê con đi trên đường (`LITTLE`, thay phiên nhau) có 1 tim: tông vào là mất 1 tim dù mình mạnh cỡ nào. Đi hai con thì lúc mỗi con một bên lề chừa làn giữa, lúc đi cạnh nhau chừa hẳn một bên, không che số tim của nhau. Ổ gà trừ 2 (`HOLE`). Xe vượt và thứ rượt theo có số riêng từ 4 tới 10 (`req` trong `OVERTAKE`, `HUNT`). Đụng tình huống trong xóm mà không có đúng người giúp thì trễ 6 phút và mất 6 tim (`hurt` trong `JOB`, việc hai người thì mỗi nửa 4). Đồ boss ném cũng ghi số tim bị trừ: level 5 là 5, level 10 là 6 (`hit`), các boss sau là một phần tư số tim đang có; cục giấy lăn thì gấp rưỡi.
 - Chọn bảng tim (xanh là +, đỏ là −) để đủ tim phá chốt chặn cuối đường (level 2 tới 5 và một số level từ 11). Thiếu tim hoặc hết tim thì chơi lại đúng level đó.
 - Hạn giao (`time` trong `LEVELS`, tính bằng phút trong game): đủ để tới nơi còn dư khoảng 15 tới 30 phút nếu chạy bình thường, mỗi lần giao sai việc mất 6 phút. Riêng level 1 để tới 12:00 cho thoải mái làm quen. Đơn ghép: giao xong một khách thì điểm lưu luôn còn đủ xăng và ít nhất 12 phút dự phòng.
@@ -62,7 +61,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
 - Tốc độ (`swift` trong `game.js`): level 1 tới 4 bằng 1,2, 1,25, 1,3 và 1,4 lần `V`, sau đó mỗi level thêm 2%, từ level 11 thì 1%: level 10 là 1,52 lần, level 20 là 1,62 lần.
 - Độ khó: level 1, 2 gần như ai cũng qua, khó dần tới boss rồi thả lỏng một level, level 19 và 20 khó nhất. Level khó khó ở chỗ lấy 3 sao, không phải ở chỗ qua màn.
 - Hết giờ mà chưa giao xong là thua ngay, phải chơi lại level đó.
-- Mỗi level tối đa 3 sao: không va chạm và không hỏi nhầm ai là 3 sao, một hai lần là 2 sao, nhiều hơn là 1 sao. Cứ hết 5 level là tới hạn tiền trọ: thiếu thì có đoạn truyện bị Bà Nga khóa cửa, phải chạy lại level cũ để kiếm đủ.
+- Mỗi level tối đa 3 sao: không va chạm và không hỏi nhầm ai là 3 sao, một hai lần là 2 sao, nhiều hơn là 1 sao. Tiền chỉ dùng để nâng cấp, mua hết các bậc tốn gần bằng tiền kiếm được trong 20 level.
 
 ## Quy ước
 

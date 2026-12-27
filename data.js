@@ -1,6 +1,5 @@
 // Content and tuning. Money is in thousands of đồng.
 window.DATA = {
-  RENTS: [300, 450, 700, 1000], // one rent after every five levels
   DROP: { hp: 2, stay: 2.2, keep: .8 }, // several orders on one ride: hearts from every customer before the last, seconds spent handing over, and the share of the hearts gathered so far that the next stretch of road is planned for
   HURRY: 12, // minutes left when the edge of the screen starts to beat red
   PACE: 1.15, // how fast the whole game runs: riding, clock and rests together, so changing it leaves the balance alone
@@ -50,12 +49,6 @@ window.DATA = {
     'Trong khi đó, tiền trọ thì không thực tập. Còn 5 ngày.',
     'Mẹ gọi hỏi có cần tiền không. Mình không muốn nhà phải lo thêm.',
     'Thế là: ngày chạy ship, đêm gửi CV. Mở app Giao Lẹ lên, đi làm thôi!',
-  ],
-  LATE: [
-    'Tới hạn rồi mà tiền chưa đủ. Rầm! Rầm! Rầm! Bà Nga tới gõ cửa.',
-    'Mình tắt đèn, trùm mền, giả bộ không có nhà. Xui cái, điện thoại lại reo...',
-    'Sáng ra, cửa có ổ khóa mới. Đồ đạc nằm gọn ngoài hẻm, xếp còn ngăn nắp hơn lúc ở.',
-    'Bà Nga ôm luôn cái laptop: “Cô giữ làm tin. Gom đủ 💵 300 thì cô trả lại, cho vô ở tiếp!”',
   ],
   SHOPS: ['Trà sữa Trân Châu Lậu', 'Bún bò Dì Ghẻ', 'Cơm tấm Sà Bì', 'Hoa tươi Héo Tình', 'Tạp hóa Cô Hai', 'Gà rán Chạy Bộ', 'Nhà sách Mọt', 'Phở Không Bò', 'Chè Bốn Mùa Mưa'],
   ITEMS: ['Trà sữa (6 cốc)', 'Bún bò không bún', 'Cơm tấm thêm bì', 'Lẵng hoa xin lỗi vợ', 'Thùng mì tôm', 'Gà rán size mẹ', 'Sách “Học code 24 giờ”', 'Phở nhiều hành', 'Chè thập cẩm'],
@@ -344,9 +337,9 @@ window.DATA = {
   ANSWER: .8, // the share of an upgrade that the levels take back in secret, see tough() in game.js: 0 = nothing, 1 = upgrades never help
   UP: {
     // d = what it does, step = how much of unit each level adds. Small steps: the levels are balanced for a player who buys them along the way, so they help but never win a level alone
-    box: { i: '💊', n: 'Vitamin', d: 'Thêm tim', step: 2, unit: '❤️', price: [40, 80, 130, 190, 260], max: 5 },
-    spd: { i: '🛵', n: 'Tốc độ', d: 'Xe nhanh hơn', step: 3, unit: '%', price: [50, 100, 150, 210, 280], max: 5 },
-    hat: { i: '🛡️', n: 'Khiên xịn', d: 'Thêm khiên', step: 1, unit: '🛡️', price: [60, 180], max: 2 },
+    box: { i: '💊', n: 'Vitamin', d: 'Thêm tim', step: 2, unit: '❤️', price: [40, 100, 190, 310, 440], max: 5 },
+    spd: { i: '🛵', n: 'Tốc độ', d: 'Xe nhanh hơn', step: 3, unit: '%', price: [50, 120, 210, 330, 460], max: 5 },
+    hat: { i: '🛡️', n: 'Khiên xịn', d: 'Thêm khiên', step: 1, unit: '🛡️', price: [60, 380], max: 2 },
   },
   MAIL: [
     ['Công ty Siêu Khởi Nghiệp', 'Cảm ơn em đã ứng tuyển. Bên anh trả lương bằng niềm vui và cổ phần của niềm vui. Em cân nhắc nhé!'],

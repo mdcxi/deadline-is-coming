@@ -23,7 +23,7 @@ Plain web page: no build, no dependencies, no test suite. Open `index.html` to p
 | `index.html` | Page structure (screens `story`, `phone`, `home`, `ride`, plus one `sheet` for dialogs) and the base CSS |
 | `ui.css` | The wood-and-cream look, loaded after the base CSS and overriding it. Images are embedded as `--k-*` variables. They come from the "Cozy UI Pack" by dobo_ui and must not be reused outside this game |
 | `data.js` | `window.DATA`: levels, jobs, helpers, obstacles, all tuning numbers and most of the text |
-| `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` and `late` the story panels, `HAND` the pointing hand |
+| `art.js` | `window.ART`: drawings as SVG strings or embedded pictures. `src[name]` is the picture for a name, `img` the loaded images, `CUST` the customers, `story` the story panels, `HAND` the pointing hand |
 | `lang.js` | `window.LANG`: the English for every text, looked up by the Vietnamese one. `set` rewrites the texts in `DATA` and `ART` in place, `tr` translates the ones in `game.js` |
 | `game.js` | Everything else: save, sound, screens, maps, rules, 3D road and drawing |
 
@@ -37,7 +37,7 @@ Recorded sounds are in `sound/` (from BMWRacing) and listed in `CLIPS` in `game.
 
 ## How the game runs (`game.js`)
 
-**Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. After every fifth level the rent is due (`RENTS`, `due`, `owed`): `payRent`, or the `late` story if there is not enough money.
+**Flow:** `home` → `phone` (the order) → `startRide` → `finish` → receipt → `night` (a job reply) → `home`. There is no rent to pay: the user had it taken out (it changed nothing in the game), and only the opening story, a few letters and the boss of level 20 still speak of it.
 
 **State:** `R` is the current ride, rebuilt by `newRide`. It is `null` on the story and phone screens. `R.state` is `home`, `ride`, `talk` (someone is introducing themselves), `pause` or `over`. `save` is stored in `localStorage` under `shipper.deadline.v4`.
 
@@ -96,7 +96,7 @@ Main systems:
 - **The customer:** three people wait at the end, and you ride into the right one. Every level repeats the three profile lines there. On `hidden` levels the order shows only the profile, no name or face. On `gossip` levels it shows nothing, and nowhere are there empty slots for them, neither on the card nor in the panel while riding (the user's wish; the pause screen lists what has been told): each job done by the right helper earns one clue (`learn`, `R.tips`), in a new order each ride (`told`), and only those are shown at the end. Twenty customers, one for each level (`cust`), on `hidden` levels too. Only the later orders of a ride with several are picked at random, never one of the last three (`save.seen`).
 - **Bosses:** each has one skill (`skill` in `LEVELS`, numbers in `SKILLS`, code in `skill`): a red lane and a huge paper ball rolling down it (`wad`), quake, freeze (`R.frozen` stops `update`), blackout (`R.dark`). Mrs. Nga alternates hers with flying slippers once half her patience is gone (`rage`). Dodging wears them out. Two sheets thrown together never land side by side: they come at opposite edges, or one well behind the other (`toss`). On levels 15 and 20 the skill waits while a demand is on the road, and no demand comes during a blackout.
 - **Names** are given names, not kinship titles, and follow the language: Thảo is Ms. Rosa in `lang.js`.
-- **Rewards:** up to 3 stars (right person, on time, no crashes). Money buys vitamin, speed and shield upgrades and pays the rent.
+- **Rewards:** up to 3 stars (right person, on time, no crashes). Money only buys vitamin, speed and shield upgrades. All of them together (`UP.price`) cost about what twenty levels pay, so that there is something to save for until the end.
 - **Looks:** old Saigon shophouses with Vietnamese flags, cartoon effects with dark outlines (`puff`, `SHAPES`, `BITS`, `CREWFX`; every star is the UI kit's, coloured by `tinted`, and all smoke is the exhaust's soft puff, `cloud`, without an outline; the shield, `guard`, is after BombermanParty's), speech bubbles made of the kit's pill and triangle (`bubble`), floating words always in white capitals with a dark outline (`pop`, `\n` for a second line; motion after FarmOnline, `FLY`): minutes won fly up to the deadline, which then counts up (`gain`, `flyGains`), hearts won drop into the rider's number, which counts up too (`wonHearts`), what is lost only pops up over it, a living cat (`catLife`), one exhaust trail (`exhaust`), speed effects that all follow one number, `R.rush` (0 to 1: deeper view through `CAM`, streaks, wind, a kick at the start); the white lines at the edges of the screen also show at an ordinary pace, fainter (`R.breeze`).
 
 ## Decisions to keep
@@ -118,7 +118,7 @@ Everything so far was built on 2026-12-26 by two people working in parallel. In 
 
 1. Puzzle game, reworked into a perspective delivery runner.
 2. Home screen and five levels. Slipper throwing gave way to ramming by strength; strength and health merged into hearts.
-3. Traffic lights, street clock, delivery app, mailbox, unpaid-rent story, versioned files (`stamp.sh`).
+3. Traffic lights, street clock, delivery app, mailbox, unpaid-rent story (taken out later), versioned files (`stamp.sh`).
 4. On the branch `thu-dung-nguoi-dung-viec` ("right person for the job"): helpers instead of heart boards, first in level 2, then in 3 to 5. Then hidden customers, side routes, openings, the petrol level, the random map, real street corners and the alley.
 5. On `main` at the same time: new pictures for the shipper, other riders, customers and barrel; smoother riding; shophouses, flags, cat, exhaust; the wood-and-cream interface.
 6. The branch merged into `main`. Its last change made helpers appear only near a job, added slow-motion, replaced waiting at a job with a time penalty, and showed the clues at the end of every ride.

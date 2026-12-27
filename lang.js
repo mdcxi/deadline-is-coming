@@ -458,7 +458,7 @@
     'Có bà nào cầm xấp hóa đơn đứng đầu hẻm, hỏi tên bạn hoài à!': 'Some lady with a stack of bills keeps asking for you at the corner!',
     '5 level trước': 'Previous 5 levels',
     '5 level sau': 'Next 5 levels',
-    '<br>Bạn đã qua hết {0} level. Chạy lại để gom đủ 3 sao nhé!': '<br>You\'ve finished all {0} levels. Replay them for 3 stars each!',
+    'Bạn đã qua hết {0} level. Chạy lại để gom đủ 3 sao nhé!': 'You\'ve finished all {0} levels. Replay them for 3 stars each!',
     'Ngân hàng Tươi Cười': 'Smiley Bank',
     'Em ứng tuyển IT, còn bên anh đang cần người bưng nước cho IT. Cũng gần giống mà em.': 'You applied for IT. We need someone to bring water to IT. Close enough, right?',
     'Công ty Gia Đình': 'Family Inc.',
@@ -497,7 +497,6 @@
     'Hồ sơ khách': 'Customer profile',
     '{0} trên 3 sao': '{0} of 3 stars',
     ', chưa mở': ', locked',
-    'Đóng trọ': 'Pay rent',
     'Mua {0}': 'Buy {0}',
     'Tối đa': 'Maxed',
     'đang giúp': 'helping',
@@ -603,23 +602,12 @@
     'Tạm dừng': 'Paused',
     'Đóng': 'Close',
     'Hộp thư, 23:58': 'Mailbox, 23:58',
-    'Có tiếng gõ cửa...': 'Someone\'s at the door...',
     'Ngủ, mai chạy level {0}': 'Sleep. Level {0} tomorrow',
-    'Đóng đủ tiền trọ!': 'Rent paid!',
-    'Chưa đủ tiền trọ': 'Not enough for rent',
-    'Thiếu tiền trọ!': 'Rent is short!',
-    'Đủ rồi hả? Nè, trả lại cái laptop. Cô có lau bụi giùm đó!': 'All of it? Here, your laptop. I even dusted it for you!',
-    'Giỏi! Vậy mà cô tưởng con trốn rồi.': 'Well done! And I thought you\'d run away.',
-    'Bà Nga: “{0}”{1}': 'Mrs. Morgan: “{0}”{1}',
-    'Còn thiếu {0}. Hạn đóng: còn {1} ngày.': 'Still {0} short. Days left: {1}.',
-    'Bà Nga: “Thiếu {0} nữa. Laptop cô vẫn giữ đó nha!”<br>Chạy lại level cũ để kiếm thêm.': 'Mrs. Morgan: “Still {0} short. I\'m keeping the laptop!”<br>Replay old levels to earn more.',
-    'Con xin cảm ơn cô': 'Yes ma\'am, thank you',
     'tim': 'heart',
     'xăng': 'petrol',
     'tiền': 'money',
     'khiên': 'shield',
     'Mở app Giao Lẹ': 'Open the Giao Lẹ app',
-    'Chạy tiếp kiếm tiền': 'Back to work',
     'Bỏ qua': 'Skip',
     'Về màn hình chính': 'Back to the home screen',
     'Xem lại cốt truyện': 'Watch the story again',
@@ -645,10 +633,6 @@
     'Trong khi đó, tiền trọ thì không thực tập. Còn 5 ngày.': 'Meanwhile, the rent is no intern. 5 days left.',
     'Mẹ gọi hỏi có cần tiền không. Mình không muốn nhà phải lo thêm.': 'Mum called to ask if I need money. I don\'t want them to worry.',
     'Thế là: ngày chạy ship, đêm gửi CV. Mở app Giao Lẹ lên, đi làm thôi!': 'So: deliveries by day, CVs by night. Open the Giao Lẹ app, time to work!',
-    'Tới hạn rồi mà tiền chưa đủ. Rầm! Rầm! Rầm! Bà Nga tới gõ cửa.': 'Rent day, and not enough money. Bang! Bang! Bang! Mrs. Morgan is at the door.',
-    'Mình tắt đèn, trùm mền, giả bộ không có nhà. Xui cái, điện thoại lại reo...': 'Lights off, blanket on, nobody home. Then my phone starts ringing...',
-    'Sáng ra, cửa có ổ khóa mới. Đồ đạc nằm gọn ngoài hẻm, xếp còn ngăn nắp hơn lúc ở.': 'By morning there\'s a new lock on the door. My stuff sits outside, tidier than I ever kept it.',
-    'Bà Nga ôm luôn cái laptop: “Cô giữ làm tin. Gom đủ 💵 300 thì cô trả lại, cho vô ở tiếp!”': 'Mrs. Morgan is hugging my laptop: “I\'ll hold on to this. Bring me 💵 300 and you can have it back, and your room too!”',
     'Trà sữa Trân Châu Lậu': 'Pirate Pearl Milk Tea',
     'Bún bò Dì Ghẻ': 'Stepmother\'s Beef Noodles',
     'Cơm tấm Sà Bì': 'Pork Skin Rice House',
@@ -885,11 +869,6 @@
     'Có cần tiền': 'Do you need',
     'không con?': 'any money?',
     'Con đủ mà mẹ!': 'I\'m fine, Mum!',
-    'RẦM!': 'BANG!',
-    'BÀ': 'MRS',
-    'SÁU': 'SÁU',
-    'Trả con cái máy': 'Ma\'am, I need it',
-    'gửi CV cô ơi!': 'to send CVs!',
     'Hẻm bữa nay lắm chuyện, kêu hàng xóm phụ nha. Cuối hẻm còn Hát Rờ tuyển dụng đứng chờ nữa đó!': 'Busy alley today, call the neighbours for help. And HR is waiting at the end!',
     'Nhớ kỹ nha! Tới nơi có ba người, nhìn xem ai hợp với thói quen này.': 'Remember this! Three people will be waiting. Look for the one who fits these habits.',
     'Nghỉ lượt tới': 'Rests next stop',
@@ -1232,7 +1211,7 @@
   const A = window.ART, spots = [], pics = []; // every Vietnamese text in DATA and ART: [object, key, text]
   const walk = o => { for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (EN[v]) spots.push([o, k, v]); } else if (v && typeof v === 'object') walk(v); } };
   walk(window.DATA); A.CUST.forEach(c => ['n', 'd'].forEach(k => { if (EN[c[k]]) spots.push([c, k, c[k]]); }));
-  [A.src, A.story, A.late].forEach(o => { for (const k in o) if (/>([^<>]+)<\/text>/.test(o[k])) pics.push([o, k, o[k]]); });
+  [A.src, A.story].forEach(o => { for (const k in o) if (/>([^<>]+)<\/text>/.test(o[k])) pics.push([o, k, o[k]]); });
   let en = false;
   const swap = v => en && EN[v] || v;
   window.LANG = {

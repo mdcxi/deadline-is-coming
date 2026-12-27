@@ -30,8 +30,6 @@ body{background:#4a2a26}
 #lv button.on{width:66px;height:71px;background:none;box-shadow:none;border-image:var(--k-sel) 40 34 44 fill/19px 16px 21px}
 #lv button:disabled{background:none;color:#e9b79f;border-image:var(--k-slot) 40 34 44 fill/16px 13px 18px}
 .st i{color:#d9b59f}#lv .st i,#lv .on .st i{color:#b56f55}#lv .on .st i{color:#dcc3a6}#lv .st i.on,.st i.on{color:#ffcf2e;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
-#pay{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;width:92px;height:92px;padding-bottom:8px;color:var(--ink);border-image:var(--k-cream) 30 30 50 fill/12px 12px 19px}
-#pay.ok{background:none;color:#fff;border-image-source:var(--k-red)}
 .uc{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;color:var(--ink);padding:5px 9px 13px;border-image:var(--k-card) 86 40 60 fill/33px 15px 23px}
 .uc>b{margin-bottom:7px;line-height:24px}
 
