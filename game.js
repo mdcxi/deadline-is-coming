@@ -1305,7 +1305,7 @@
   speak();
   function night(n) { // a job reply after every new level
     const m = D.MAIL[n - 1], end = n >= LAST;
-    sheet(`<div class="bh"><span>${tr`Hộp thư mới`}</span></div><div class="in"><h2>${tr`${`<span style="display:block">${m[0]}</span>`} đã phản hồi`}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">OKAY</button></div>`);
+    sheet(`<div class="bh"><span>${tr`Hộp thư mới`}</span></div><div class="in"><h2>${tr`${`<span style="display:${m[0].length < 8 ? 'inline' : 'block'}">${m[0]}</span>`} đã phản hồi`}</h2><p class="q">${m[1]}</p>${end ? `<p class="q">${tr`Bạn đã qua hết ${LAST} level. Chạy lại để gom đủ 3 sao nhé!`}</p>` : ''}<button class="btn" id="ok">OKAY</button></div>`);
     $('ok').onclick = () => cut(() => home(n + 1));
   }
 
