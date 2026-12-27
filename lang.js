@@ -72,7 +72,7 @@
     'Dạ, tròn như trăng rằm.': 'Round as a full moon.',
     'Không phải của tui, mà để đó tui giữ cho.': 'Not mine, but I can keep it for you.',
     'Thôi anh, em giữ được mà!': 'I can keep it myself, thanks!',
-    'Vy': 'Violet',
+    'Huong': 'Huong',
     'tóc đỏ rượu cột cao, đồ đen, cầm điện thoại': 'wine-red ponytail, black outfit, phone in hand',
     'Nhuộm tóc *đỏ rượu* cho đúng tâm trạng': 'Dyed the hair *wine red* to match the mood',
     '“Vừa ký nhận vừa *bấm điện thoại*.”': '“Signs for it while *on the phone*.”',
