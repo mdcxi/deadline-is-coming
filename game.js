@@ -91,7 +91,7 @@
   // The opening story, a comic (comic.js): the panels of a page come in one after another and what is said is typed. A tap completes the page, the next one turns it; it also turns by itself.
   let tale = 0, hurry = 0, wake = null; // tale = the page being shown (anything older stops), hurry = the player tapped: no more waiting on this page
   const nap = ms => new Promise(r => { if (hurry) return r(); const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; });
-  const told = () => { tale++; save.story = 1; persist(); phone(); }, tick = () => { if (ac && ac.state === 'running') beep(640 + Math.random() * 90, .025, 'triangle', .012); };
+  const told = () => { tale++; const again = save.story; save.story = 1; persist(); if (again) home(); else phone(); /* only the first time it leads on to the app */ }, tick = () => { if (ac && ac.state === 'running') beep(640 + Math.random() * 90, .025, 'triangle', .012); };
   async function story(n = 0) {
     const me = ++tale, C = window.COMIC(tr), page = C.pages[n], box = $('strip'); hurry = reduce; wake = null; R = null; hideSheet(); show('story'); $('story').classList.remove('wait'); box.classList.toggle('end', !page);
     if (!page) { // the shipper's picture and a note: time to work
@@ -251,7 +251,7 @@
     $('home').classList.toggle('first', first); $('home').classList.toggle('nomail', save.level <= POST); $('play').innerHTML = first ? tr`Chạm để chơi` : 'PLAY' + (aim === 'play' ? HAND : ''); $('mailb').classList.toggle('new', save.level - 1 > save.read);
     $('ups').innerHTML = icons(Object.entries(D.UP).map(([k, u]) => { // LastZ's upgrade cards: name, picture, level, what the next level gives, price
       const l = save.up[k], p = u.price[l], max = l >= u.max;
-      return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b>${u.n}</b><i>${u.i}</i><em class="lvl">Level ${l + 1}</em><span>${u.d}</span><strong>${max ? '' : `${l * u.step} <u>➜</u> `}${(max ? l : l + 1) * u.step} ${u.unit}</strong><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
+      return `<div class="uc${aim === k ? ' aim' : aim && aim !== 'play' ? ' dim' : ''}">${aim === k ? HAND : ''}<b><i>${u.i}</i>${u.n}</b><em class="lvl">Level ${l + 1}</em><span>${u.d}</span><strong>${max ? '' : `${l * u.step} <u>➜</u> `}${(max ? l : l + 1) * u.step} ${u.unit}</strong><button data-up="${k}" ${max || save.money < p || aim && aim !== 'play' && aim !== k ? 'disabled' : ''} aria-label="${tr`Mua ${u.n}`}">${max ? tr`Tối đa` : cash(p)}</button></div>`; }).join(''));
   }
   // LastZ's first levels: level 1 is played by tapping anywhere, then the hand points at the first upgrade (and Play waits
   // until it is bought), at Play, and before level 3 at the second upgrade.
@@ -1322,7 +1322,7 @@
   let hy, py, half; // horizon, the line the rider is on, half the road's width there
   const squat = () => ch < 760; // a short screen: the helpers' cards are smaller (see ui.css), the rider sits lower, the signs are a little smaller
   function view(zoom = R.zoom || 0) { // zoom: 1 = the camera has stepped back to show a job whole, 0 = riding as usual
-    CAM = 9 - 1.5 * (R.rush || 0) + 4 * zoom; hy = R.state === 'home' ? ch * .31 : Math.max(ch * .31, 250); py = R.state === 'home' ? Math.max(hy + (ch - hy) * .345 /* any less and the road ends above the lower edge */, Math.min(ch * .64, ch - 290)) /* above PLAY */ : ch * ((squat() ? .9 : .86) + .035 * zoom); half = Math.min(cw * .43, ch * .27) * (1 - .07 * zoom); }
+    CAM = 9 - 1.5 * (R.rush || 0) + 4 * zoom; hy = R.state === 'home' ? ch * .31 : Math.max(ch * .31, 250); py = R.state === 'home' ? Math.max(hy + (ch - hy) * .345 /* any less and the road ends above the lower edge */, Math.min(ch * .64, ch - 206 - Math.min(cw * .22, ch * .102, 96))) /* above PLAY */ : ch * ((squat() ? .9 : .86) + .035 * zoom); half = Math.min(cw * .43, ch * .27) * (1 - .07 * zoom); }
   const sc = z => CAM / (CAM + z);
   let SX = 0, SY = 0; // how far an overpass has carried the rider sideways and up: the city is drawn that much away
   const onDeck = f => () => { const a = SX, b = SY; SX = SY = 0; f(); SX = a; SY = b; }; // draws things that ride along

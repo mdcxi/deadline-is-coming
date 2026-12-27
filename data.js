@@ -334,7 +334,7 @@ window.DATA = {
     // d = what it does, step = how much of unit each level adds. Small steps: the levels are balanced for a player who buys them along the way, so they help but never win a level alone
     box: { i: '💊', n: 'Vitamin', d: 'Thêm tim', step: 2, unit: '❤️', price: [40, 100, 190, 310, 440], max: 5 },
     spd: { i: '🛵', n: 'Tốc độ', d: 'Xe nhanh hơn', step: 3, unit: '%', price: [50, 120, 210, 330, 460], max: 5 },
-    hat: { i: '🛡️', n: 'Khiên xịn', d: 'Thêm khiên', step: 1, unit: '🛡️', price: [60, 380], max: 2 },
+    hat: { i: '🛡️', n: 'Khiên', d: 'Thêm khiên', step: 1, unit: '🛡️', price: [60, 380], max: 2 },
   },
   MAIL: [
     ['Công ty Siêu Khởi Nghiệp', 'Cảm ơn em đã ứng tuyển. Bên anh trả lương bằng niềm vui và cổ phần của niềm vui. Em cân nhắc nhé!'],

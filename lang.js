@@ -841,7 +841,7 @@
     'Thêm tim': 'More hearts',
     'Xe nhanh hơn': 'A faster bike',
     'Thêm khiên': 'More shields',
-    'Khiên xịn': 'Shield',
+    'Khiên': 'Shield',
     'Công ty Siêu Khởi Nghiệp': 'Super Startup Inc.',
     'Cảm ơn em đã ứng tuyển. Bên anh trả lương bằng niềm vui và cổ phần của niềm vui. Em cân nhắc nhé!': 'Thanks for applying! We pay in joy, plus shares in the joy. Have a think about it!',
     'Tập đoàn Đa Năng': 'Jack of All Trades Corp.',

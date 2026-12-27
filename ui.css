@@ -5,7 +5,7 @@ body{background:#4a2a26}
 /* buttons */
 .btn,#play,.uc button{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;color:#fff;-webkit-text-stroke:5px #3a7410;paint-order:stroke fill;border-image:var(--k-green) 88 110 fill/26px 32px}
 .btn{min-height:56px;padding:6px 26px 10px}
-#play{border-image:none;background:var(--k-play) center/100% 100% no-repeat;min-width:240px;min-height:86px;padding:4px 40px 12px;-webkit-text-stroke-width:7px}
+#play{border-image:none;background:var(--k-play) center/100% 100% no-repeat;box-sizing:border-box;width:min(61.5vw,28.4dvh,268px);min-width:0;height:min(22vw,10.2dvh,96px);min-height:0;padding:0 0 min(2vw,.95dvh,9px);font-size:min(8.2vw,3.8dvh,36px);-webkit-text-stroke-width:.21em}/* as big as the phone allows: 240 x 86 on 390 x 844 */
 .uc button{border-image-width:22px 27px;min-height:46px;margin-top:4px;padding:0 4px 5px;-webkit-text-stroke-width:4px}
 .btn:disabled,.uc button:disabled{background:none;color:#fff;filter:grayscale(1) brightness(1.05)}
 .btn.line,.btn.line:disabled{background:none;border:1px solid transparent;color:var(--ink);-webkit-text-stroke:0;border-image:var(--k-pill) 80 90 fill/26px 29px}
@@ -40,7 +40,7 @@ body{background:#4a2a26}
 .sheet{background:rgba(58,24,18,.6)}
 /* home */
 #tale,#mailb,#lv button{background:none;border:1px solid transparent;border-radius:0;box-shadow:none;border-image:var(--k-wood) 40 40 50 fill/14px 14px 18px}
-#tale{width:56px;height:58px;padding-bottom:5px}#mailb{width:62px;height:65px;padding-bottom:5px}#tale svg,#mailb svg{fill:var(--cream);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+#tale{width:56px;height:58px;padding-bottom:5px}#mailb{width:56px;height:58px;padding-bottom:5px}#tale svg,#mailb svg{fill:var(--cream);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 #hcash{background:none;box-shadow:none;color:var(--ink);border:1px solid transparent;border-radius:0;border-image:var(--k-pill) 80 90 fill/20px 22px;padding:4px 20px 9px}
 #wing{background:none;width:min(300px,88%);aspect-ratio:auto;height:96px;border:1px solid transparent;border-image:var(--k-plank) 40 fill/18px;padding-bottom:2px}
 #wing b{color:var(--cream);text-shadow:none;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}#wing span{color:var(--ink)}
@@ -81,7 +81,7 @@ body{background:#4a2a26}
 .prof .clues{display:flex;gap:6px;margin-top:7px}.prof .clues span{flex:1;display:grid;place-items:center;min-height:40px;padding:6px 5px;border-radius:9px;background:#f9e3cd;font-size:13px;font-weight:600;line-height:1.25;text-align:center}
 #talk{position:absolute;inset:0;z-index:6;display:none;align-items:flex-end;gap:14px;padding:0 14px calc(26vh + env(safe-area-inset-bottom)) 14px;background:rgba(58,24,18,.55);cursor:pointer}#talk.on{display:flex}#talk>i{flex:0 0 112px;height:112px;border-radius:50%;border:5px solid var(--wood);box-shadow:0 0 0 3px var(--woodd),0 5px 0 3px rgba(58,24,18,.4);background:#ffe3cf no-repeat center 6px/128px auto;animation:face .3s ease-out}#talk>div{position:relative;flex:1;padding:12px 16px 13px;border-radius:16px;border:3px solid var(--woodd);background:var(--cream);color:var(--ink);animation:face .3s ease-out}#talk>div:before{content:"";position:absolute;left:-14px;bottom:36px;width:20px;height:20px;transform:rotate(45deg);background:var(--cream);border:3px solid var(--woodd);border-width:0 0 3px 3px}#talk b{display:block;font:800 19px/1.1 "Baloo 2";color:var(--woodd)}#talk p{margin-top:4px;font-size:16px;font-weight:600;line-height:1.35}#talk small{animation:tapon .65s infinite alternate ease-in-out}@keyframes tapon{to{opacity:.2}}#talk .key{text-decoration:none;color:#c2410c;font-weight:800}#talk small{display:block;margin-top:6px;text-align:right;font-size:12px;color:var(--mute)}#talk.point{background:none;pointer-events:none;padding-bottom:calc(150px + env(safe-area-inset-bottom))}#team button{position:relative}#team .hand{left:62%;top:52%;background:none;width:76px;height:65px;border-radius:0;box-shadow:none}@keyframes face{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}to{transform:none;opacity:1}}
 #lv .lock{display:block;width:22px;height:25px;margin:1px auto 0;background:var(--k-lock) center/contain no-repeat}
-#mailb svg,#tale svg{width:44px;height:36px;background:var(--k-mail) center/contain no-repeat}#mailb svg *,#tale svg *{display:none}#mailb.new svg{height:46px;background-image:var(--k-mailn)}#tale svg{width:40px;background-image:var(--k-book)}
+#mailb svg,#tale svg{width:44px;height:36px;background:var(--k-mail) center/contain no-repeat}#mailb svg *,#tale svg *{display:none}#mailb.new svg{height:41px;background-image:var(--k-mailn)}#tale svg{width:40px;background-image:var(--k-book)}
 #prog,#fuel div{height:14px;border-radius:7px;background:none;border:1px solid transparent;border-image:var(--k-bar) 14 14 fill/7px;overflow:visible;position:relative}
 #prog{margin-top:9px}#prog i,#fuel i{position:absolute;left:2px;top:2px;bottom:2px;border-radius:4px;height:auto;max-width:calc(100% - 4px);box-shadow:inset 0 -3px 0 rgba(90,30,20,.18)}#prog i{background:#ffb22e}#prog b{top:-4px}
 /* settings */
@@ -102,7 +102,7 @@ body{background:#4a2a26}
 .bh{position:relative;justify-content:center;text-transform:uppercase;font-size:32px;line-height:1.15;letter-spacing:.02em;color:var(--cream);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}.bh:has(span+span){font-size:25px;-webkit-text-stroke-width:6px}.bh span+span{position:absolute;right:14px;font-size:18px;line-height:29px}
 /* first levels, as in LastZ: tap anywhere, the pointing hand, black between the screens */
 #fade{position:absolute;inset:0;z-index:50;background:#000;opacity:0;pointer-events:none;transition:opacity .2s linear}#fade.on{opacity:1;pointer-events:auto}
-#home.first{touch-action:none;cursor:pointer}#home.first #play{background:none;font-size:38px;min-width:0;padding:0;white-space:nowrap;-webkit-text-stroke:9px var(--ink)}
+#home.first{touch-action:none;cursor:pointer}#home.first #play{background:none;width:auto;font-size:min(38px,9.7vw);padding:0;white-space:nowrap;-webkit-text-stroke:9px var(--ink)}
 .hand{position:absolute;z-index:3;left:50%;top:50%;width:76px;height:65px;margin:-10px 0 0 -10px;pointer-events:none;transform-origin:10px 10px}
 .hand:before,.hand:after{content:"";position:absolute}.hand:before{z-index:1;inset:0;background:var(--hand) center/100% 100% no-repeat;transform-origin:80% 80%;animation:hand .7s infinite}
 .hand:after{left:-8px;top:-8px;width:36px;height:36px;border-radius:50%;border:4px solid #fff;opacity:0;animation:ring .7s infinite linear}
@@ -138,11 +138,10 @@ body{background:#4a2a26}
 /* the orders of one ride, on the order card */
 .batch{margin:8px 0 10px;padding:9px 12px 10px;border-radius:12px;border:2px solid var(--woodd);background:#ffdc84;color:var(--ink);text-align:center}.batch>b{display:block;font:800 18px/1.2 "Baloo 2"}.batch small{font-size:12.5px;font-weight:600}
 .batch ol{list-style:none;display:flex;justify-content:center;gap:8px;margin:7px 0 6px;padding:0}.batch li{flex:1;max-width:120px;padding:5px 4px;border-radius:10px;background:var(--cream);font-size:13px;font-weight:700;line-height:1.25}.batch li.now{box-shadow:0 0 0 2px var(--green)}.batch li.did{opacity:.6}.batch u{display:block;width:24px;height:24px;margin:0 auto 2px;border-radius:50%;background:var(--green);color:#fff;font:800 15px/24px "Baloo 2";text-decoration:none}
-.uc>i{font-size:38px;line-height:1.15}
-.uc .lvl{display:block;width:max-content;margin:0 auto 4px;padding:1px 12px 0;border-radius:11px;background:var(--ink);color:#fff;font:800 14px/20px "Baloo 2"}
+.uc .lvl{display:block;width:max-content;margin:0 auto 4px;padding:1px 12px 0;color:var(--woodd);font:800 14px/20px "Baloo 2"}
 .uc span{min-height:0;line-height:16px;white-space:nowrap}
-/* low cards, so that the rider is seen above PLAY: the picture beside its level, no description */
-.uc{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:5px}.uc>b,.uc>strong,.uc>button{grid-column:1/-1}.uc>span{display:none}.uc>i{font-size:26px;line-height:32px}.uc .lvl{margin:0;padding:1px 8px 0;font-size:13px}.uc>button{min-height:42px;margin-top:2px}
+/* low cards, so that the rider is seen above PLAY: the picture beside its name, no description */
+.uc>b{display:flex;justify-content:center;align-items:center;gap:3px;margin-inline:-6px;font-size:min(16.5px,4.1vw);white-space:nowrap}.uc>b i{font-size:min(19px,4.7vw);line-height:24px}.uc>span{display:none}.uc .lvl{margin:0 auto;padding:0;font-size:15px}.uc>button{min-height:42px;margin-top:2px}
 .uc strong{display:block;font:800 17px/22px "Baloo 2";white-space:nowrap}.uc u{text-decoration:none;color:#4d9a16}
 /* what a helper says: on the black cat's note, in the same letters, beside a portrait in the UI kit's slot. The pictures show the helper down to the legs, not only the face */
 #talk:not(.tut){gap:0;align-items:center;align-content:flex-end;flex-wrap:wrap}#talk:not(.tut).on{display:flex}/* wrap: one line only as high as the portrait, which stands out evenly above and below the note */
