@@ -37,7 +37,7 @@
   }
   function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
   // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out.
-  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 } };
+  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 } };
   let loaded = 0;
   function load() {
     loaded = 1; for (const c of Object.values(CLIPS)) fetch(`sound/${c.f}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { c.buf = d; }, () => { /* the beep stands in */ })).catch(() => { /* the beep stands in */ });
@@ -716,7 +716,7 @@
       if (b.good) { R.wear = w.wear; R.coins += 2; hint(w.ok, 2.4); beep(520, .2, 'triangle', .06, 1000); } else { R.buff[w.ill] = 14; R.cough = .6; hint(w.bad, 2.6); beep(260, .3, 'triangle', .06, 110); }
       return;
     }
-    if (b.buff) { delete R.buff[{ jam: 'speed', speed: 'jam' }[b.buff[0]]]; R.buff[b.buff[0]] = b.buff[1]; }
+    if (b.buff) { delete R.buff[{ jam: 'speed', speed: 'jam' }[b.buff[0]]]; R.buff[b.buff[0]] = b.buff[1]; if (b.buff[0] === 'speed') clip('fly', 0); }
     if (b.time > 0) gain(b.time, 30); else if (b.time) R.extra += b.time; if (b.coins) R.coins += b.coins; if (b.fuel) R.fuel = 1; if (b.shield) R.shield = Math.min(2, R.shield + 1);
     if (b.hp) mend(b.hp);
     if (b.hp > 0) wonHearts(b.hp, 1); else pop(b.up, R.x, 1, .9); beep(520, .2, 'triangle', .06, 1000);
@@ -905,7 +905,7 @@
     if (e.k === 'up') { const c = e.side * EDGE * (1 - k); R.tx = clamp(R.tx, c - .16, c + .16); }
     if (R.dist < e.s0 + D.WAY.len) return;
     const w = D.WAYS[e.k]; R.way = null; R.ents.forEach(q => { if (q.way || (q.t !== 'end' && q.t !== 'light' && q.t !== 'pad' && q.z < 6)) q.dead = 1; }); // nothing right under the wheels
-    if (w.speed) R.buff.speed = w.speed; gain(D.WAY.bonus, 30); mend(D.WAY.heart); hudAt = 0; glow('#54cf7a', .4); wonHearts(D.WAY.heart); // under the minutes
+    if (w.speed) { R.buff.speed = w.speed; clip('fly', 0); } gain(D.WAY.bonus, 30); mend(D.WAY.heart); hudAt = 0; glow('#54cf7a', .4); wonHearts(D.WAY.heart); // under the minutes
     beep(520, .2, 'triangle', .06, 1000);
   }
 
@@ -1012,7 +1012,7 @@
     if (tight && !tight.done) { // a square corner in the alley: the inside is quick, the outer wall slows down
       const out = -tight.dir * R.x, u = (R.dist - tight.s) / arc(tight), A = D.ROADS.alley;
       if (u > .3 && out > .41) { tight.done = 1; R.flow = 0; R.scrape = A.scrape[1]; R.shake = reduce ? 0 : .2; glow('#ff8f2e', .4); puff(R.x, .2, 0, 7, { s: 'line', me: 1, v: 1, dx: -Math.sign(R.x) * .8, r: .06, life: .4 }); pop(tr`Quẹt tường!`, R.x, 0, .95); beep(190, .25, 'sawtooth', .05, 80); }
-      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; twinkle(); pop(tr`Cua đẹp!`, R.x, 0, .95); beep(620, .14, 'triangle', .05, 1100); } }
+      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; clip('fly', 0); twinkle(); pop(tr`Cua đẹp!`, R.x, 0, .95); beep(620, .14, 'triangle', .05, 1100); } }
     }
     R.next = nt ? { dir: nt.dir, d: Math.max(0, dTurn) } : null;
     // at most two obstacles ahead: the next one shows up once an earlier one is behind
@@ -1112,7 +1112,7 @@
         e.z -= R.sp * dt;
         if (e.z < .3 && !e.past) { e.past = 1; if (!e.held) { R.bubbles = []; say({ get x() { return R.x; }, z: 0, h: .695 }, pick(Math.random, D.PHEW), 1.7); beep(700, .14, 'triangle', .05, 1200); } } // made the green
       }
-      else if (e.t === 'pad') { e.z -= R.sp * dt; if (e.z < .1) { e.dead = 1; const up = (R.x < 0 ? 0 : 1) === e.fast; for (const b of ['jam', 'speed', 'boost', 'half']) delete R.buff[b]; R.buff[up ? 'boost' : 'half'] = 3.4; if (up) { const l = R.ents.find(q => q.t === 'light' && q.z > 1), next = R.ev.find(q => q.t === 'light'); if (l) l.go = Math.max(l.go, 5.2); else if (next) next.go = 7; } beep(400, .4, 'sawtooth', .04, up ? 1400 : 120); } }
+      else if (e.t === 'pad') { e.z -= R.sp * dt; if (e.z < .1) { e.dead = 1; const up = (R.x < 0 ? 0 : 1) === e.fast; for (const b of ['jam', 'speed', 'boost', 'half']) delete R.buff[b]; R.buff[up ? 'boost' : 'half'] = 3.4; if (up) { const l = R.ents.find(q => q.t === 'light' && q.z > 1), next = R.ev.find(q => q.t === 'light'); if (l) l.go = Math.max(l.go, 5.2); else if (next) next.go = 7; } if (up) clip('fly', 0, 400, .4, 'sawtooth', .04, 1400); else beep(400, .4, 'sawtooth', .04, 120); } }
       else if (e.t === 'gate') { e.z -= R.sp * dt; if (e.z < .1) { e.dead = 1; board(e.g[R.x < 0 ? 0 : 1], e.wx); } }
       else if (e.t === 'pow') { e.z -= R.sp * dt; if (e.z < .1) { e.dead = 1; pickPower(e.g[R.x < 0 ? 0 : 1]); } }
       else if (e.t === 'job') {
