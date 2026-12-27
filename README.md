@@ -15,7 +15,7 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
   | 7 | Khách giấu tên, thêm ổ gà và thùng quà |
   | 8 | Mưa, và việc đầu tiên cần hai người |
   | 9 | Cạn xăng, thêm thứ rượt theo |
-  | 10 | Bản đồ ngã rẽ và boss Xe Lu |
+  | 10 | Bản đồ ngã rẽ (mèo đen giải thích ba con đường ở ngã rẽ đầu tiên) và boss Xe Lu |
   | 11 tới 20 | Trộn bảng tim và người giúp, thêm bốn người mới và chuyện ngoài phố. Mini boss level 15, boss Bà Nga level 20 |
 
 - Nhịp level 11 trở đi theo LastZ (`beats` trong `LEVELS`, xếp bằng `lay()`): thứ để gom hoặc việc phải giải, một đợt vật cản, rồi đợt sau đông hơn. Sau boss là một level dễ thở. Ngoài việc, bảng tim, thùng, đèn, còn có `wave` (một đoạn chỉ toàn vật cản), `hunt` (thứ rượt theo từ phía sau), `row` (hàng robot chừa một khe), `combo` (việc cần hai người) và `way` (việc có đường tránh). Đường dài thì bình xăng cũng to theo.

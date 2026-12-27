@@ -469,6 +469,14 @@
     else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; save.met.end = 1; persist(); // the description comes with the note; then the cat's guess, and the ride goes on
       say3([G.wrong, { aim: me, clock: 1 }], [G.find, { aim: () => { ent(e); me(); }, card: wanted(R.o) }], [G.spot[e.ids.indexOf(R.o.cust)], { aim: () => { ent({ ...e, only: 1, ids: e.ids.map(id => id === R.o.cust && id) }); me(); } }]); }
   }
+  function crossing() { // the first junction of the map level: steer to choose, then the three roads one by one, then the hand leads to the easy one
+    const e = R.ents.find(q => q.t === 'junc' && !q.past && q.z < 17); if (!e || R.choice || calling()) return; save.met.junc = 1; persist();
+    const G = D.GUIDE, at = t => e.roads.findIndex(q => q.type === t), one = t => ({ aim: lit({ ...e, only: at(t) }) }), easy = at('chill'), d = easy ? 1 : -1;
+    talk(['guide', G.junc, 0, { aim: lit(e) }], ['guide', G.short, 0, one('short')], ['guide', G.chill, 0, one('chill')], ['guide', G.alley, 0, one('alley')], ['guide', G.easy, 0, { way: () => d, ok: () => laneOf() === easy }]);
+  }
+  function parting() { // the first parting inside the purple alley: the signs show what waits on either side
+    const e = R.ents.find(q => q.t === 'tee' && !q.past && q.z < 13); if (!e || R.choice || calling()) return; save.met.tee = 1; persist(); talk(['guide', D.GUIDE.tee, 0, { aim: lit(e) }]);
+  }
   function passing() { // the first time a vehicle comes up from behind, the cat explains it once
     const e = R.ents.find(q => q.t === 'over' && !q.dead && q.z > -1.7); if (!e || R.choice || calling()) return; save.met.over = 1; persist();
     talk(['guide', D.GUIDE.over, 0, { aim: lit(e) }]);
@@ -858,6 +866,8 @@
     if (R.gift) { gift(); if (R.state !== 'ride') return; }
     if (R.fork) { forks(); if (R.state !== 'ride') return; }
     if (!save.met.light && R.o.n === 3 && !R.lesson) { lights(); if (R.state !== 'ride') return; }
+    if (R.o.n === 10 && !save.met.junc) { crossing(); if (R.state !== 'ride') return; }
+    if (R.o.n === 10 && !save.met.tee) { parting(); if (R.state !== 'ride') return; }
     if (!save.met.over && R.o.n <= 10 && !R.lesson) { passing(); if (R.state !== 'ride') return; }
     const lamp = R.ents.find(e => e.t === 'light' && e.z > 1);
     if (lamp && lamp.z < 44) {
@@ -910,6 +920,7 @@
       if (e.t === 'over' || e.t === 'wx') { if (e.s > R.dist) return true; if (e.t === 'over' && (R.way || jobs().length || ahead() > 1 || R.ents.some(q => q.t === 'hunt'))) return e.s > R.dist - 12; spawn(e); return false; }
       const own = e.t === 'horde' ? D.KINDS.bot.v : e.t === 'e' ? D.KINDS[e.k].v : 0, z = (e.s - R.dist) * (1 - own / KV);
       if ((e.t === 'job' || e.t === 'pump') && z > (e.thin ? D.ROADS.alley.see : D.JOB.see)) return true;
+      if (e.t === 'boss' && R.turns.some(q => q.s < R.dist + 26 && q.s + arc(q) > R.dist - 3)) return true; // the ride stays where it is during the fight: only ever on a straight street
       if (held || z > FAR || (solid[e.t] && z > (e.t === 'wall' ? 24 : 14) && ahead() > 1)) return true;
       spawn(e, z); return false;
     });
@@ -1362,15 +1373,16 @@
     }
     ctx.globalAlpha = 1;
   }
-  function junction(e) { // one board over each lane: only the direction. Which road that is, is for the map to tell
-    if (e.past) return; const now = laneOf();
+  function junction(e) { // one board over each lane, in the colour the road has on the map and on the buttons below; the lane the rider is in has a yellow frame. only: just this one, with its name, for the lesson
+    if (e.past) return; const now = e.only == null ? laneOf() : e.only;
     [[-1, -.35], [-.32, .32], [.35, 1]].forEach(([x0, x1], i) => {
-      const q = e.roads[i], shut = q.type === 'alley' && !e.open, on = i === now, a = P(x0, .98, e.z), b = P(x1, 1.5, e.z), w = b[0] - a[0], h = a[1] - b[1];
+      if (e.only != null && i !== e.only) return; const q = e.roads[i], shut = q.type === 'alley' && !e.open, on = i === now, a = P(x0, .98, e.z), b = P(x1, 1.5, e.z), w = b[0] - a[0], h = a[1] - b[1];
       if (on) strip(x0, x1, Math.max(.6, e.z - 7), e.z, 'rgba(255,207,51,.4)');
       if (shut) for (let j = 0; j < 5; j++) { const d = (x1 - x0) / 5, l = P(x0 + j * d, .24, e.z), t = P(x0 + (j + 1) * d, .36, e.z); ctx.fillStyle = j % 2 ? '#fff' : '#e8352c'; ctx.fillRect(l[0], t[1], t[0] - l[0] + 1, l[1] - t[1]); }
-      ctx.fillStyle = shut ? '#6b4a9a' : on ? '#12924f' : '#1c78d0'; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, 4 * a[2]); ctx.beginPath(); ctx.roundRect(a[0], b[1], w, h, h * .15); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = D.ROADS[q.type].c; ctx.strokeStyle = on ? '#ffd23c' : '#fff'; ctx.lineWidth = Math.max(1.5, (on ? 8 : 4) * a[2]); ctx.beginPath(); ctx.roundRect(a[0], b[1], w, h, h * .15); ctx.fill(); ctx.stroke();
       const cx = a[0] + w / 2, cy = b[1] + h / 2, r = h * .3; ctx.save(); ctx.translate(cx, cy); ctx.rotate((i - 1) * Math.PI / 2); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * .9, r * .05); ctx.lineTo(r * .35, r * .05); ctx.lineTo(r * .35, r); ctx.lineTo(-r * .35, r); ctx.lineTo(-r * .35, r * .05); ctx.lineTo(-r * .9, r * .05); ctx.closePath(); ctx.fill(); ctx.restore();
-      if (shut && !e.id) { const z = clamp(40 * a[2], 15, 21), p = P((x0 + x1) / 2, .5, e.z), t = (on ? '▶ ' : '') + wording(D.LOCKS[e.lock], R.o, e.lock); ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const m = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], m, cw - m), p[1], z, on ? '#ffe08a' : '#fff')); }
+      if (e.only != null) { const z = 22; ctx.font = `800 ${z}px "Baloo 2",sans-serif`; tops.push(() => plate(D.ROADS[q.type].n, cx, a[1] + z * 1.3, z)); }
+      else if (shut && !e.id) { const z = clamp(40 * a[2], 15, 21), p = P((x0 + x1) / 2, .5, e.z), t = (on ? '▶ ' : '') + wording(D.LOCKS[e.lock], R.o, e.lock); ctx.font = `800 ${z}px "Baloo 2",sans-serif`; const m = wide(t, z) / 2 + 10; tops.push(() => label(t, clamp(p[0], m, cw - m), p[1], z, on ? '#ffe08a' : '#fff')); }
     });
   }
   function pump(e) { // the petrol station at the edge of the road
