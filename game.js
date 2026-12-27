@@ -71,11 +71,13 @@
   document.addEventListener('visibilitychange', () => { if (ac) { document.hidden ? ac.suspend() : ac.resume(); music(); } });
 
   // ---------- screens ----------
+  const GOAL = '#e8352c'; // the destination is red everywhere: the pin on the map, on the horizon and at the end of the bar, the line where the customers wait
+  $('prog').querySelector('u').style.backgroundImage = `url("${A.url(A.src.face)}")`; document.documentElement.style.setProperty('--gas', `url("${A.url(A.src.gas)}")`);
   const show = id => document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id || (id === 'home' && s.id === 'ride'))); // home sits on top of the live street
   // Outlined icons used across the game. Text may contain these emoji; they are swapped for the drawings on the page and on the canvas.
-  const ICONS = { '❤️': { d: 'M0 13C-22 -2 -13 -17 0 -7C13 -17 22 -2 0 13Z', c: '#ff4d4d', n: 'tim' }, '🛡️': { d: 'M0 -14C4 -10 9 -9 13 -9C13 3 9 10 0 14C-9 10 -13 3 -13 -9C-9 -9 -4 -10 0 -14Z', c: '#4aa8ff', n: 'khiên' }, '💵': { d: 'M-13 0A13 13 0 1 0 13 0A13 13 0 1 0 -13 0Z', c: '#ffc93c', n: 'tiền' } }, ICON = /(❤️|🛡️|💵)/, PICS = { '❤️': 'heart', '💵': 'coin' };
+  const ICONS = { '❤️': { d: 'M0 13C-22 -2 -13 -17 0 -7C13 -17 22 -2 0 13Z', c: '#ff4d4d', n: 'tim' }, '🛡️': { d: 'M0 -14C4 -10 9 -9 13 -9C13 3 9 10 0 14C-9 10 -13 3 -13 -9C-9 -9 -4 -10 0 -14Z', c: '#4aa8ff', n: 'khiên' }, '💵': { d: 'M-13 0A13 13 0 1 0 13 0A13 13 0 1 0 -13 0Z', c: '#ffc93c', n: 'tiền' }, '⛽': { d: 'M-9 13L-9 -13L6 -13L6 13Z', c: '#ef5f55', n: 'xăng' } }, ICON = /(❤️|🛡️|💵|⛽)/, PICS = { '❤️': 'heart', '💵': 'coin', '⛽': 'gas' };
   const clue = t => t.replace(/\*(.+?)\*/g, '<u class="key">$1</u>'); // *word* in a label: a clue to who can help
-  const icons = html => html.replace(/❤️|🛡️|💵/g, k => PICS[k] ? `<em class="ico ${k === '💵' ? 'coin' : 'hrt'}" role="img" aria-label="${tr(ICONS[k].n)}"></em>` : `<svg class="ico" viewBox="-18 -18 36 36" role="img" aria-label="${tr(ICONS[k].n)}"><path d="${ICONS[k].d}" fill="${ICONS[k].c}" stroke="#20242e" stroke-width="6" paint-order="stroke" stroke-linejoin="round"/></svg>`);
+  const icons = html => html.replace(/❤️|🛡️|💵|⛽/g, k => PICS[k] ? `<em class="ico ${{ '💵': 'coin', '⛽': 'gas' }[k] || 'hrt'}" role="img" aria-label="${tr(ICONS[k].n)}"></em>` : `<svg class="ico" viewBox="-18 -18 36 36" role="img" aria-label="${tr(ICONS[k].n)}"><path d="${ICONS[k].d}" fill="${ICONS[k].c}" stroke="#20242e" stroke-width="6" paint-order="stroke" stroke-linejoin="round"/></svg>`);
   function sheet(html) { $('box').innerHTML = icons(html); $('sheet').classList.add('on'); $('box').scrollTop = 0; }
   const hideSheet = () => $('sheet').classList.remove('on');
 
@@ -323,7 +325,7 @@
     const dot = (p, col, rad) => { g.fillStyle = col; g.strokeStyle = '#20242e'; g.lineWidth = 2.5 * k; g.beginPath(); g.arc(X(p), Y(p), rad * k, 0, TAU); g.fill(); g.stroke(); };
     dot(o.route.P[0], '#f4661b', 7);
     const e = o.route.P[o.route.P.length - 1], ex = clamp(X(e), 16 * k, W - 16 * k), ey = clamp(Y(e), 26 * k, H - 8 * k);
-    g.fillStyle = '#12924f'; g.strokeStyle = '#20242e'; g.lineWidth = 2.5 * k; g.beginPath(); g.moveTo(ex, ey); g.quadraticCurveTo(ex - 16 * k, ey - 16 * k, ex - 9 * k, ey - 22 * k); g.quadraticCurveTo(ex, ey - 30 * k, ex + 9 * k, ey - 22 * k); g.quadraticCurveTo(ex + 16 * k, ey - 16 * k, ex, ey); g.fill(); g.stroke();
+    g.fillStyle = GOAL; g.strokeStyle = '#20242e'; g.lineWidth = 2.5 * k; g.beginPath(); g.moveTo(ex, ey); g.quadraticCurveTo(ex - 16 * k, ey - 16 * k, ex - 9 * k, ey - 22 * k); g.quadraticCurveTo(ex, ey - 30 * k, ex + 9 * k, ey - 22 * k); g.quadraticCurveTo(ex + 16 * k, ey - 16 * k, ex, ey); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey - 16 * k, 4 * k, 0, TAU); g.fill();
     if (t > 0 || zoom > 1) { g.save(); g.translate(X([me.x]), oy + me.y * S); g.rotate(me.a + Math.PI / 2); g.scale(k, k); g.fillStyle = '#2f7fe0'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -14); g.lineTo(10, 11); g.lineTo(0, 5); g.lineTo(-10, 11); g.closePath(); g.stroke(); g.fill(); g.restore(); }
   }
@@ -433,7 +435,7 @@
     R = { o: { ...o }, ...p, top: swift(o.n) * (1 + swifter()), easy: 1, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + vigor(), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
-  function idle() { queue = []; $('ways').classList.remove('on'); $('time').classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
+  function idle() { queue = []; $('ways').classList.remove('on'); $('time').classList.remove('look'); $('fuel').parentNode.classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(sel), { ev: [], pz: null }); R.state = 'home'; } // the bike cruising behind the home screen
   function startRide(o) {
     if (o.hidden) { const who = [o, ...o.more].map(q => q.cust); save.seen = [...who, ...save.seen.filter(q => !who.includes(q))].slice(0, 3); persist(); }
     queue = []; const pt = o.leg ? point(o.n) : null; if (pt) o = { ...o, life: Math.max(3, Math.round(pt.pow * D.DROP.keep)) };
@@ -448,7 +450,7 @@
   let queue = [], asked = 0;
   function talk(...lines) { queue.push(...lines); if (R.state === 'ride') { R.state = 'talk'; hush(); chat(); } }
   function chat() {
-    const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('time').classList.toggle('look', !!(q && q[3] && q[3].clock));
+    const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('time').classList.toggle('look', !!(q && q[3] && q[3].clock)); $('fuel').parentNode.classList.toggle('look', !!(q && q[3] && q[3].fuel));
     if (!q) { if (R && R.state === 'talk') R.state = 'ride'; return; }
     const [who, text, want, L] = q; if (L && L.ok && L.ok(L)) { queue.shift(); return chat(); } asked = performance.now(); box.classList.toggle('tut', !!L); box.classList.toggle('point', !!want || !!(L && L.ok)); team();
     if (L) { // a command stands on the street in capitals, with the hand; anything to explain is said by the black cat beside the note
@@ -470,6 +472,9 @@
       say3([G.board, { aim: () => { ent(e); me(); } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
     else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; save.met.end = 1; persist(); // the description comes with the note; then the cat's guess, and the ride goes on
       say3([G.wrong, { aim: me, clock: 1 }], [G.find, { aim: () => { ent(e); me(); }, card: wanted(R.o) }], [G.spot[e.ids.indexOf(R.o.cust)], { aim: () => { ent({ ...e, only: 1, ids: e.ids.map(id => id === R.o.cust && id) }); me(); } }]); }
+  }
+  function thirsty() { // level 9, shortly before its pump comes into sight: what the gauge means
+    const p = R.ev.find(v => v.t === 'pump'); if (!p || p.s - R.dist > 72 || R.choice || calling() || jobs().length || R.inv > 0) return; save.met.fuel = 1; persist(); const L = { fuel: 1, aim: lit() }; talk(['guide', D.GUIDE.thirst, 0, L], ['guide', D.GUIDE.pump, 0, L]);
   }
   function crossing() { // the first junction of the map level: steer to choose, then the three roads one by one, then the hand leads to the easy one
     const e = R.ents.find(q => q.t === 'junc' && !q.past && q.z < 17); if (!e || R.choice || calling()) return; save.met.junc = 1; persist();
@@ -549,7 +554,7 @@
   }
   const quick = () => R.sp > R.top * 1.2 && !R.stuck;
   // What flies off each thing on the road: [shape, colours]; and what each helper works with
-  const BITS = { haggle: ['leaf', ['#54cf7a', '#ffcf33']], pyramid: ['chip', ['#ffcf33', '#b57bee']], tourist: ['chip', ['#fff', '#54cf7a']], armgate: ['nut', ['#aeb8c6', '#e8352c']], robodog: ['nut', ['#aeb8c6', '#58e6ff']], atm: ['chip', ['#54cf7a', '#fff']], buffCart: ['nut', ['#aeb8c6', '#a8703d']], ambulance: ['nut', ['#aeb8c6', '#e8352c']], pigs: ['leaf', ['#ff9db8', '#54cf7a']], monkey: ['leaf', ['#ffcf33', '#54cf7a']], catCar: ['feather', ['#fff', '#ffb05a']], safe: ['chip', ['#aeb8c6', '#ffcf33']], fridge: ['chip', ['#dff1fb', '#aeb8c6']], wardrobe: ['chip', ['#a8703d', '#e9c38c']], racers: ['nut', ['#aeb8c6', '#7a3ff2']], fakeFaint: ['chip', ['#ffcf33', '#fff']], chess: ['chip', ['#e8352c', '#e9c38c']], land: ['chip', ['#d9a566', '#54cf7a']], trash: ['drop', ['#ff8f2e', '#ffcf33']], candles: ['drop', ['#ffcf33', '#ff8fb3']], scrape: ['drop', ['#a8dcff', '#fff']], boxer: ['drop', ['#a8dcff', '#ffcf33']], nephew: ['chip', ['#20242e', '#ffcf33']], rumour: ['note', ['#ff5a8a', '#b57bee']], swoon: ['drop', ['#a8dcff', '#ff8fb3']], evict: ['chip', ['#a8703d', '#5b7fd1']], bill: ['chip', ['#fff', '#54cf7a']], jealous: ['chip', ['#ff4d6d', '#fff']], clash: ['chip', ['#4aa8ff', '#ffcf33']], thief: ['bone', ['#fff', '#f4ead2']], wedding: ['chip', PARTY], bride: ['leaf', ['#ff8fb3', '#e8352c']], karaoke: ['note', ['#ff4d6d', '#ffcf33']], bbq: ['drop', ['#ff8f2e', '#ffcf33']], wire: ['drop', ['#ffcf33', '#fff1b8']], bees: ['drop', ['#ffcf33', '#fff']], drunk: ['drop', ['#ffcf33', '#fff1b8']], faint: ['drop', ['#a8dcff', '#fff']], dev: ['nut', ['#58e6ff', '#aeb8c6']], bot: ['nut', ['#aeb8c6', '#4aa8ff']], chicken: ['feather', ['#fff', '#ffcf33']], cat: ['feather', ['#fff', '#f3cfba']], dog: ['bone', ['#fff', '#f4ead2']], stools: ['chip', ['#e8352c', '#4a7fd0']], uncle: ['drop', ['#ffcf33', '#fff1b8']], aunties: ['note', ['#ff5a8a', '#b57bee']], ninja: ['leaf', ['#ff8fb5', '#54cf7a']], balloon: ['chip', PARTY], cart: ['crumb', ['#e0a04a', '#f3c97a']], tin: ['chip', ['#aeb8c6', '#dfe6ee']], barrier: ['chip', ['#ff8f2e', '#fff']], buffalo: ['leaf', ['#54cf7a', '#9bd45a']], quarrel: ['chip', ['#ffcf33', '#ff8f2e']], vending: ['nut', ['#aeb8c6', '#54cf7a']], kittens: ['feather', ['#fff', '#ffb05a']], boxes: ['chip', ['#d9a566', '#f0cf96']], pipe: ['drop', ['#8fd3ff', '#4aa8ff']], papers: ['chip', ['#fff', '#4a7fd0', '#ffcf33']], client: ['note', ['#ff5a4a', '#ffcf33']], laptop: ['chip', ['#58e6ff', '#54cf7a']], cow: ['feather', ['#fff', '#b9bcc4']], goose: ['feather', ['#fff', '#e4ebf3']], candy: ['note', ['#ff5a8a', '#ffcf33']], deadCar: ['nut', ['#aeb8c6', '#e2574c']], deadBus: ['nut', ['#aeb8c6', '#ffd84a']], badBot: ['nut', ['#aeb8c6', '#ffcf33']], rock: ['chip', ['#8f98a8', '#b7bfcc']], tree: ['leaf', ['#54b04a', '#a8703d']], signGap: ['chip', ['#c98a4b', '#e0b070']], signFlood: ['drop', ['#4aa8ff', '#a8dcff']] };
+  const BITS = { mcat: ['feather', ['#ffa877', '#fff']], kitty: ['feather', ['#ffa877', '#fff']], chick: ['feather', ['#fff', '#ffcf33']], calf: ['feather', ['#fff', '#b9bcc4']], haggle: ['leaf', ['#54cf7a', '#ffcf33']], pyramid: ['chip', ['#ffcf33', '#b57bee']], tourist: ['chip', ['#fff', '#54cf7a']], armgate: ['nut', ['#aeb8c6', '#e8352c']], robodog: ['nut', ['#aeb8c6', '#58e6ff']], atm: ['chip', ['#54cf7a', '#fff']], buffCart: ['nut', ['#aeb8c6', '#a8703d']], ambulance: ['nut', ['#aeb8c6', '#e8352c']], pigs: ['leaf', ['#ff9db8', '#54cf7a']], monkey: ['leaf', ['#ffcf33', '#54cf7a']], catCar: ['feather', ['#fff', '#ffb05a']], safe: ['chip', ['#aeb8c6', '#ffcf33']], fridge: ['chip', ['#dff1fb', '#aeb8c6']], wardrobe: ['chip', ['#a8703d', '#e9c38c']], racers: ['nut', ['#aeb8c6', '#7a3ff2']], fakeFaint: ['chip', ['#ffcf33', '#fff']], chess: ['chip', ['#e8352c', '#e9c38c']], land: ['chip', ['#d9a566', '#54cf7a']], trash: ['drop', ['#ff8f2e', '#ffcf33']], candles: ['drop', ['#ffcf33', '#ff8fb3']], scrape: ['drop', ['#a8dcff', '#fff']], boxer: ['drop', ['#a8dcff', '#ffcf33']], nephew: ['chip', ['#20242e', '#ffcf33']], rumour: ['note', ['#ff5a8a', '#b57bee']], swoon: ['drop', ['#a8dcff', '#ff8fb3']], evict: ['chip', ['#a8703d', '#5b7fd1']], bill: ['chip', ['#fff', '#54cf7a']], jealous: ['chip', ['#ff4d6d', '#fff']], clash: ['chip', ['#4aa8ff', '#ffcf33']], thief: ['bone', ['#fff', '#f4ead2']], wedding: ['chip', PARTY], bride: ['leaf', ['#ff8fb3', '#e8352c']], karaoke: ['note', ['#ff4d6d', '#ffcf33']], bbq: ['drop', ['#ff8f2e', '#ffcf33']], wire: ['drop', ['#ffcf33', '#fff1b8']], bees: ['drop', ['#ffcf33', '#fff']], drunk: ['drop', ['#ffcf33', '#fff1b8']], faint: ['drop', ['#a8dcff', '#fff']], dev: ['nut', ['#58e6ff', '#aeb8c6']], bot: ['nut', ['#aeb8c6', '#4aa8ff']], chicken: ['feather', ['#fff', '#ffcf33']], cat: ['feather', ['#fff', '#f3cfba']], dog: ['bone', ['#fff', '#f4ead2']], stools: ['chip', ['#e8352c', '#4a7fd0']], walker: ['note', ['#ff8fb3', '#7cc7f0']], aunties: ['note', ['#ff5a8a', '#b57bee']], ninja: ['leaf', ['#ff8fb5', '#54cf7a']], balloon: ['chip', PARTY], cart: ['crumb', ['#e0a04a', '#f3c97a']], tin: ['chip', ['#aeb8c6', '#dfe6ee']], barrier: ['chip', ['#ff8f2e', '#fff']], buffalo: ['leaf', ['#54cf7a', '#9bd45a']], quarrel: ['chip', ['#ffcf33', '#ff8f2e']], vending: ['nut', ['#aeb8c6', '#54cf7a']], kittens: ['feather', ['#fff', '#ffb05a']], boxes: ['chip', ['#d9a566', '#f0cf96']], pipe: ['drop', ['#8fd3ff', '#4aa8ff']], papers: ['chip', ['#fff', '#4a7fd0', '#ffcf33']], client: ['note', ['#ff5a4a', '#ffcf33']], laptop: ['chip', ['#58e6ff', '#54cf7a']], cow: ['feather', ['#fff', '#b9bcc4']], goose: ['feather', ['#fff', '#e4ebf3']], candy: ['note', ['#ff5a8a', '#ffcf33']], deadCar: ['nut', ['#aeb8c6', '#e2574c']], deadBus: ['nut', ['#aeb8c6', '#ffd84a']], badBot: ['nut', ['#aeb8c6', '#ffcf33']], rock: ['chip', ['#8f98a8', '#b7bfcc']], tree: ['leaf', ['#54b04a', '#a8703d']], signGap: ['chip', ['#c98a4b', '#e0b070']], signFlood: ['drop', ['#4aa8ff', '#a8dcff']] };
   const CREWFX = { me: ['star', ['#58e6ff', '#ffcf33']], curl: ['note', ['#ff5a8a', '#ffcf33']], tank: ['nut', ['#aeb8c6', '#ffcf33']], non: ['leaf', ['#54cf7a', '#9bd45a']], gym: ['drop', ['#a8dcff', '#fff']], police: ['chip', ['#ffcf33', '#e8352c']], chief: ['note', ['#ff8c42', '#fff']], fire: ['drop', ['#7cc8ff', '#d8f1ff']], nurse: ['leaf', ['#ff8fb3', '#fff']] };
   const bits = (b, x, y, z, n, o) => { if (b) puff(x, y, z, n, { s: b[0], c: b[1], r: .075, v: .9, up: 1.5, g: 2.6, life: .95, ...o }); };
   const bam = (x, y, z, r, c, me) => { if (!reduce) R.px.push({ s: 'bam', me, x, y, z, vx: 0, vy: 0, g: 0, a: 0, life: .34, r, c, rot: Math.random() * .6 - .3, spin: 0 }); };
@@ -646,7 +651,7 @@
   }
   function defeat(e, k) { // things go flying, people and animals just hop aside
     e.dead = 1; puff(e.x, .12, e.z, 5, { s: 'dust', c: ['#efe9dc', '#fff'], v: .7, up: .5, g: .4, life: .5, r: .09 }); bits(BITS[e.k], e.x, .25, e.z, 6); if (k.coin) bam(e.x, .28, e.z, .34, '#fff'); R.coins += k.coin * .25; beep(420 + Math.random() * 160, .07, 'square', .025, 760);
-    R.fx.push({ img: e.k, x: e.x, z: e.z, fly: e.x < R.x ? -1 : 1, soft: k.alive, a: 0, y: 0, dw: k.dw });
+    R.fx.push({ img: k.img || e.k, x: e.x, z: e.z, fly: e.x < R.x ? -1 : 1, soft: k.alive, a: 0, y: 0, dw: k.dw });
     if (Math.random() < .25) R.fx.push({ t: pick(Math.random, k.bye), x: e.x, z: e.z, y: k.dw + .45, c: '#fff', a: 0 });
   }
 
@@ -820,7 +825,7 @@
     if (v.t === 'e') { const k = D.KINDS[v.k], W = thin(R.dist + z); if (k.w > .27 && !v.mid && !beside(v.x / W)) v.x = (v.x < 0 ? -.3 : .3) * W; /* wide ones never in the middle, a touch can end the ride */ const walk = beside(v.x / W) ? Math.min(k.walk || 0, .08) : k.walk || 0, x = hug(v.x, k.dw, W, walk); R.ents.push({ t: 'e', k: v.k, x, z, req: v.req, ph: R.r() * 6, x0: x, walk }); }
     else if (v.t === 'horde') { // one little robot, or two: by turns one at each edge with the middle free, and side by side with the other side free. Never closer than a robot is wide, or one covers the other's hearts
       const W = thin(R.dist + z), two = v.n > 1 && W > .9, side = v.x < 0 ? -1 : 1; if (two) R.duo = !R.duo;
-      const xs = !two ? [v.x * W] : R.duo ? [-.78, .78] : [side * .78, side * .28]; xs.forEach((x, i) => R.ents.push({ t: 'e', k: 'bot', x, z, req: 1, ph: R.r() * 6, x0: 0 })); }
+      const xs = !two ? [v.x * W] : R.duo ? [-.78, .78] : [side * .78, side * .28]; const all = D.LITTLE, k = all[R.herd = R.herd == null ? R.o.n === 4 ? 0 : Math.floor(R.r() * all.length) : (R.herd + 1) % all.length]; xs.forEach((x, i) => R.ents.push({ t: 'e', k, x, z, req: 1, ph: R.r() * 6, x0: 0 })); }
     else if (v.t === 'hole') R.ents.push({ t: 'hole', req: D.HOLE, x: hug(v.x, .84, thin(R.dist + z)), z });
     else if (v.t === 'wx') { const w = D.WEATHER[R.o.wx]; R.sky = R.o.wx; R.flash = 1; hint(w.say, 3.2); beep(140, .5, 'sawtooth', .04, 80); }
     else if (v.t === 'pow') { R.ents.push({ t: 'pow', z, g: v.g, x: 0 }); }
@@ -868,6 +873,7 @@
     if (R.gift) { gift(); if (R.state !== 'ride') return; }
     if (R.fork) { forks(); if (R.state !== 'ride') return; }
     if (!save.met.light && R.o.n === 3 && !R.lesson) { lights(); if (R.state !== 'ride') return; }
+    if (R.o.n === 9 && !save.met.fuel) { thirsty(); if (R.state !== 'ride') return; }
     if (R.o.n === 10 && !save.met.junc) { crossing(); if (R.state !== 'ride') return; }
     if (R.o.n === 10 && !save.met.tee) { parting(); if (R.state !== 'ride') return; }
     if (!save.met.over && R.o.n <= 10 && !R.lesson) { passing(); if (R.state !== 'ride') return; }
@@ -941,7 +947,7 @@
   const gone = () => R.dist - R.base, togo = () => R.base + R.o.len - R.dist; // how far on the way to this customer, and what is left of it
   // Several orders on one ride: the right customer has theirs, and the same street goes on to the next one with new jobs, new clues and a new deadline.
   function handOver() {
-    const o = R.o, e = R.end, i = e.ids.indexOf(o.cust), next = R.legs[++R.leg], G = D.DROP, who = { x: (i - 1) * .66, get z() { return e.z + .5; }, h: .75 };
+    const o = R.o, e = R.end, i = e.ids.indexOf(o.cust), next = R.legs[++R.leg], G = D.DROP, who = { x: (i - 1) * .66, get z() { return e.z + .5; }, h: .92 };
     mend(G.hp); R.stay = G.stay; R.bubbles = [{ e: who, t: pick(Math.random, D.TALK[o.cust].ok)[0], d: G.stay }]; hush(); glow('#54cf7a', .6); pop(`+${G.hp} ❤️`, R.x, 0, '#b8ffcb', .95); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 12, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); beep(523, .2, 'triangle', .07, 1046);
     R.served = e; R.end = null; R.base = e.s; Object.assign(R, { asked: 0, wrong: 0, warned: 0, wall: null, road: null, maze: null, used: {}, did: [], tips: [], path: [] }); // everyone is rested again
     R.o = { ...next, life: Math.max(3, Math.round(R.pow * G.keep)) }; const p = plan(R.o), turns = R.o.map ? [] : corners(R.o, p.ev), on = q => ({ ...q, s: q.s + R.base }); // the road is planned for the hearts the rider has by now
@@ -951,7 +957,7 @@
     save.point = { v: ROADS_V, n: o.n, done: R.legs.slice(0, R.leg).map(q => ({ cust: q.cust, jobs: q.jobs })), pow: R.pow, own: vigor(), shield: R.shield, extra: R.extra, has: { clk, fuel, coins, hits, wrongs, won, right, wear, sky } }; persist();
   }
   function rideOn() { // the three step aside
-    const e = R.served; R.stay = 0; e.dead = 1; e.ids.forEach((id, i) => { if (id) R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: e.z + .5, fly: i ? 1.2 : -1.2, soft: 1, a: 0, y: 0, dw: .46 * girth(id) }); });
+    const e = R.served; R.stay = 0; e.dead = 1; e.ids.forEach((id, i) => { if (id) R.fx.push({ img: 'c_' + id, x: (i - 1) * .66, z: e.z + .5, fly: i ? 1.2 : -1.2, soft: 1, a: 0, y: 0, dw: .56 * girth(id) }); });
     const n = R.legs.length - R.leg; hint(`<b class="ask">${tr`Còn ${n} đơn, chạy tiếp!`}</b>`, 2.2); clip('engine', 0, 180, .3, 'sawtooth', .03, 420);
   }
 
@@ -1069,7 +1075,7 @@
   function hud() {
     if (R.t < hudAt) return; hudAt = R.t + .1;
     const o = R.o, left = o.time + R.extra - R.clk, t = $('time');
-    t.classList.toggle('hold', !!R.hold); t.innerHTML = `<span><small>${tr`Bây giờ`}</small>${clock(o, R.clk)}</span><span><small>${tr`Giao trước`}</small>${clock(o, o.time + R.extra)}</span>`; t.classList.toggle('hot', left < 10);
+    t.classList.toggle('hold', !!R.hold); t.innerHTML = `<span><small>${tr`Bây giờ`}</small>${clock(o, R.clk)}</span><span><small>${tr`Giao trước`}</small>${clock(o, o.time + R.extra)}</span>`; t.classList.toggle('hot', left < D.HURRY && !o.safe);
     $('turn').textContent = R.boss ? D.BOSSES[R.o.boss].n : R.junc < 70 ? tr`Ngã ba · ${meters(Math.max(0, R.junc))} m` : R.road && R.road.type === 'alley' && (R.wind || !R.next || R.next.d > 20) ? (R.wind ? arrow(R.wind) : '') : R.next ? arrow(R.next.dir) + (R.next.d < 8 ? '' : ` ${meters(R.next.d)} m`) : ''; // empty on a straight road: the pin on the horizon has the distance
     $('title').textContent = 'LEVEL ' + o.n + (R.legs[1] ? ` · ${R.leg + 1}/${R.legs.length}` : ''); // which order of how many
     $('hpbox').innerHTML = R.shield ? icons(`<b>🛡️ ${R.shield}</b>`) : ''; cv.setAttribute('aria-label', tr`Đường phố. Còn ${R.pow} tim`);
@@ -1133,7 +1139,7 @@
     drawMap($('big'), o, Math.max(.001, gone() / o.len));
     $('go').onclick = () => { hideSheet(); R.state = 'ride'; }; $('quit').onclick = () => cut(home0);
   }
-  $('mini').onclick = openPhone;
+  $('mini').onclick = openPhone; $('pause').onclick = () => settings(1);
   document.addEventListener('visibilitychange', () => { if (document.hidden) openPhone(); });
 
   // ---------- results ----------
@@ -1151,7 +1157,7 @@
     }
     const o = R.o, right = R.got === o.cust, first = o.n >= save.level, rows = [], face = `<img class="cust" alt="" src="${A.url(A.src['c_' + R.got])}">`;
     const title = !right ? tr`Giao nhầm người!` : tr`Giao đúng hẹn!`, talk = pick(Math.random, D.TALK[R.got][right ? 'ok' : 'wrong']);
-    const chat = [[{ x: (R.end.ids.indexOf(R.got) - 1) * .66, z: R.end.z + .5, h: .75 }, talk[0]], [{ x: R.x, z: 0, h: .695 }, talk[1]]], slips = R.hits + R.wrongs, stars = !right ? 0 : slips ? slips < 3 ? 2 : 1 : 3;
+    const chat = [[{ x: (R.end.ids.indexOf(R.got) - 1) * .66, z: R.end.z + .5, h: .92 }, talk[0]], [{ x: R.x, z: 0, h: .695 }, talk[1]]], slips = R.hits + R.wrongs, stars = !right ? 0 : slips ? slips < 3 ? 2 : 1 : 3;
     if (right) {
       const pay = first ? o.pay : Math.round(o.pay / 2); rows.push([first ? R.legs[1] ? tr`Phí ship (${R.legs.length} đơn)` : tr`Phí ship` : tr`Phí ship (chạy lại)`, pay]);
       if (Math.round(R.coins)) rows.push([R.coins > 0 ? tr`Nhặt dọc đường` : tr`Tiêu dọc đường`, Math.round(R.coins)]);
@@ -1177,15 +1183,16 @@
     $('ok').onclick = hideSheet;
   }
   const KNOBS = { music: 'Nhạc nền', sound: 'Âm thanh' };
-  function settings() {
-    sheet(`<div class="bh"><span>${tr`Cài đặt`}</span></div><div class="in setts">${Object.keys(KNOBS).map(k => `<label><b>${tr(KNOBS[k])}</b><input type="range" min="0" max="100" step="5" data-knob="${k}"></label>`).join('')}
-      <div class="lang"><b>${tr`Ngôn ngữ`}</b><span role="group" aria-label="${tr`Ngôn ngữ`}"><button data-lang="en" lang="en" aria-label="English">ENG</button><button data-lang="vi" lang="vi" aria-label="Tiếng Việt">VN</button></span></div><button class="btn" id="ok">${tr`Đóng`}</button></div>`);
+  function settings(riding) { // also the pause menu of a ride, as in LastZ: the same sheet, with the way on and the way home instead of the language
+    if (riding) { if (!R || R.state !== 'ride') return; R.state = 'pause'; }
+    sheet(`<div class="bh"><span>${riding ? tr`Tạm dừng` : tr`Cài đặt`}</span></div><div class="in setts">${Object.keys(KNOBS).map(k => `<label><b>${tr(KNOBS[k])}</b><input type="range" min="0" max="100" step="5" data-knob="${k}"></label>`).join('')}
+      ${riding ? '' : `<div class="lang"><b>${tr`Ngôn ngữ`}</b><span role="group" aria-label="${tr`Ngôn ngữ`}"><button data-lang="en" lang="en" aria-label="English">ENG</button><button data-lang="vi" lang="vi" aria-label="Tiếng Việt">VN</button></span></div>`}<button class="btn" id="ok">${riding ? tr`Chạy tiếp` : tr`Đóng`}</button>${riding ? `<button class="btn line" id="quit">${tr`Về nhà`}</button>` : ''}</div>`);
     document.querySelectorAll('[data-knob]').forEach(q => {
       const k = q.dataset.knob, shown = () => { q.style.setProperty('--v', q.value + '%'); };
       q.value = Math.round(set[k] * 100); shown(); q.oninput = () => { set[k] = q.value / 100; shown(); volume(); }; q.onchange = () => { keepSet(); if (k === 'sound') beep(620, .14, 'triangle', .06, 900); };
     });
     document.querySelectorAll('[data-lang]').forEach(q => { q.setAttribute('aria-pressed', q.dataset.lang === set.lang); q.onclick = () => { if (q.dataset.lang === set.lang) return; set.lang = q.dataset.lang; keepSet(); speak(); home(); settings(); beep(520, .06); }; });
-    $('ok').onclick = hideSheet;
+    $('ok').onclick = () => { hideSheet(); if (riding) R.state = 'ride'; }; if (riding) $('quit').onclick = () => cut(home0);
   }
   const FIXED = [...document.querySelectorAll('[aria-label]')].map(q => [q, q.getAttribute('aria-label')]); // texts written in index.html
   function speak() { window.LANG.set(set.lang); FIXED.forEach(([q, v]) => q.setAttribute('aria-label', tr(v))); $('skip').textContent = tr`Bỏ qua`; }
@@ -1334,7 +1341,7 @@
     tops = []; list.sort((a, b) => b.z - a.z).forEach(q => { if (q.z > -3.6) q.f(); }); tops.forEach(f => f());
     if (dark > 0) { const a = 1 - Math.abs(2 * dark - 1); if (a > 0) { ctx.fillStyle = `rgba(16,18,28,${a})`; ctx.fillRect(-9, 0, cw + 18, ch); } }
     // destination pin on the horizon
-    if (!R.end && R.state !== 'home' && !inside) { const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = '#12924f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); }
+    if (!R.end && R.state !== 'home' && !inside) { const p = P(0, 0, 60); p[0] = clamp(p[5] < 0 ? (p[3] < 0 ? 0 : cw) : p[0], 24, cw - 24); const y = hy - 14 + (reduce ? 0 : Math.sin(R.t * 3) * 3); ctx.fillStyle = GOAL; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p[0], y - 22, 12, Math.PI * .85, Math.PI * .15); ctx.lineTo(p[0], y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 23, 4.5, 0, TAU); ctx.fill(); p[0] = clamp(p[0], 70, cw - 70); label(meters(Math.max(0, togo())) + ' m', p[0], y - 41, 15); }
     if (R.state !== 'home') drawPx(); SX = SY = 0; // everything below belongs to the rider
     for (const f of R.fx) if (f.loot && f.a < .6) { // what was inside flies over to the rider
       const k = (f.a / .6) ** 2, p = P(f.x + (R.x - f.x) * k, .78 - .3 * k + Math.sin(k * Math.PI) * .3, f.z * (1 - k)); loot(f.loot, p[0], p[1], half * .17 * (1 - k * .5));
@@ -1472,7 +1479,7 @@
   }
   let tops = [];
   function ent(e) {
-    if (e.t === 'e') { const k = D.KINDS[e.k], q = sprite(e.k, e.x, e.z, seen(k.dw, e.z), { ...(e.k === 'cat' ? catLife(e) : 0), flash: e.f > 0, flip: k.walk && Math.cos(R.t * 1.3 + e.ph) < 0 && e.k === 'chicken', rot: k.walk || e.k === 'bot' ? Math.sin(R.t * 8 + e.ph) * .06 : e.k === 'cat' && !reduce ? Math.sin(R.t * 1.7 + e.ph) * .03 : 0 }); if (q) power(...(e.tag = [e.req, q[0], q[1] - 2, clamp(q[2] * .38, 18, 34)])); }
+    if (e.t === 'e') { const k = D.KINDS[e.k], q = sprite(k.img || e.k, e.x, e.z, seen(k.dw, e.z), { ...(e.k === 'cat' ? catLife(e) : 0), flash: e.f > 0, flip: k.walk && k.face && Math.cos(R.t * 1.3 + e.ph) * k.face < 0, rot: k.walk || k.sting ? Math.sin(R.t * 8 + e.ph) * .06 : e.k === 'cat' && !reduce ? Math.sin(R.t * 1.7 + e.ph) * .03 : 0 }); if (q) power(...(e.tag = [e.req, q[0], q[1] - 2, clamp(q[2] * .38, 18, 34)])); }
     else if (e.t === 'over') { const q = sprite(e.k, e.x, e.z, D.OVERTAKE[e.k].dw * even(e.z), { rot: Math.cos(R.t * 1.1 + e.ph) * .03 }); if (q && !e.hit) tops.push(() => power(e.req, q[0], q[1] - 2, clamp(q[2] * .38, 18, 34))); /* over the rider it is behind */ }
     else if (e.t === 'hole') { const p = P(e.x, 0, e.z), w = seen(.42, e.z) * half * p[2]; ctx.fillStyle = '#2b2f3a'; ctx.beginPath(); ctx.ellipse(p[0], p[1], w, w * .34, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#7a93a8'; ctx.beginPath(); ctx.ellipse(p[0], p[1] + w * .06, w * .68, w * .2, 0, 0, TAU); ctx.fill(); if (!e.hit) power(e.req, p[0], p[1] - w * .4, clamp(w * .62, 18, 34)); }
     else if (e.t === 'pad') { // speed boards: x2 on one side, /2 on the other
@@ -1527,7 +1534,7 @@
       if (!bd.up) { const z = fit(bd.big, f, h * .42); label(bd.big, mx, t[1] + h * .5 + z * .34, z); }
       else { label(bd.big, mx, t[1] + h * .4, fit(bd.big, f, h * .28)); if (h > 36) { row('▲ ' + bd.up, .67, '#9dffb4', .15); row('▼ ' + bd.down, .87, '#ffb9ae', .15); } }
     });
-    else if (e.t === 'end') { if (!e.only) strip(-1.06, 1.06, e.z, e.z + .7, '#12924f'); e.ids.forEach((id, i) => { if (!id) return; const q = sprite('c_' + id, (i - 1) * .66, e.z + .5, (.44 + Math.min(.06, e.z * .003)) * girth(id), { rot: Math.sin(R.t * 6 + i * 2) * .04 }); if (e.no && e.no[id] && !e.only) { const p = P((i - 1) * .66, .92, e.z + .5); const k = clamp(p[2] * 26, 11, 22); tops.push(() => { ctx.lineCap = 'round'; for (const [c, w] of [['#20242e', .95], ['#fff', .72], ['#e8352c', .45]]) { ctx.strokeStyle = c; ctx.lineWidth = k * w; ctx.beginPath(); ctx.moveTo(p[0] - k, p[1] - k); ctx.lineTo(p[0] + k, p[1] + k); ctx.moveTo(p[0] + k, p[1] - k); ctx.lineTo(p[0] - k, p[1] + k); ctx.stroke(); } ctx.lineCap = 'butt'; }); } }); }
+    else if (e.t === 'end') { if (!e.only) strip(-1.06, 1.06, e.z, e.z + .7, GOAL); e.ids.forEach((id, i) => { if (!id) return; const q = sprite('c_' + id, (i - 1) * .66, e.z + .5, (.56 + Math.min(.06, e.z * .003)) * girth(id), { rot: Math.sin(R.t * 6 + i * 2) * .04 }); if (e.no && e.no[id] && !e.only) { const p = P((i - 1) * .66, 1.08, e.z + .5); const k = clamp(p[2] * 26, 11, 22); tops.push(() => { ctx.lineCap = 'round'; for (const [c, w] of [['#20242e', .95], ['#fff', .72], ['#e8352c', .45]]) { ctx.strokeStyle = c; ctx.lineWidth = k * w; ctx.beginPath(); ctx.moveTo(p[0] - k, p[1] - k); ctx.lineTo(p[0] + k, p[1] + k); ctx.moveTo(p[0] + k, p[1] - k); ctx.lineTo(p[0] - k, p[1] + k); ctx.stroke(); } ctx.lineCap = 'butt'; }); } }); }
   }
   function bubble(b) {
     const e = b.e, kind = D.KINDS[e.k] || D.OVERTAKE[e.k] || D.BOSSES[e.k], h = e.h || (e.t === 'debt' ? .72 : 0) || (e.t === 'boss' ? 1.35 : kind ? kind.dw * (e.t === 'over' ? A.img[e.k].naturalHeight / A.img[e.k].naturalWidth * even(e.z) : .95) : .55), p = P(e.x, h, Math.max(-2.4, e.z));
@@ -1541,7 +1548,7 @@
   cv.addEventListener('pointerdown', e => { if (!R) return; if (R.skip) { R.skip(); return; } drag = { x: e.clientX, t: R.tx, still: 1 }; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ } });
   const steerTo = e => { if (drag && R) R.tx = clamp(drag.t + (e.clientX - drag.x) / half * 1.35, -.86, .86); }; cv.addEventListener('pointermove', e => { if (drag && drag.still && R && R.choice && Math.abs(e.clientX - drag.x) < 10) return; if (drag) drag.still = 0; steerTo(e); }); /* while the routes are lit, a finger that hardly moves is a tap on one */
   ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { const tap = n === 'pointerup' && drag && drag.still; drag = null; if (tap) tapRoad(e); }));
-  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === 'Escape') openPhone(); if (R && R.o.crew && !e.repeat && squad()[e.key - 1]) assign(squad()[e.key - 1]); }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
+  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === 'Escape') settings(1); if (R && R.o.crew && !e.repeat && squad()[e.key - 1]) assign(squad()[e.key - 1]); }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
   let last = 0;
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!R) return;
