@@ -337,15 +337,15 @@
   const swift = n => V * (n < 4 ? 1.15 + .05 * n : 1.4 + .02 * Math.min(n - 4, 6) + .01 * Math.max(0, n - 10)); // every level rides a little faster, with a jump on level 4: 1.2, 1.25, 1.3, 1.4 times V, 1.52 on level 10, 1.62 on 20
   let R = null, cw = 0, ch = 0, dpr = 1;
   const cv = $('cv'), ctx = cv.getContext('2d');
-  function resize() { const b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; if (R && R.state !== 'home') seat(b); }
+  function resize() { const b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; $('ride').classList.toggle('squat', squat()); if (R && R.state !== 'home') seat(b); }
   let FOOT = 0; // where the helpers end on screen
   const underHud = () => { const y = Math.max($('hud').getBoundingClientRect().bottom, $('fuel').getBoundingClientRect().bottom) - cv.getBoundingClientRect().top || 165; $('ride').style.setProperty('--hud', y + 'px'); return y; }; // where the map, clock and petrol end; measured again when needed, as they are still empty at first
   const NEAR0 = D.JOB.near; // see seat()
   function seat(b) { // the helpers stand right above the job they are for: over the houses, never over the job or its label, even one still far off behind a gate
     view(); const s = sc(NEAR0 + D.WAY.at), hud = underHud(), foot = hy + (py - hy) * s - .95 * half * s - 26;
-    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + 150)) + 'px');
+    $('ride').style.setProperty('--foot', (FOOT = Math.max(foot, hud + (squat() ? 132 : 150))) + 'px');
     // the helpers appear once the job is close enough to be seen whole below its sign: on a short screen that is nearer. The seconds to choose stay the same, see pace()
-    let z = NEAR0; while (z > 6 && hy + (py - hy) * sc(z) - .62 * half * sc(z) < FOOT + 58) z -= .5; D.JOB.near = z;
+    let z = NEAR0; while (z > 4.5 && hy + (py - hy) * sc(z) - .64 * half * sc(z) < FOOT + (squat() ? 68 : 80)) z -= .25; D.JOB.near = z;
   }
   window.addEventListener('resize', resize);
 
@@ -1216,7 +1216,8 @@
   // old Saigon shophouses: faded walls [face, trim, end wall], louvred shutters, tin awnings
   const HOUSE = [['#f3cb72', '#fdeab8', '#b8975a'], ['#eebb62', '#fbe2a6', '#b08a4c'], ['#f5dca0', '#fff3d2', '#b9a274'], ['#e8b38a', '#fbdcc0', '#ab8163'], ['#c9d8b6', '#eaf2dc', '#94a184'], ['#f1c981', '#fdebc4', '#b5935c']], SHUT = [['#3f8f78', '#2f7462'], ['#4a86a0', '#386b82'], ['#3f8f78', '#2f7462'], ['#96603c', '#784a2c']], AWN = [['#cf5f45', '#b34c36'], ['#4f978a', '#3e7d72'], ['#c4523c', '#a8422f'], ['#dd9445', '#c07a30']];
   let hy, py, half; // horizon, the line the rider is on, half the road's width there
-  function view() { CAM = 9 - 1.5 * (R.rush || 0); hy = R.state === 'home' ? ch * .31 : Math.max(ch * .31, 250); py = ch * (R.state === 'home' ? .64 : .86); half = Math.min(cw * .43, ch * .27); }
+  const squat = () => ch < 760; // a short screen: the helpers' cards are smaller (see ui.css), the rider sits lower, the signs are a little smaller
+  function view() { CAM = 9 - 1.5 * (R.rush || 0); hy = R.state === 'home' ? ch * .31 : Math.max(ch * .31, 250); py = ch * (R.state === 'home' ? .64 : squat() ? .9 : .86); half = Math.min(cw * .43, ch * .27); }
   const sc = z => CAM / (CAM + z);
   let SX = 0, SY = 0; // how far an overpass has carried the rider sideways and up: the city is drawn that much away
   const onDeck = f => () => { const a = SX, b = SY; SX = SY = 0; f(); SX = a; SY = b; }; // draws things that ride along
@@ -1525,7 +1526,7 @@
       const j = D.JOBS[e.k], how = howOf(e), x1 = e.thin ? 1.06 * THIN : 1.06, duo = e.mate && !e.mate.dead;
       if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .3, e.z + .5, '#ffcf33'); if (fenced(e)) for (const x of [-.7, .7]) sprite('barrier', x, e.z, seen(.5, e.z)); if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
       if (e.done || e.skip) return; if (!e.id && !aside(e) && !(e.top && duo) && e.z > 0) { const f = P(0, .1, e.z - .2), n = !e.mate ? harder(R.o.hurt || D.JOB.hurt) : harder(D.JOB.hurt2) * (duo && !e.mate.done ? 2 : 1); tops.push(() => power(n, f[0], f[1], clamp(48 * f[2], 18, 30))); }
-      const p = P(0, .95, e.z), s = clamp(48 * p[2], 18, 27) * (e.mate ? .82 : 1), low = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : 0), calling() ? FOOT + s * (low ? 2.7 : 1.25) : 0), t = e.id ? '' : wording(j, R.o); // what is wrong, until someone takes it. A second line with what it gives: a bonus, not in the way
+      const p = P(0, .95, e.z), s = clamp(48 * p[2], 18, squat() ? 23 : 27) * (e.mate ? .82 : 1), under = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : aside(e) ? s * 1.5 : 0), calling() ? FOOT + s * (under ? 2.7 : 1.25) : 0), t = e.id ? '' : wording(j, R.o); // what is wrong, until someone takes it. A second line with what it gives: a bonus, not in the way
       if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, '#fffdee', aside(e) && `Bonus: +${D.JOB.heart} ❤️, +${Math.round(sip() * 100)}%⛽`)); }
     }
     else if (e.t === 'wall') { strip(-1.06, 1.06, e.z - .3, e.z + .5, '#ffcf33'); [-.66, 0, .66].forEach((x, i) => sprite(e.k, x, e.z, .7, { flash: e.f > 0, rot: Math.sin(R.t * 5 + i) * .025 })); if (e.f > 0) e.f -= STEP; const p = P(0, .55, e.z); power(e.need, p[0], p[1], clamp(64 * p[2], 24, 50)); }

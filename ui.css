@@ -141,7 +141,7 @@ body{background:#4a2a26}
 .crew ul i{width:58px;height:66px;border:1px solid transparent;border-radius:0;background:var(--k-sel);background:no-repeat center 5px/auto 76px;border-bottom:2px solid var(--wood)}
 #time.hold span:first-child{color:#ffd23c}#time.hold span:first-child small:after{content:"";display:inline-block;width:3px;height:9px;margin-left:6px;border:solid #ffd23c;border-width:0 3px}
 /* The kit's frames are nine pieces, and hairlines show between them while a button grows and shrinks: the same colour underneath hides them */
-#team.call button:not(:disabled),#ways.pick button,#ways button.on{background:linear-gradient(#fffeec,#fffeec) center/calc(100% - 12px) calc(100% - 14px) no-repeat}
+#ways.pick button,#ways button.on{background:linear-gradient(#fffeec,#fffeec) center/calc(100% - 12px) calc(100% - 14px) no-repeat}
 /* the hand comes from above, so that it covers neither the role nor what they are good at; on the last card from the other side, to stay on the screen */
 #team .hand{left:70%;top:15%;scale:1 -1}#team button:last-child .hand{left:30%;scale:-1 -1}
 /* the ride so far: the shipper's face moves along the bar to the red pin, and ends up on top of it */
@@ -162,3 +162,12 @@ body{background:#4a2a26}
 #ride:has(#left.look) #talk.tut>img{top:calc(192px + env(safe-area-inset-top))}#ride:has(#left.look) #talk.tut>div{top:calc(199px + env(safe-area-inset-top))}
 /* the next turn keeps clear of the face on the bar */
 #hrow{margin-top:13px}
+/* short screens (squat() in game.js): smaller cards, so that the job stays in sight below its sign */
+#ride.squat #team button{min-height:102px;padding:4px 6px 8px}#ride.squat #team i{height:44px;margin:2px 4px 0;background-size:auto 60px}#ride.squat #team span{min-height:27px;margin-top:1px}
+/* a helper's card, as the upgrades at home: the kit's yellow card with who they are as its title, the picture and what they are good at below */
+#team button,#team.call button:not(:disabled){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:4px 5px 9px;color:var(--ink);border:1px solid transparent;border-image:var(--k-cardy) 44 36 44 fill/24px 16px 20px;background:linear-gradient(#ffdc8c 17px,#fffeec 17px) center/calc(100% - 14px) calc(100% - 14px) no-repeat}
+#team b{order:-1;margin:0 -4px 5px;font-size:12px;line-height:17px;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}#team span,#team.call button:not(:disabled) span{color:var(--ink)}
+#team button:disabled{opacity:1;filter:grayscale(1) brightness(.86)}#team button:disabled b{opacity:1}#ride.squat #team button{padding:4px 5px 7px}
+#ride.squat #talk.point{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#team button:disabled span,#team button:disabled span .key{color:#2e211d;filter:none}
+#team .hand{left:64%;top:0}#team button:last-child .hand{left:36%}
