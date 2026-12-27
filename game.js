@@ -1319,7 +1319,7 @@
     [R.o, ...R.legs].forEach(reword); R.state = 'ride'; R.bubbles = []; R.offer = null; $('memo').classList.remove('on'); hush(); if (R.asked) hint(wanted(R.o), 12); hudAt = 0; hud();
   }
   const FIXED = [...document.querySelectorAll('[aria-label]')].map(q => [q, q.getAttribute('aria-label')]); // texts written in index.html
-  function speak() { window.LANG.set(set.lang); FIXED.forEach(([q, v]) => q.setAttribute('aria-label', tr(v))); $('skip').textContent = tr`Bỏ qua`; $('next').textContent = tr`Chạm để tiếp tục`; }
+  function speak() { window.LANG.set(set.lang); FIXED.forEach(([q, v]) => q.setAttribute('aria-label', tr(v))); $('skip').textContent = tr`Bỏ qua`; $('next').textContent = tr`Chạm để tiếp tục`; $('app-n').textContent = tr`Giao Lẹ`; }
   speak();
   function night(n) { // a job reply after every new level
     const m = D.MAIL[n - 1], end = n >= LAST;
