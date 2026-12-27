@@ -120,6 +120,7 @@ window.DATA = {
     junc: 'Tới *ngã tư* rồi! Lái qua *trái, giữa hay phải* là chọn lối đó.', short: 'Lối này *ngắn*, mà *đông* và có chuyện *chặn đường*.', chill: 'Lối này *vắng*, *dễ chạy*, mà *đường xa* nên tốn giờ hơn.', alley: '*Hẻm tắt*: nhanh mà *khó nhất*. Có *cổng chặn*: chạy tới, gọi *đúng người* mới vô được!', easy: 'QUA LỐI VẮNG!', tee: 'Trong hẻm lại có *ngã rẽ*! Biển vẽ *thứ đang chờ* ở mỗi bên. Lái qua bên nào là chọn bên đó.', // the first junction of the map level, and the first parting in its alley
     thirst: '*Sắp hết xăng* rồi! Hết xăng là xe chạy *rất chậm*, trễ giờ giao hàng đấy!', pump: 'Nhớ để ý *bình xăng*. Thấy *cây xăng* thì lái sát vô, gọi *Thợ máy* sửa rồi *đổ đầy*!', // the first dry tank
     over: '*Xe phía sau* đang vượt lên! Tránh đường cho nó!', // the first vehicle from behind
+    white: 'Số *trắng* là *húc bay* được! Số *đỏ* thì *né*, tông vào là *mất HP*!', // level 11, the first obstacle that can be knocked away
     read: 'Đọc *bảng chữ* coi đường kẹt vì chuyện gì, rồi giao cho *đúng người*. Sai người là mất ❤️ và trễ giờ đó!',
     call: 'Vụ này của tui! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy chữ *Bonus* không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
     gossip: 'À mà ai giúp đúng việc sẽ mách một điều về khách. Đủ ba điều là đoán ra liền!' },
