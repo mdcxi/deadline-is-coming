@@ -127,11 +127,11 @@ body{background:#4a2a26}
 .uc span{min-height:0;line-height:16px;white-space:nowrap}
 .uc strong{display:block;font:800 17px/22px "Baloo 2";white-space:nowrap}.uc u{text-decoration:none;color:#4d9a16}
 /* what a helper says: on the black cat's note, in the same letters, beside a portrait in the UI kit's slot. The pictures show the helper down to the legs, not only the face */
-#talk:not(.tut){gap:0;align-items:center;align-content:flex-end;flex-wrap:nowrap}#talk:not(.tut).on{display:flex;align-items:flex-end}
-#talk:not(.tut)>i{position:relative;z-index:1;flex:0 0 104px;height:136px;margin-bottom:13px;border:1px solid transparent;border-radius:0;box-shadow:none;background:none;border-image:var(--k-sel) 40 34 44 fill/18px 16px 21px;font-style:normal;text-align:center}
+#talk:not(.tut){gap:0;align-items:center;align-content:flex-end;flex-wrap:wrap}#talk:not(.tut).on{display:flex}/* wrap: one line only as high as the portrait, which stands out evenly above and below the note */
+#talk:not(.tut)>i{position:relative;z-index:1;flex:0 0 104px;height:136px;border:1px solid transparent;border-radius:0;box-shadow:none;background:none;border-image:var(--k-sel) 40 34 44 fill/18px 16px 21px;font-style:normal;text-align:center}
 #talk:not(.tut)>i u{display:block;height:95px;margin:9px 9px 0;background:no-repeat center top/auto 122px}
 #talk:not(.tut)>i b{font:800 13px/20px "Baloo 2";white-space:nowrap;color:var(--woodd)}
-#talk:not(.tut)>div{margin-left:-14px;margin-bottom:14px;min-height:104px;display:flex;flex-direction:column;justify-content:center;padding:9px 16px 10px 26px;border:0;border-radius:0;background:var(--k-note) center/100% 100% no-repeat;text-align:center}#talk:not(.tut)>div:before{content:none}
+#talk:not(.tut)>div{margin-left:-14px;min-width:0;min-height:104px;display:flex;flex-direction:column;justify-content:center;padding:9px 16px 10px 26px;border:0;border-radius:0;background:var(--k-note) center/100% 100% no-repeat;text-align:center}#talk:not(.tut)>div:before{content:none}
 #talk:not(.tut) p{margin:0;font:600 16px/1.3 Niramit,"Be Vietnam Pro",sans-serif;text-wrap:balance}#talk:not(.tut) .key{font-weight:600}
 #team button{min-height:120px;padding:6px 6px 10px}#team i{width:auto;height:58px;margin:3px 4px 1px;border-radius:0;box-shadow:none;background:no-repeat center top/auto 76px}#team b{opacity:1;font-size:10.5px;white-space:nowrap;margin:0 -5px}#team span{min-height:28px}
 .crew ul i{width:58px;height:66px;border:1px solid transparent;border-radius:0;background:var(--k-sel);background:no-repeat center 5px/auto 76px;border-bottom:2px solid var(--wood)}
@@ -167,7 +167,7 @@ body{background:#4a2a26}
 /* lower cards: smaller print, well clear of the petrol gauge */
 #team button,#team.call button:not(:disabled){min-height:101px;padding-bottom:6px}#team i{height:48px;margin:1px 4px 0;background-size:auto 64px}#team b{margin-bottom:3px}#team span,#team button:disabled span{min-height:25px;margin-top:2px;font-size:11.5px;line-height:12.5px}
 #ride.squat #team button{min-height:91px;padding-bottom:5px}#ride.squat #team i{height:39px;margin:1px 4px 0;background-size:auto 53px}#ride.squat #team span{min-height:25px;margin-top:2px}
-#talk.point:not(.tut){padding-bottom:var(--say,16px)}#ride.hascrew:has(#team:not(.done)) #talk:not(.tut):not(.point){padding-bottom:min(26vh,var(--say,16px))}#talk.point:not(.tut)>i{flex-basis:88px;height:114px;margin-bottom:11px}#talk.point:not(.tut)>i u{height:76px;background-size:auto 100px}#talk.point:not(.tut)>div{min-height:84px;margin-bottom:12px}
+#talk.point:not(.tut){padding-bottom:var(--say,16px)}#ride.hascrew:has(#team:not(.done)) #talk:not(.tut):not(.point){padding-bottom:min(26vh,var(--say,16px))}#talk.point:not(.tut)>i{flex-basis:88px;height:114px}#talk.point:not(.tut)>i u{height:76px;background-size:auto 100px}#talk.point:not(.tut)>div{min-height:84px}
 /* the time to choose, above the cards, with a stopwatch at its left end. --card = how tall the cards are */
 #team{bottom:auto;top:var(--cards,250px);align-items:start}#team button{transform-origin:50% 0}/* they grow downwards, never up over the sign */#ride.hascrew:has(#team:not(.done)) #hint.top{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}
 #count{top:var(--bar,190px);margin-top:0;z-index:1;left:calc(50% + 12px);width:min(343px,calc(100% - 44px));overflow:visible}
@@ -180,3 +180,4 @@ body{background:#4a2a26}
 #memo img{position:absolute;z-index:1;left:12px;top:calc(var(--hud,165px) + 8px);width:92px;height:104px;object-fit:contain;animation:face .3s ease-out}
 #memo div{position:absolute;left:70px;right:12px;top:calc(var(--hud,165px) + 15px);min-height:82px;display:flex;flex-direction:column;justify-content:center;padding:5px 12px 6px 42px;background:var(--k-note) center/100% 100% no-repeat;text-align:center;animation:face .3s ease-out}
 #memo b{font:800 17px/1.15 "Baloo 2";color:var(--woodd)}#memo p{margin:0;font:600 16px/1.3 Niramit,"Be Vietnam Pro",sans-serif;text-wrap:balance;color:var(--ink)}#memo .key{color:#c2410c;text-decoration:none}
+#hint .lost{color:#e0202c;font-weight:800;white-space:nowrap}/* minutes lost stand out */

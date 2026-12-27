@@ -542,7 +542,7 @@
     '−{0} phút': '−{0} min',
     'Sai người!': 'Wrong person!',
     'Đụng rồi!': 'Crash!',
-    '{0} Trễ thêm {1} phút.': '{0} {1} min lost.',
+    '{0} <b class="lost">Trễ thêm {1} phút.</b>': '{0} <b class="lost">{1} min lost.</b>',
     'Đúng người!': 'Right person!',
     'Đầy bình!': 'Tank full!',
     'Mở hẻm rồi!': 'Alley open!',
