@@ -116,7 +116,7 @@
     if (me !== tale) return; hurry = 0; $('story').classList.add('wait'); await new Promise(r => { const t = reduce ? 0 : setTimeout(r, 2200 + read * 14); wake = () => { clearTimeout(t); r(); }; });
     if (me === tale) story(n + 1);
   }
-  $('story').onclick = e => { if (e.target.closest('#skip')) return cut(told); if ($('strip').classList.contains('end')) { if (hurry) cut(told); return; } const go = wake; if (!$('story').classList.contains('wait')) hurry = 1; if (go) go(); };
+  $('story').onclick = e => { if (!e.target.closest('button')) tap(); /* the buttons have their sound already */ if (e.target.closest('#skip')) return cut(told); if ($('strip').classList.contains('end')) { if (hurry) cut(told); return; } const go = wake; if (!$('story').classList.contains('wait')) hurry = 1; if (go) go(); };
 
   // ---------- orders ----------
   function route(r, corners) { // north-up polyline on a unit map, shop -> customer
