@@ -204,7 +204,7 @@
   const profile = q => `<div class="prof"><small>${tr`Hồ sơ khách`}</small>${q.map(r => `<p><span>${r[0]}</span>${clue(r[1])}</p>`).join('')}<b>${tr`Nhớ kỹ nha! Tới nơi có ba người, nhìn xem ai hợp với thói quen này.`}</b></div>`;
   const clues = o => `<span class="clues">${D.PROFILE[o.cust].map(r => `<span>${clue(r[1])}</span>`).join('')}</span>`; // the same profile, short, for the end of every ride
   const heard = q => `<span class="clues">${[0, 1, 2].map(i => `<span>${q[i] || '? ? ?'}</span>`).join('')}</span>`; // on `gossip` levels: only what the helpers have told
-  const rumours = (q = []) => `<div class="prof"><small>${tr`Khách là ai?`}</small>${heard(q)}<b>${tr`Gọi đúng người giúp, họ mách cho một điều về khách.`}</b></div>`;
+  const rumours = q => q.length ? `<div class="prof"><small>${tr`Khách là ai?`}</small><span class="clues">${q.map(t => `<span>${t}</span>`).join('')}</span></div>` : ''; // on the pause screen: what has been told so far, no empty slots
   function learn(id) { // the right helper did the job: one more thing known about the customer
     if (!R.o.gossip || R.tips.length > 2) return; const run = R, line = D.GOSSIP[R.o.cust][R.o.told[R.tips.length]]; R.tips.push(line); hudAt = 0;
     const tell = () => { if (R !== run || R.state !== 'ride' || R.asked) return; if (R.offer) setTimeout(tell, 500); /* one frame at a time */ else hint(`<b class="ask">${tr`${D.CREW[id].n} mách`}</b>${line}`, 3.4); }; setTimeout(tell, 1100);
@@ -1178,7 +1178,7 @@
     $('title').textContent = 'LEVEL ' + o.n + (R.legs[1] ? ` · ${R.leg + 1}/${R.legs.length}` : ''); // which order of how many
     $('hpbox').innerHTML = R.shield ? icons(`<b>🛡️ ${R.shield}</b>`) : ''; cv.setAttribute('aria-label', tr`Đường phố. Còn ${R.pow} tim`);
     $('fuelBar').style.width = R.fuel * 100 + '%'; $('fuel').className = R.fuel < .25 ? 'low' : R.fuel < .55 ? 'mid' : ''; $('fuel').setAttribute('aria-label', tr`Bình xăng còn ${Math.round(R.fuel * 100)}%`);
-    $('buffs').innerHTML = (o.gossip ? `<span class="tips" role="img" aria-label="${tr`Manh mối ${R.tips.length}/3`}">${[0, 1, 2].map(i => `<i class="${i < R.tips.length ? 'on' : ''}">${i < R.tips.length ? '✓' : '?'}</i>`).join('')}</span>` : '') + Object.entries(R.buff).map(([k, v]) => `<span class="${D.BUFFS[k][1] ? '' : 'bad'}">${D.BUFFS[k][0]} · ${Math.ceil(v)}s</span>`).join('');
+    $('buffs').innerHTML = Object.entries(R.buff).map(([k, v]) => `<span class="${D.BUFFS[k][1] ? '' : 'bad'}">${D.BUFFS[k][0]} · ${Math.ceil(v)}s</span>`).join('');
     $('prog').firstElementChild.style.width = clamp(gone() / o.len * 100, 0, 100) + '%';
     team();
     drawMap($('mapS'), o, Math.max(.001, gone() / o.len), 1.7);
