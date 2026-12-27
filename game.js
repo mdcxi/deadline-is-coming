@@ -37,7 +37,7 @@
   }
   function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
   // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out. lift: decibels more above 700 Hz, for a sound that is nearly all bass, which the speaker of a phone cannot play.
-  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5, lift: 9 }, bump: { f: 'explode1', from: .075, vol: 2.6, lift: 9 }, boost: { f: 'boost', ext: 'm4a', from: 0, vol: .8 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 }, moto: { f: 'horn_moto', ext: 'm4a', from: 0, vol: .5 }, car: { f: 'horn_car', ext: 'm4a', from: 0, vol: .68 }, quack: { f: 'quack', from: .015, vol: .6 }, paper: { f: 'paper', from: .44, vol: 3.5 } };
+  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5, lift: 9 }, bump: { f: 'explode1', from: .075, vol: 2.6, lift: 9 }, boost: { f: 'boost', ext: 'm4a', from: 0, vol: .8 }, engine: { f: 'engine_start', from: .05, vol: 1 }, fly: { f: 'fly_01', from: .035, vol: 1 }, moto: { f: 'horn_moto', ext: 'm4a', from: 0, vol: .5 }, car: { f: 'horn_car', ext: 'm4a', from: 0, vol: .68 }, quack: { f: 'quack', from: .015, vol: .6 }, paper: { f: 'paper', from: .44, vol: 2 } };
   const HORN = { punk: 'moto', ninja: 'moto', balloon: 'moto', car1: 'car', car2: 'car', car3: 'car', bus: 'car', dump: 'car', goose: 'quack' }; // what is heard when one shows up, as an overtaker or a chaser
   const honk = k => ({ car: [0, .62], quack: [0, .28, .56] }[HORN[k]] || [0]).forEach(at => clip(HORN[k], at, 360, .25, 'sawtooth', .06, 350)); // cars and trucks twice, the goose three times
   let loaded = 0;
@@ -114,7 +114,7 @@
       }
     }
     if (me !== tale) return; hurry = 0; $('story').classList.add('wait'); await new Promise(r => { const t = reduce ? 0 : setTimeout(r, 2200 + read * 14); wake = () => { clearTimeout(t); r(); }; });
-    if (me === tale) { clip('paper', 0); story(n + 1); }
+    if (me === tale) { if (C.pages[n + 1]) clip('paper', 0); /* not into the last picture, that is no page */ story(n + 1); }
   }
   $('story').onclick = e => { if (!e.target.closest('button')) tap(); /* the buttons have their sound already */ if (e.target.closest('#skip')) return cut(told); if ($('strip').classList.contains('end')) { if (hurry) cut(told); return; } const go = wake; if (!$('story').classList.contains('wait')) hurry = 1; if (go) go(); };
 
