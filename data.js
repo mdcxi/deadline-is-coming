@@ -110,7 +110,7 @@ window.DATA = {
     thirst: '*Sắp hết xăng* rồi! Hết xăng là xe chạy *rất chậm*, trễ giờ giao hàng đấy!', pump: 'Nhớ để ý *bình xăng*. Thấy *cây xăng* thì lái sát vô, gọi *Thợ máy* sửa rồi *đổ đầy*!', // the first dry tank
     over: '*Xe phía sau* đang vượt lên! Tránh đường cho nó!', // the first vehicle from behind
     read: 'Đọc *bảng chữ* coi đường kẹt vì chuyện gì, rồi giao cho *đúng người*. Sai người là mất ❤️ và trễ giờ đó!',
-    call: 'Vụ này của tui! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy bảng ❤️⛽ không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
+    call: 'Vụ này của tui! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy chữ *Bonus* không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
     open: 'Chạm vô mặt tui! Tui *mở cổng* cho đi đường tránh.', clear: 'Chạm vô mặt tui! Tui *dọn đường chính* cho.', around: 'CHẠM ĐƯỜNG TRÁNH!', ahead: 'CHẠM ĐƯỜNG CHÍNH!',
     gossip: 'À mà ai giúp đúng việc sẽ mách một điều về khách. Đủ ba điều là đoán ra liền!' },
   // hi: how they introduce themselves the first time (`meet` in LEVELS). no: what they say about a job that is not theirs and has no line of its own.

@@ -1172,7 +1172,7 @@
     'bác bảo vệ *tụt đường*': 'the guard has *low blood sugar*',
     'bác bảo vệ xỉu, gọi không dậy': 'the guard passed out, won\'t wake up',
     'Đứt thắng rồi, né giùm!': 'No brakes, look out!',
-    'Thấy bảng ❤️⛽ không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!': 'See the ❤️⛽ sign at the roadside? This one isn\'t in your way. Help and you get ❤️ and ⛽. Riding past costs nothing!',
+    'Thấy chữ *Bonus* không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!': 'See the word *Bonus*? This one isn\'t in your way. Help and you get ❤️ and ⛽. Riding past costs nothing!',
     'Thử đi! Chạm vô mặt tui nè!': 'Give it a try! Tap my face!',
     'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!': 'There\'s your reward! But now I sit out the next stop. Next time, check if the job after it needs me before you call!',
     'Nhanh 8s': 'Fast 8s',

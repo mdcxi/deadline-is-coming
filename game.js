@@ -733,7 +733,7 @@
     if (!e.told) { e.told = R.t; R.bubbles = []; say(e.id === 'me' ? { get x() { return R.x; }, z: 0, h: .695 } : { x: e.x, get z() { return e.dead ? 3 : runZ(e); }, h: .72 }, line(j, e.id), 2.8); if (!ok) beep(260, .3, 'triangle', .06, 120); }
     if (ok) {
       if (R.t - e.told < .7 && !last) return;
-      spend(e.id, e); R.right++; learn(e.id); if (how === 'bonus') { R.won = (R.won || 0) + 1; mend(D.JOB.heart); R.fuel = Math.min(1, R.fuel + D.JOB.fuel * (R.o.beats && R.o.tank ? TANK / R.o.tank : 1)); /* the same distance from any tank */ pop(`+${D.JOB.heart} ❤️ +⛽`, R.x, 0, '#b8ffcb', .95); } else R.extra += D.JOB.bonus; { const z = Math.max(.6, e.z); glow('#54cf7a'); ring(e.x, .4, z, '#b8ffcb'); bam(e.x, .36, z, .42, '#54cf7a'); bits(BITS[j.img], e.x, .35, z, 9, { w: .8, v: 1.2 }); bits(CREWFX[e.id], e.x, .6, z, 4, { w: .5 }); puff(e.x, .4, z, 3, { w: .8, v: 1.2 }); puff(e.x, .6, z, 14, { s: 'conf', c: PARTY, w: .8, up: 1.7, life: 1.1, r: .05 }); } hint(how === 'bonus' ? tr`Đúng người! +${D.JOB.heart} ❤️ +⛽` : tr`Đúng người! +${D.JOB.bonus} phút`, 1.8); // minutes for anything in the way, a heart and petrol at the roadside
+      spend(e.id, e); R.right++; learn(e.id); if (how === 'bonus') { R.won = (R.won || 0) + 1; mend(D.JOB.heart); R.fuel = Math.min(1, R.fuel + sip()); pop(`+${D.JOB.heart} ❤️ +⛽`, R.x, 0, '#b8ffcb', .95); } else R.extra += D.JOB.bonus; { const z = Math.max(.6, e.z); glow('#54cf7a'); ring(e.x, .4, z, '#b8ffcb'); bam(e.x, .36, z, .42, '#54cf7a'); bits(BITS[j.img], e.x, .35, z, 9, { w: .8, v: 1.2 }); bits(CREWFX[e.id], e.x, .6, z, 4, { w: .5 }); puff(e.x, .4, z, 3, { w: .8, v: 1.2 }); puff(e.x, .6, z, 14, { s: 'conf', c: PARTY, w: .8, up: 1.7, life: 1.1, r: .05 }); } hint(how === 'bonus' ? tr`Đúng người! +${D.JOB.heart} ❤️ +⛽` : tr`Đúng người! +${D.JOB.bonus} phút`, 1.8); // minutes for anything in the way, a heart and petrol at the roadside
       beep(523, .12, 'triangle', .06); setTimeout(() => beep(784, .2, 'triangle', .06), 110); openRoad(e);
     } else if (last || near && R.t - e.told > .7) (aside(e) ? pass : miss)(e); // after they have said their line
   }
@@ -1255,10 +1255,14 @@
   function label(t, x, y, size, fill = '#fff', stroke = '#20242e') {
     ctx.font = `800 ${size}px "Baloo 2",sans-serif`; rich(t, x, y, size, (p, l, key) => { ctx.lineJoin = 'round'; ctx.lineWidth = size * .19; ctx.strokeStyle = stroke; ctx.strokeText(p, l, y); ctx.fillStyle = key ? '#6fe0ff' : fill; ctx.fillText(p, l, y); });
   }
-  function plate(t, x, y, size, fill = '#fffdee') { // what a job needs, on a kit plate: wooden edge, pink lip. Kept on screen, smaller if it has to be
-    const font = '800 $px "Baloo 2",sans-serif'; ctx.font = font.replace('$', size); let w = wide(t, size); const k = Math.min(1, (cw - 44) / w); size *= k; w = w * k + size * 1.1; x = clamp(x, w / 2 + 8, cw - w / 2 - 8);
-    const top = y - size * .98, h = size * 1.34, r = size * .42; ctx.fillStyle = '#f6c9bd'; ctx.strokeStyle = '#98523f'; ctx.lineWidth = Math.max(2.5, size * .15); ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h, r); ctx.stroke(); ctx.fill(); ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h - size * .14, r); ctx.fill();
+  const sip = () => D.JOB.fuel * (R.o.beats && R.o.tank ? TANK / R.o.tank : 1); // petrol for a bonus, as a share of the tank: the same distance from any tank
+  function plate(t, x, y, size, fill = '#fffdee', sub) { // sub: a second, smaller line on the same plate
+    if (sub) { const f = `800 ${size * .82}px "Baloo 2",sans-serif`; ctx.font = f; sub = { t: sub, z: size * .82, w: wide(sub, size * .82) }; }
+    // what a job needs, on the same frame as the hint about the customer: cream, wooden edge, pink lip. Yellow for a bonus. Kept on screen, smaller if it has to be
+    const font = '800 $px "Baloo 2",sans-serif'; ctx.font = font.replace('$', size); let w = wide(t, size); const k = Math.min(1, (cw - 44) / w); size *= k; w = Math.max(w * k, sub ? sub.w : 0) + size * 1.1; x = clamp(x, w / 2 + 8, cw - w / 2 - 8);
+    const top = y - size * .98, h = size * 1.42 + (sub ? sub.z * 1.2 : 0), r = size * .3; ctx.fillStyle = fill === '#fffdee' ? '#f6c9bd' : '#eab04a'; ctx.strokeStyle = '#98523f'; ctx.lineWidth = Math.max(3, size * .17); ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h, r); ctx.stroke(); ctx.fill(); ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h - size * .19, r); ctx.fill();
     ctx.font = font.replace('$', size); rich(t, x, y, size, (p, l, key) => { ctx.fillStyle = key ? '#c2410c' : '#5a2a24'; ctx.fillText(p, l, y); });
+    if (sub) { ctx.font = `800 ${sub.z}px "Baloo 2",sans-serif`; rich(sub.t, x, y + sub.z * 1.22, sub.z, (p, l) => { ctx.fillStyle = '#2c6b0b'; ctx.fillText(p, l, y + sub.z * 1.22); }); }
   }
   function hpBar(x, y, w, f) { ctx.fillStyle = '#20242e'; ctx.fillRect(x - w / 2 - 2, y - 9, w + 4, 8); ctx.fillStyle = '#ff5a4a'; ctx.fillRect(x - w / 2, y - 7, w * clamp(f, 0, 1), 4); }
 
@@ -1518,8 +1522,8 @@
       const j = D.JOBS[e.k], how = howOf(e), x1 = e.thin ? 1.06 * THIN : 1.06, duo = e.mate && !e.mate.dead;
       if (!how && !(e.top && duo)) strip(-x1, x1, e.z - .3, e.z + .5, '#ffcf33'); if (fenced(e)) for (const x of [-.7, .7]) sprite('barrier', x, e.z, seen(.5, e.z)); if (!(how === 'gap' && e.done)) spread(e).forEach((x, i) => sprite(j.img, x, e.z + (how && i % 2 ? .35 : 0), seen(wide1(e), e.z), { y: e.top ? perch(e) : how && how !== 'gap' && !reduce && !j.still ? Math.abs(Math.sin(R.t * 9 + i * 2)) * .03 : 0, piv: j.roll ? .5 : 0, rot: j.roll ? reduce ? 0 : R.scroll * 1.6 % TAU : how === 'gap' ? 0 : Math.sin(R.t * 4 + i) * .03 }));
       if (e.done || e.skip) return; if (!e.id && !aside(e) && !(e.top && duo) && e.z > 0) { const f = P(0, .1, e.z - .2), n = !e.mate ? harder(R.o.hurt || D.JOB.hurt) : harder(D.JOB.hurt2) * (duo && !e.mate.done ? 2 : 1); tops.push(() => power(n, f[0], f[1], clamp(48 * f[2], 18, 30))); }
-      const p = P(0, .95, e.z), s = clamp(48 * p[2], 18, 27) * (e.mate ? .82 : 1), low = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : 0), calling() ? FOOT + s * (low ? 2.7 : 1.25) : 0), t = e.id ? '' : aside(e) ? '❤️⛽ ' + wording(j, R.o) : wording(j, R.o); // what is wrong, until someone takes it. A heart and a pump in front: a bonus, not in the way. Yellow too, but not on the last five levels
-      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, aside(e) && tier(R.o) < 3 ? '#ffdc84' : '#fffdee')); }
+      const p = P(0, .95, e.z), s = clamp(48 * p[2], 18, 27) * (e.mate ? .82 : 1), low = duo && !e.top, y = Math.max(p[1] - (duo && e.top ? s * 1.45 : 0), calling() ? FOOT + s * (low ? 2.7 : 1.25) : 0), t = e.id ? '' : wording(j, R.o); // what is wrong, until someone takes it. A second line with what it gives: a bonus, not in the way
+      if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, aside(e) ? '#ffdc84' : '#fffdee', aside(e) && `Bonus: +${D.JOB.heart} ❤️ +${Math.round(sip() * 100)}% ⛽`)); }
     }
     else if (e.t === 'wall') { strip(-1.06, 1.06, e.z - .3, e.z + .5, '#ffcf33'); [-.66, 0, .66].forEach((x, i) => sprite(e.k, x, e.z, .7, { flash: e.f > 0, rot: Math.sin(R.t * 5 + i) * .025 })); if (e.f > 0) e.f -= STEP; const p = P(0, .55, e.z); power(e.need, p[0], p[1], clamp(64 * p[2], 24, 50)); }
     else if (e.t === 'gate' || e.t === 'pow' || e.t === 'crate') e.g.forEach((q, i) => {
