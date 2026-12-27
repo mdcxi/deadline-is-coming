@@ -121,7 +121,6 @@ window.DATA = {
     over: '*Xe phía sau* đang vượt lên! Tránh đường cho nó!', // the first vehicle from behind
     read: 'Đọc *bảng chữ* coi đường kẹt vì chuyện gì, rồi giao cho *đúng người*. Sai người là mất ❤️ và trễ giờ đó!',
     call: 'Vụ này của tui! Chạm vô mặt tui nè!', rest: 'Xong! Giờ tui nghỉ một lượt nha. Để dành đúng người đúng việc đó!', bonus: 'Thấy chữ *Bonus* không? Việc này không chặn đường. Giúp thì được ❤️ và ⛽, chạy luôn cũng không sao!', try: 'Thử đi! Chạm vô mặt tui nè!', saved: 'Có thưởng rồi đó! Mà tui nghỉ lượt sau nha. Lần tới, coi việc kế tiếp có cần tui không rồi hẵng gọi!',
-    open: 'Chạm vô mặt tui! Tui *mở cổng* cho đi đường tránh.', clear: 'Chạm vô mặt tui! Tui *dọn đường chính* cho.', around: 'CHẠM ĐƯỜNG TRÁNH!', ahead: 'CHẠM ĐƯỜNG CHÍNH!',
     gossip: 'À mà ai giúp đúng việc sẽ mách một điều về khách. Đủ ba điều là đoán ra liền!' },
   // hi: how they introduce themselves the first time (`meet` in LEVELS). no: what they say about a job that is not theirs and has no line of its own.
   // n = what they are, not a name (the user's choice): it is easier to pick by. As customers (CUST in art.js) they do have names.
@@ -216,7 +215,7 @@ window.DATA = {
     bill: { img: 'bill', boss: 'bossRent', flank: 1, xs: [0], dw: .7, n: 'File tiền trọ cộng sai, cần *code*', ok: ['me'], say: { me: 'Cô ơi, cô cộng tiền thở tới hai lần!' } },
   },
   // Openings: half = how far off the middle the rider may be, a miss counts as running into it. row = the line of robots on the normal road behind an obstacle.
-  SLOT: { prize: 3, row: { img: 'bot', dw: .36, half: .17, after: 13, n: 'Lách qua khe!' } },
+  SLOT: { prize: 3, row: { img: 'bot', dw: .36, half: .17, after: 13, see: 17, n: 'Lách qua khe!' } },
   // Levels with `map`: a new map each time, with two junctions. Three roads leave each one and meet again.
   // The red road has a job for one person; that same person is the only one who can open the alley at the other junction.
   // chill.len: how long the easy road is; taking it twice has to end in a late delivery
@@ -231,14 +230,14 @@ window.DATA = {
   // Side routes around an obstacle, one at the second stop and one at the last: over it or under it. A real shortcut: the jobs there are skipped.
   // Each entrance is locked, and only one person can open it (see LOCKS): never someone who could do the obstacle itself.
   WAYS: {
-    up: { n: 'Cầu vượt', arrow: '▲', sign: '▲ Cầu vượt 💵 −5', coins: -5, speed: 3, go: 'Lên cầu! 💵 −5' },
-    down: { n: 'Hầm chui', arrow: '▼', sign: '▼ Hầm chui', go: 'Xuống hầm!' },
+    up: { n: 'Cầu vượt', coins: -5, speed: 3, go: 'Lên cầu! 💵 −5', but: 'Lưu ý: phí 💵 5' },
+    down: { n: 'Hầm chui', go: 'Xuống hầm!', but: 'Lưu ý: hầm tối, có ổ gà' },
   },
   // keyed by the person who opens it. n, n2, n3 = what is wrong with the gate, vaguer from block to block as in JOBS, say = what each person says there
   LOCKS: {
     curl: { n: 'bảo vệ, cần người *hoạt ngôn*', n2: 'bảo vệ *khó tính*', n3: 'bảo vệ buồn, thèm người tám', say: { curl: 'Chú bảo vệ ơi, nghe tui nói nè... Đó, mở rồi!', tank: 'Cổng đâu có hư, tại ổng không chịu mở.', non: 'Chị năn nỉ mà ổng lắc đầu hoài.', gym: 'Ổng đô con hơn anh nữa...' } },
     tank: { n: 'cổng hư *máy*, cần *sửa*', n2: 'mô tơ cổng *kẹt*', n3: 'cổng điện bấm hoài không chạy', say: { tank: 'Vặn con ốc này lại là mở liền!', curl: 'Cô la mà cái máy nó không nghe!', non: 'Chị không rành đồ điện đâu em.', gym: 'Kéo muốn rớt tay mà nó không nhúc nhích!' } },
-    non: { n: '*mèo* giữ, cần *dỗ*', n2: '*mèo* nằm giữ cổng', n3: 'có tiếng khè sau cổng', img: 'cat', say: { non: 'Mèo ngoan, chị cho cá khô nè!', curl: 'Cô la, nó meo lại to hơn!', tank: 'Nó cào ống quần chú rồi!', gym: 'Anh... anh sợ mèo cào từ nhỏ...' } },
+    non: { n: '*mèo* giữ, cần *dỗ*', n2: '*mèo* nằm giữ cổng', n3: 'có tiếng khè sau cổng', say: { non: 'Mèo ngoan, chị cho cá khô nè!', curl: 'Cô la, nó meo lại to hơn!', tank: 'Nó cào ống quần chú rồi!', gym: 'Anh... anh sợ mèo cào từ nhỏ...' } },
     gym: { n: 'cổng *nặng*, cần *khiêng*', n2: 'cổng sắt *hai tạ*', n3: 'cổng sắt ba người đẩy không nổi', say: { gym: 'Kéo một tay là xong!', tank: 'Cổng này đâu có máy cho chú sửa.', non: 'Nặng quá, chị kéo không nổi!', curl: 'Cô kêu nó mở mà nó im re!' } },
     police: { n: 'xe đậu chắn, cần giữ *trật tự*', n2: 'xe đậu *sai chỗ*', n3: 'ai đậu xe chắn ngang cổng', say: { police: 'Dời xe giúp anh, ở đây cấm đậu nha!' } },
     chief: { n: 'chủ hẻm khó, cần người *uy tín*', n2: 'chủ hẻm chỉ nghe *người lớn*', n3: 'chủ hẻm chỉ tin người lớn trong xóm', say: { chief: 'Bác đây! Mở cổng cho cháu nó qua coi!' } },
@@ -247,7 +246,7 @@ window.DATA = {
   },
   // The broken pump on a level with `low` (share of the road the fuel lasts): only Hùng can fix it, and the very next job needs him too.
   PUMP: { n: '*Máy* bơm xăng hư, cần *sửa*', say: { tank: 'Máy bơm kẹt rơ-le. Xong, đầy bình luôn!', curl: 'Cô kêu nó ra xăng mà nó im ru!', non: 'Cây xăng này có bị sâu răng đâu mà khám!', gym: 'Anh bóp hoài mà không ra giọt nào!' } },
-  WAY: { at: 14, len: 30, fast: 1.5, bonus: 3, pick: 3 }, // pick = at least this many real seconds to tap a route once a helper is tapped, fast = riding speed on it; bonus = minutes gained when it skips a job; the entrance is this far before the obstacle; how long the side route is
+  WAY: { at: 44, len: 30, row: 18, see: 52, read: 3.5, think: 1.5, fast: 1.5, bonus: 3, heart: 2 }, // a side route, taken or not as the player likes: at = the entrance is this far before the next job, len = how long it is, row = where the robots stand on the main road meanwhile, see = from how far the frame asks. read = words a second and think = seconds to decide and steer: time runs just slowly enough for both, see pace(). fast = riding speed on it, bonus and heart = minutes and hearts at its end
   // drag = riding speed while something slow has hold of the rider and the helper is still at work
   JOB: { see: 44, near: 15, pick: 7.5, both: 10, slow: .75, drag: .3, miss: 6, hurt: 6, hurt2: 4, bonus: 3, heart: 1, fuel: .15, pay: 3 }, // see = how far ahead a job shows up, near = how close it is when the helpers appear on screen, pick = real seconds to choose a helper: time slows down just enough for the impact to come right then, both = the same for a combo job, for the two people together, slow = riding speed just before an alley splits (at a job, pick does the slowing), miss = minutes lost by running into it with the wrong person or nobody (each half of a combo job counts), hurt = hearts lost along with them, hurt2 = the same for each half of a combo job, bonus = minutes gained by sending the right person, heart, fuel, pay = hearts, share of a full tank (on level 4 too little to skip the pump) and money for helping at the roadside, instead of the minutes
   // What comes up from behind (levels with `hunts`, as shares of the road). No helper, no bonus: steer out of its way.
