@@ -612,6 +612,8 @@
     nut(r) { ctx.beginPath(); for (let i = 0; i < 6; i++) ctx.lineTo(Math.cos(i * TAU / 6) * r, Math.sin(i * TAU / 6) * r); ctx.closePath(); inked(); dot(0, 0, r * .4, '#20242e'); dot(-r * .5, -r * .45, r * .16, SHINE); },
     bone(r) { ctx.beginPath(); for (const [x, y] of [[-.8, -.3], [-.8, .3], [.8, -.3], [.8, .3]]) { ctx.moveTo((x + .36) * r, y * r); ctx.arc(x * r, y * r, r * .36, 0, TAU); } ctx.rect(-r * .8, -r * .24, r * 1.6, r * .48); inked(); },
     note(r) { const w = ctx.lineWidth; for (const [c, l] of [[ctx.strokeStyle, w * 1.6 + r * .2], [ctx.fillStyle, r * .2]]) { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); ctx.moveTo(r * .1, r * .6); ctx.lineTo(r * .1, -r); ctx.quadraticCurveTo(r * .3, -r * .5, r * .8, -r * .45); ctx.stroke(); ctx.beginPath(); ctx.ellipse(-r * .25, r * .62, r * .3, r * .2, -.3, 0, TAU); ctx.stroke(); } ctx.fill(); },
+    shard(r) { // a splinter of the golden shield, in the same light as guard()
+      ctx.beginPath(); ctx.moveTo(-r * .8, r * .5); ctx.lineTo(r * .1, -r); ctx.lineTo(r * .8, r * .6); ctx.closePath(); ctx.globalAlpha *= .8; goldLight(r / .11); },
     glass(r) { ctx.beginPath(); ctx.moveTo(-r * .8, r * .5); ctx.lineTo(0, -r); ctx.lineTo(r * .8, r * .6); ctx.closePath(); inked(); ctx.fillStyle = SHINE; ctx.beginPath(); ctx.moveTo(-r * .45, r * .35); ctx.lineTo(0, -r * .6); ctx.lineTo(-r * .05, r * .4); ctx.fill(); },
     heart(r, p) { icon('❤️', 0, 0, r); ctx.lineWidth = Math.max(1.5, r * .16); ctx.beginPath(); ctx.moveTo(0, -r * .5); ctx.lineTo(-r * .2, -r * .15); ctx.lineTo(r * .18, r * .1); ctx.lineTo(-r * .05, r * .6); ctx.stroke(); }, // a cracked heart
     bam(r, p) { spiky(11, r, r * .62); inked(); ctx.fillStyle = '#ffe27a'; spiky(11, r * .72, r * .46); ctx.fill(); ctx.fillStyle = '#fff'; spiky(9, r * .42, r * .27); ctx.fill(); },
@@ -645,12 +647,13 @@
     for (let i = 0; i < 3; i++) { const a = R.t * 5 + i * TAU / 3, d = Math.sin(a); if (d > 0 !== front) continue; const z = w * (.2 + .045 * d); ctx.save(); ctx.globalAlpha = fade * (front ? 1 : .85); ctx.translate(p[0] + Math.cos(a) * w * .56, top + w * (.2 + .13 * d)); ctx.rotate(Math.sin(a * 2) * .25); ctx.drawImage(KSTAR, -z / 2, -z / 2, z, z); ctx.restore(); }
   }
   // the helmet's shield, after BombermanParty's: four golden shields of light turning round the rider, with small twinkles. Those in front stay below the head
+  function goldLight(u) { ctx.fillStyle = 'rgba(255,170,30,.16)'; ctx.fill(); for (const [c, l] of [['rgba(255,150,10,.22)', .036], ['rgba(255,200,70,.7)', .016], ['#fff1b0', .006]]) { ctx.strokeStyle = c; ctx.lineWidth = u * l; ctx.stroke(); } } // fills and edges a path in golden light. u: how big one metre is
   function guard(front) {
     if (!R.shield) return; const p = P(R.x, 0, 0), u = half * p[2], T0 = reduce ? .4 : performance.now() / 1000;
     for (let i = 0; i < 4; i++) {
-      const a = T0 * 2.97 + i * TAU / 4, d = Math.cos(a); if (d > 0 !== front) continue; const w = u * .15 * Math.max(.12, Math.abs(d)), h = u * .19, x = p[0] + Math.sin(a) * u * .3, y = p[1] - u * (front ? .2 : .27);
+      const a = T0 * 2.97 + i * TAU / 4, d = Math.cos(a); if (d > 0 !== front) continue; const w = u * .115 * Math.max(.12, Math.abs(d)), h = u * .145, x = p[0] + Math.sin(a) * u * .27, y = p[1] - u * (front ? .2 : .27);
       ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-w, -h * .78); ctx.quadraticCurveTo(-w * .45, -h * .84, 0, -h); ctx.quadraticCurveTo(w * .45, -h * .84, w, -h * .78); ctx.lineTo(w, -h * .1); ctx.quadraticCurveTo(w * .9, h * .62, 0, h); ctx.quadraticCurveTo(-w * .9, h * .62, -w, -h * .1); ctx.closePath();
-      ctx.globalAlpha = front ? 1 : .8; ctx.fillStyle = 'rgba(255,170,30,.24)'; ctx.fill(); for (const [c, l] of [['rgba(255,140,0,.28)', .06], ['rgba(255,190,40,.6)', .032], ['#fff1b0', .013]]) { ctx.strokeStyle = c; ctx.lineWidth = u * l; ctx.stroke(); } ctx.restore();
+      ctx.globalAlpha = front ? .6 : .45; goldLight(u); ctx.restore();
     }
     for (let i = 0; i < 4; i++) { if (i % 2 === (front ? 1 : 0)) continue; const c = T0 * 1.25 + i * .27, k = c % 1, n = Math.floor(c) * 7 + i * 13, z = u * .05 * Math.sin(k * Math.PI), x = p[0] + Math.sin(n * 2.4) * u * .34, y = p[1] - u * (.12 + .5 * Math.abs(Math.sin(n * 1.7)) + k * .08); ctx.fillStyle = '#ffe88a'; ctx.beginPath(); for (let q = 0; q < 8; q++) { const l = q % 2 ? z * .28 : z, b = q * TAU / 8; ctx.lineTo(x + Math.sin(b) * l, y - Math.cos(b) * l); } ctx.fill(); }
   }
@@ -677,7 +680,7 @@
   function crash(e, why) {
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
-    if (R.shield > 0) { ring(R.x, .3, 0, '#ffcf4a', 1); puff(R.x, .3, 0, 12, { s: 'glass', me: 1, c: ['#ffcf4a', '#fff1b0', '#ffae2e'], w: .4, v: 1.3 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
+    if (R.shield > 0) { ring(R.x, .3, 0, '#ffcf4a', 1); puff(R.x, .3, 0, 12, { s: 'shard', me: 1, w: .5, v: 1.4, r: .09, life: .9 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
     R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; fumes(16, .11); puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, 1.25); /* over what they say */
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
@@ -1022,7 +1025,7 @@
 
   function askAgain(id) { // the first wrong person at the finish only costs time and a star: they stay where they are with a ❌ over the head (e.no), the scooter rolls back and the rider chooses again. Riding into the same person again is a wrong choice too. Always leaves time for that second try
     const lost = Math.round(clamp(R.o.time + R.extra - R.clk - 5, 0, D.JOB.miss)); (R.end.no = R.end.no || {})[id] = 1; R.wrong = 1; R.wrongs++; R.back = 20; R.clk += lost;
-    glow('#e8352c'); fumes(30, .16); beep(300, .25, 'triangle', .07, 150); if (lost) pop(tr`−${lost} phút`, R.x, 0, .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
+    glow('#e8352c'); fumes(16, .12); beep(300, .25, 'triangle', .07, 150); if (lost) pop(tr`−${lost} phút`, R.x, 0, .95); hint(`<b class="ask">${tr`Hỏi nhầm rồi! Thử người khác.`}</b>` + (R.o.gossip ? heard(R.tips) : clues(R.o)), 9);
   }
   const asksFor = id => Object.keys(D.JOBS).find(q => D.JOBS[q].boss === R.o.boss && D.JOBS[q].ok[0] === id); // what this boss can demand of this person, if anything
   function demand(b) { // one of the boss's demands comes up the road: an ordinary roadblock, so the helpers, the bar and the penalty work as always. A different person each time, then the one only the shipper can do
@@ -1205,7 +1208,7 @@
       save.stars[o.n] = Math.max(save.stars[o.n] || 0, stars); if (first) save.level = o.n + 1; if (point(o.n)) delete save.point;
     }
     const sum = rows.reduce((q, w) => q + w[1], 0); save.money = Math.max(0, save.money + sum); persist();
-    if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); fumes(30, .16); }
+    if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); fumes(16, .12); }
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
@@ -1382,7 +1385,7 @@
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.56 : -.02, f: onDeck(() => { for (const q of R.puffs) { const p = P(q.x, .1 + q.a * .03, q.z); if (p[5] < NEAR) continue; ctx.fillStyle = `rgba(240,243,248,${.75 * (1 - q.a) * Math.min(1, q.a * 8)})`; cloud(p[0], p[1], half * p[2] * (.024 + q.a * .046) * q.r, q.v * 20); } }) });
     for (const e of R.ents) if (e.done) { if (e.id && e.z > -3) list.push({ z: e.z, f: () => sprite('c_' + e.id, .8, e.z - .3, .4, { rot: Math.sin(R.t * 7) * .05 }) }); } // standing by the way they made
     else if (e.id && e.id !== 'me' && !e.dead && !e.done) { const k = ran(e), z = runZ(e); list.push({ z, f: () => sprite('c_' + e.id, lerp(e.from + .25, e.x, k), z, .4 * girth(e.id), { y: k < 1 && !reduce ? Math.abs(Math.sin(R.t * 14)) * .05 : 0, rot: k < 1 ? Math.sin(R.t * 14) * .08 : 0 }) }); } // the person who was sent
-    if (R.buff.broken) list.push({ z: .04, f: onDeck(() => { for (let i = 0; i < 6; i++) { const k = reduce ? i / 6 : (R.t * .8 + i / 6) % 1, p = P(R.x + (i % 2 ? 1 : -1) * (.12 + k * .14), .12 + k * .5, 0); ctx.fillStyle = `rgba(38,41,50,${.8 * (1 - k) * Math.min(1, k * 8)})`; cloud(p[0], p[1], half * p[2] * (.035 + k * .06), i); } }) }); // a broken bike smokes on both sides, behind the rider
+    if (R.buff.broken) list.push({ z: .04, f: onDeck(() => { for (let i = 0; i < 6; i++) { const k = reduce ? i / 6 : (R.t * .8 + i / 6) % 1, p = P(R.x + (i % 2 ? 1 : -1) * (.15 + k * .2), .12 + k * .62, 0); ctx.fillStyle = `rgba(28,30,38,${.9 * (1 - k) * Math.min(1, k * 8)})`; cloud(p[0], p[1], half * p[2] * (.06 + k * .1), i); } }) }); // a broken bike smokes on both sides, behind the rider
     if (R.state !== 'home') list.push(...drawPx());
     for (const f of R.fx) if (f.img) list.push({ z: f.z, f: () => sprite(f.img, f.x, f.z, f.dw || .36, { rot: f.soft ? 0 : f.fly * f.a * 7, piv: .5, y: (f.lift || 0) * Math.max(0, 1 - f.a * 2) + Math.sin(Math.min(1, f.a) * Math.PI) * (f.soft ? .18 : .7), alpha: 1 - Math.max(0, f.a - .7) * 2.4, shadow: 0 }) });
     if (R.o.crew) stack(); /* every frame: time runs slowly while someone is chosen, and hud() goes by it */ tops = []; list.sort((a, b) => b.z - a.z).forEach(q => { if (q.z > -3.6) q.f(); }); tops.forEach(f => f());
