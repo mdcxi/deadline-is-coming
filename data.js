@@ -311,9 +311,9 @@ window.DATA = {
   HOLE: 2, // hearts a pothole costs
   POWER: n => n === 'x2' ? { mul: 2, plus: 1, big: 'x2 ❤️' } : n === '/2' ? { mul: .5, big: '/2 ❤️' } : { add: n, plus: n > 0, big: `${n > 0 ? '+' : '−'}${Math.abs(n)} ❤️` },
   WALLS: {
-    buffalo: { n: 'Đàn trâu', win: 'Bòoo. Đường này của tụi tui.' },
-    dump: { n: 'Đoàn xe rác', win: 'Húc nữa đi em, rác còn đầy xe nè.' },
-    barrier: { n: 'Rào công trình', win: 'Công trình này tới 2045 mới xong.' },
+    buffalo: { n: 'Đàn trâu', hit: 'Bạn bị đàn trâu tông trúng!' },
+    dump: { n: 'Đoàn xe rác', hit: 'Bạn bị đoàn xe rác tông trúng!' },
+    barrier: { n: 'Rào công trình', hit: 'Bạn tông trúng rào công trình!' },
   },
   WEATHER: {
     rain: { n: 'có mưa', right: 'coat', wrong: ['shades', 'icecream', 'shorts'], wear: 'Rain', ill: 'sick', say: 'Trời mưa! Chọn đồ.', ok: 'Khô ráo! 💵 +2', bad: 'Cảm lạnh rồi!', moan: ['Hắt xì!', 'Hắt... hắt... XÌ!', 'Sụt sịt... biết vậy mặc áo mưa.'] },
