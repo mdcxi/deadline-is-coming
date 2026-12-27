@@ -8,6 +8,7 @@
     'Có vẻ là vị khách *ngoài cùng bên phải* đấy!': 'Looks like the one *on the far right*!',
     'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!': 'Wrong customer? *6 minutes* gone. Deliver late, they complain and you\'re *fired*!',
     'Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!': 'This is your *HP*! Hit 0 and you *fail* the delivery!',
+    'Để ý *giờ giao hàng* nhé! Giao trễ là khách phàn nàn, ngươi *bị đuổi việc* đấy!': 'Watch the *delivery time*! If you are late, the customer complains and you *get fired*!',
     'VUỐT NGANG ĐỂ LÁI!': 'SWIPE TO STEER!',
     'Tông vào vật cản là bị *trừ HP* đấy!': 'Crash into an obstacle and you *lose HP*!',
     'NÉ ĐI!': 'DODGE!',

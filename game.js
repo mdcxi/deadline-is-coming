@@ -83,7 +83,11 @@
   // Outlined icons used across the game. Text may contain these emoji; they are swapped for the drawings on the page and on the canvas.
   const ICONS = { '❤️': { d: 'M0 13C-22 -2 -13 -17 0 -7C13 -17 22 -2 0 13Z', c: '#ff4d4d', n: 'tim' }, '🛡️': { d: 'M0 -14C4 -10 9 -9 13 -9C13 3 9 10 0 14C-9 10 -13 3 -13 -9C-9 -9 -4 -10 0 -14Z', c: '#4aa8ff', n: 'khiên' }, '💵': { d: 'M-13 0A13 13 0 1 0 13 0A13 13 0 1 0 -13 0Z', c: '#ffc93c', n: 'tiền' }, '⛽': { d: 'M-9 13L-9 -13L6 -13L6 13Z', c: '#ef5f55', n: 'xăng' } }, ICON = /(❤️|🛡️|💵|⛽)/, PICS = { '❤️': 'heart', '💵': 'coin', '⛽': 'gas' };
   const clue = t => t.replace(/\*(.+?)\*/g, '<u class="key">$1</u>'); // *word* in a label: a clue to who can help
-  const icons = html => html.replace(/❤️|🛡️|💵|⛽/g, k => PICS[k] ? `<em class="ico ${{ '💵': 'coin', '⛽': 'gas' }[k] || 'hrt'}" role="img" aria-label="${tr(ICONS[k].n)}"></em>` : `<svg class="ico" viewBox="-18 -18 36 36" role="img" aria-label="${tr(ICONS[k].n)}"><path d="${ICONS[k].d}" fill="${ICONS[k].c}" stroke="#20242e" stroke-width="6" paint-order="stroke" stroke-linejoin="round"/></svg>`);
+  // the upgrades' own pictures, drawn like the shield: flat colours in one dark outline. [colour, path], back to front
+  const DRAWN = { '💊': [['#ff5a5a', 'M-10.6 0A7.5 7.5 0 0 1 -10.6 -10.6A7.5 7.5 0 0 1 0 -10.6L5.3 -5.3L-5.3 5.3Z'], ['#ffc93c', 'M10.6 0A7.5 7.5 0 0 1 10.6 10.6A7.5 7.5 0 0 1 0 10.6L-5.3 5.3L5.3 -5.3Z']],
+    '🛵': [['#fff', 'M-14.5 9.5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM7.5 9.5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z'], ['#ffc93c', 'M-16 6.5C-16.5 0 -12 -3.5 -5 -3.5C-3 -3.5 -3 5 0 5H4.5C6 0 6 -6 5.5 -11.5H8.5C9 -5 10.5 1 15.5 5L14 6.5C11 5 8 6 7 9H-5.5C-6 3.5 -14 3 -16 6.5Z'], ['#ff5a5a', 'M-14.5 -7.5C-11 -8.5 -8 -7.5 -4.5 -7.5V-5H-14.5Z'], ['#fff', 'M2.5 -13.5H9.5V-12H2.5Z']] };
+  const sticker = k => { const parts = DRAWN[k]; return `<svg class="ico" viewBox="-18 -18 36 36" aria-hidden="true">${['stroke="#20242e" stroke-width="6" stroke-linejoin="round"', ''].map(o => parts.map(([c, d]) => `<path d="${d}" fill="${c}" ${o}/>`).join('')).join('')}</svg>`; };
+  const icons = html => html.replace(/❤️|🛡️|💵|⛽|💊|🛵/g, k => DRAWN[k] ? sticker(k) : PICS[k] ? `<em class="ico ${{ '💵': 'coin', '⛽': 'gas' }[k] || 'hrt'}" role="img" aria-label="${tr(ICONS[k].n)}"></em>` : `<svg class="ico" viewBox="-18 -18 36 36" role="img" aria-label="${tr(ICONS[k].n)}"><path d="${ICONS[k].d}" fill="${ICONS[k].c}" stroke="#20242e" stroke-width="6" paint-order="stroke" stroke-linejoin="round"/></svg>`);
   function sheet(html) { $('box').innerHTML = icons(html); $('sheet').classList.add('on'); $('box').scrollTop = 0; }
   const hideSheet = () => $('sheet').classList.remove('on');
 
@@ -370,16 +374,12 @@
   const swift = n => V * (n < 4 ? 1.15 + .05 * n : 1.4 + .02 * Math.min(n - 4, 6) + .01 * Math.max(0, n - 10)); // every level rides a little faster, with a jump on level 4: 1.2, 1.25, 1.3, 1.4 times V, 1.52 on level 10, 1.62 on 20
   let R = null, cw = 0, ch = 0, dpr = 1;
   const cv = $('cv'), ctx = cv.getContext('2d');
-  // A screen too low or too narrow for everything to stand clear of each other (a phone on its side, a small window) shows the whole game smaller instead: the layout is never tighter than ROOM. SHRINK = how much smaller; sizes read with getBoundingClientRect have to be divided by it
-  const ROOM = [340, 600]; let SHRINK = 1;
-  function fit() {
-    const W = document.documentElement.clientWidth, H = window.innerHeight - (W >= 600 ? 32 : 0), s = $('app').style; SHRINK = Math.min(1, W / ROOM[0], H / ROOM[1]);
-    s.flex = SHRINK < 1 ? 'none' : ''; s.width = SHRINK < 1 ? Math.min(450, W / SHRINK) + 'px' : ''; s.height = SHRINK < 1 ? H / SHRINK + 'px' : ''; s.transform = SHRINK < 1 ? `scale(${SHRINK})` : '';
-  }
-  function resize() { fit(); const b = { width: cv.clientWidth, height: cv.clientHeight }; if (!b.width) return; dpr = Math.min(2, window.devicePixelRatio || 1); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; $('ride').classList.toggle('squat', squat()); if (R && R.state !== 'home') seat(); }
+  // The whole game is laid out for one phone (at least 390 x 760) and drawn larger or smaller to fill the screen, see FIT in index.html. SHRINK = how much larger or smaller. Sizes read with getBoundingClientRect have to be divided by SEEN: the same, or 1 in older browsers, where such sizes leave the zoom out
+  let SHRINK = 1, SEEN = 1; const fit = () => { SHRINK = window.FIT ? FIT() : 1; const a = $('app'), k = a.getBoundingClientRect().width / a.offsetWidth; SEEN = Math.abs(k - SHRINK) <= Math.abs(k - 1) ? SHRINK : 1; };
+  function resize() { fit(); const b = { width: cv.clientWidth, height: cv.clientHeight }; if (!b.width) return; dpr = Math.min(2, (window.devicePixelRatio || 1) * SHRINK); cw = b.width; ch = b.height; cv.width = cw * dpr; cv.height = ch * dpr; $('ride').classList.toggle('squat', squat()); if (R && R.state !== 'home') seat(); }
   let FOOT = 0, SLOT = 0, CARD = 101, LID = 0; // under the panel at the top, close together while someone is chosen: the time bar, the sign saying what is wrong (from SLOT down), the helpers' cards (CARD high as measured, at most down to FOOT). LID = where the cards end right now, 0 while they are away: nothing is written on the street above it
   const TEXT = () => squat() ? 23 : 27, signH = two => Math.round(TEXT() * (two ? 2.55 : 1.45)); // the sign's letters and its height, with one line or two
-  const underHud = () => { const y = Math.max($('hud').getBoundingClientRect().bottom, $('fuel').getBoundingClientRect().bottom) / SHRINK - cv.getBoundingClientRect().top / SHRINK || 165; $('ride').style.setProperty('--hud', y + 'px'); return y; }; // where the map, clock and petrol end; measured again when needed, as they are still empty at first
+  const underHud = () => { const y = Math.max($('hud').getBoundingClientRect().bottom, $('fuel').getBoundingClientRect().bottom) / SEEN - cv.getBoundingClientRect().top / SEEN || 165; $('ride').style.setProperty('--hud', y + 'px'); return y; }; // where the map, clock and petrol end; measured again when needed, as they are still empty at first
   const NEAR0 = D.JOB.near; // see seat()
   const posted = () => R && R.ents.length ? jobs().concat(R.ents.filter(q => q.t !== 'job' && unsolved(q))).filter(q => !q.id && q.z < D.JOB.see).sort((a, c) => a.z - c.z)[0] : null; // whose sign is up
   function stack() { LID = $('ride').classList.contains('hascrew') && calling() ? 1 : 0; const e = posted(), h = e ? signH(aside(e)) + 8 : LID ? stack.h || 0 : 0; /* the cards stay put while the helper runs there */ if (stack.h !== h || stack.at !== SLOT) { stack.h = h; stack.at = SLOT; $('ride').style.setProperty('--cards', SLOT + h + 'px'); } if (LID) LID = SLOT + h + CARD; } // the cards right below the sign, whatever its height
@@ -484,7 +484,7 @@
     R = { o: { ...o }, ...p, top: swift(o.n) * (1 + swifter()), easy: 1, pin: null, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + vigor(), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
-  function idle() { if (R && R.state === 'home') return; /* one street for the whole home screen: it does not jump when another level is picked or something is bought */ queue = []; $('time').classList.remove('look'); $('fuel').parentNode.classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(1), { ev: [], pz: null }); R.state = 'home'; R.sky = 'day'; } // the bike cruising behind the home screen, by day whatever the level
+  function idle() { if (R && R.state === 'home') return; /* one street for the whole home screen: it does not jump when another level is picked or something is bought */ queue = []; $('time').classList.remove('look'); $('hud').classList.remove('due'); $('fuel').parentNode.classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(1), { ev: [], pz: null }); R.state = 'home'; R.sky = 'day'; } // the bike cruising behind the home screen, by day whatever the level
   function startRide(o) {
     if (o.hidden) { const who = [o, ...o.more].map(q => q.cust); save.seen = [...who, ...save.seen.filter(q => !who.includes(q))].slice(0, 3); persist(); }
     queue = []; const pt = o.leg ? point(o.n) : null; if (pt) o = { ...o, life: Math.max(3, Math.round(pt.pow * D.DROP.keep)) };
@@ -500,7 +500,7 @@
   function talk(...lines) { queue.push(...lines); if (R.state === 'ride') { R.state = 'talk'; hush(); chat(); } }
   const framed = (who, name, text) => `<i><u style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></u><b>${name}</b></i><div><p>${icons(clue(text))}</p></div>`; // a portrait in its frame, with the name, beside the note: helpers and bosses alike
   function chat() {
-    const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('time').classList.toggle('look', !!(q && q[3] && q[3].clock)); $('fuel').parentNode.classList.toggle('look', !!(q && q[3] && q[3].fuel));
+    const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('time').classList.toggle('look', !!(q && q[3] && q[3].clock)); $('hud').classList.toggle('due', !!(q && q[3] && q[3].clock === 2)); /* 2 = the whole panel with the hours stands out, the rest of the top goes dark */ $('fuel').parentNode.classList.toggle('look', !!(q && q[3] && q[3].fuel));
     if (!q) { if (R && R.state === 'talk') R.state = 'ride'; return; }
     const [who, text, want, L] = q; if (L && L.ok && L.ok(L)) { queue.shift(); return chat(); } asked = performance.now(); box.classList.toggle('tut', !!L); box.classList.toggle('point', !!want || !!(L && L.ok)); team();
     if (L) { underHud(); // a command stands on the street in capitals, with the hand; anything to explain is said by the black cat beside the note
@@ -512,10 +512,10 @@
   }
   function nextTalk() { if (!queue.length || queue[0][2] || queue[0][3] && (queue[0][3].ok || performance.now() - asked < 350)) return; queue.shift(); chat(); } // a finger still busy steering does not skip a lesson
   function swipe(d) { const p = P(R.x, 0, 0), w = half * (d ? .62 : 1), tip = w / 2 + 28, hand = w * .42 + 72, mid = clamp(p[0] + d * w / 2, d < 0 ? hand : tip, cw - (d < 0 ? tip : hand)); /* the hand reaches past the tip of the arrow: all of it stays on screen */ return `<span class="swipe${d ? '' : ' both'}" style="left:${mid}px;top:${Math.min(p[1] + 34, ch - 62)}px;width:${w}px;--d:${d < 0 ? -1 : 1}">${HAND}</span>`; } // d: 0 = both ways
-  // The first ride: standing still until the first swipe, then at the first obstacle whose heart that is and what a crash costs, the first boards and the people at the finish, each when it is close.
+  // The first ride: standing still while the cat points at the hours (now, due) and until the first swipe, then at the first obstacle whose heart that is and what a crash costs, the first boards and the people at the finish, each when it is close.
   function tut() {
     const G = D.GUIDE, hp = () => power(...lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
-    if (R.tut === 1) { R.tut = 2; say3([G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
+    if (R.tut === 1) { R.tut = 2; say3([G.due, { aim: me, clock: 2 }], [G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
     else if (R.tut === 2 && R.t > 1) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: q, x: clamp(R.tx, -.5, .5), mid: 1 }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
     else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.heart, { aim: hp }], [G.foe, { aim: () => { ent(e); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
     else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].plus ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
@@ -591,7 +591,7 @@
     gains = gains.filter(g => g.r === R && R.state !== 'home' || g.el.remove()); if (!['ride', 'over'].includes(R.state)) return;
     const to = $('time').lastElementChild, box = $('ride').getBoundingClientRect(), wait = FLY.pop + FLY.set + FLY.hold;
     gains = gains.filter(g => {
-      g.a += dt; const k = clamp((g.a - wait) / (reduce ? .01 : FLY.go), 0, 1), e = (1 - Math.cos(Math.PI * k)) / 2, y0 = g.y - risen(Math.min(g.a, wait)), q = to.getBoundingClientRect(), X = ((q.left + q.right) / 2 - box.left) / SHRINK, Y = (q.top + q.height * .68 - box.top) / SHRINK, bx = lerp(g.x, X, .1), by = Y + (y0 - Y) * .1;
+      g.a += dt; const k = clamp((g.a - wait) / (reduce ? .01 : FLY.go), 0, 1), e = (1 - Math.cos(Math.PI * k)) / 2, y0 = g.y - risen(Math.min(g.a, wait)), q = to.getBoundingClientRect(), X = ((q.left + q.right) / 2 - box.left) / SEEN, Y = (q.top + q.height * .68 - box.top) / SEEN, bx = lerp(g.x, X, .1), by = Y + (y0 - Y) * .1;
       g.el.style.opacity = 1; g.el.style.transform = `translate(${lerp(lerp(g.x, bx, e), lerp(bx, X, e), e)}px,${lerp(lerp(y0, by, e), lerp(by, Y, e), e)}px) translate(-50%,-50%) scale(${popIn(g.a)})`;
       if (k < 1) return true; g.el.remove(); R.due = R.due == null ? dueAt() : R.due; R.tick = 1 / FLY.count; R.jump = .3; beep(880, .14, 'triangle', .05, 1320); return false;
     });
@@ -1282,7 +1282,7 @@
     setTimeout(receipt, chat.length ? 3900 : 700); run.skip = chat.length ? receipt : null; // tap to skip the chat
   }
   function mailIn() { // the mailbox button shows itself in the middle of the screen, then flies to the left
-    const b = $('mailb'), h = $('home'); if (reduce || !b.animate) return; const q = b.getBoundingClientRect(), w = h.getBoundingClientRect(), x = w.left + w.width / 2 - q.left - q.width / 2, y = w.top + w.height * .45 - q.top - q.height / 2, to = (a, c, z) => `translate(${x * a}px,${y * c}px) scale(${z})`;
+    const b = $('mailb'), h = $('home'); if (reduce || !b.animate) return; const q = b.getBoundingClientRect(), w = h.getBoundingClientRect(), x = (w.left + w.width / 2 - q.left - q.width / 2) / SEEN, y = (w.top + w.height * .45 - q.top - q.height / 2) / SEEN, to = (a, c, z) => `translate(${x * a}px,${y * c}px) scale(${z})`;
     h.classList.add('fly'); const fly = b.animate([{ transform: to(1, 1, 0), easing: 'ease-out' }, { transform: to(1, 1, 2.5), offset: .14 }, { transform: to(1, 1, 2.1), offset: .2 }, { transform: to(1, 1, 2.2), offset: .48, easing: 'ease-in' }, { transform: to(.55, .8, 1.8), offset: .66, easing: 'ease-out' }, { transform: to(0, 0, 1), offset: .88 }, { transform: 'scale(1.18)', offset: .94 }, { transform: 'none' }], { duration: 1900, delay: CUT, fill: 'backwards' });
     setTimeout(() => beep(660, .16, 'triangle', .05, 990), CUT + 100); fly.finished.catch(() => { /* cut short */ }).then(() => { h.classList.remove('fly'); beep(880, .09, 'triangle', .05, 1100); });
   }
@@ -1406,10 +1406,10 @@
     const w = R.way, k = w ? rise(w, R.dist) : 0, dark = w && w.k === 'down' ? clamp((R.dist - w.s0) / 3, 0, 1) * clamp((w.s0 + D.WAY.len - R.dist) / 3, 0, 1) : 0, inside = dark > .5, list = [];
     SX = w && w.k === 'up' ? w.side * (EDGE + OUT) * k : 0; SY = w && w.k === 'up' ? HIGH * k : 0;
     if (inside) tunnel(w); else {
-    const sky = SKY[R.sky], g = ctx.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); ctx.fillStyle = g; ctx.fillRect(-9, 0, cw + 18, hy + 2);
+    const sky = SKY[R.sky], g = ctx.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); ctx.fillStyle = g; ctx.fillRect(-9, 0, cw + 18, hy + 2); const far0 = sc(160), rim = hy + ((py - hy) + SY * half) * far0; /* where the road ends: ground and skyline meet there, a little below the true horizon, or a bare strip shows above the road */ ctx.fillStyle = sky[1]; ctx.fillRect(-9, hy, cw + 18, rim - hy + 1);
     R.pan = EYE[2] * 9 * half / K; /* not CAM: the skyline must not slide when the view deepens */ ctx.fillStyle = sky[2]; ctx.globalAlpha = .75;
-    for (let i = -1; i < 12; i++) { const w = cw / 8, x = ((i * w - R.pan) % (cw + w * 2) + cw + w * 2) % (cw + w * 2) - w, h = 24 + (i * 37 % 5 + 2) * 9; ctx.fillRect(x, hy - h, w * .8, h); } ctx.globalAlpha = 1;
-    ctx.fillStyle = '#c9bda8'; ctx.fillRect(-9, hy, cw + 18, ch - hy);
+    for (let i = -1; i < 12; i++) { const w = cw / 8, x = ((i * w - R.pan) % (cw + w * 2) + cw + w * 2) % (cw + w * 2) - w, h = 24 + (i * 37 % 5 + 2) * 9; ctx.fillRect(x, rim - h, w * .8, h); } ctx.globalAlpha = 1;
+    ctx.fillStyle = '#c9bda8'; ctx.fillRect(-9, rim, cw + 18, ch - rim);
     // crossings: chosen ones, and the next one still ahead
     const cross = [...R.xs, ...[...R.ents, ...R.ev].filter(q => q.t === 'junc' && !q.past).map(q => ({ s: q.s, d: 0, roads: R.o.map.parts[q.i].roads })), ...[...R.ents, ...R.ev].filter(q => q.t === 'tee' && !q.past).map(q => ({ s: q.s, d: 0, tee: 1 }))].filter(q => q.s - R.dist < 62 && q.s - R.dist > -30), hit = (a, b) => cross.find(q => b > q.s && a < q.s + q.n);
     for (const q of cross) { q.w = q.tee ? THIN : 1; q.r = RAD * q.w; q.n = q.d ? q.r * Math.PI / 2 : 2 * q.r; } // half width, corner size and length of each crossing

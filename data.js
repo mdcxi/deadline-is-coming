@@ -97,7 +97,7 @@ window.DATA = {
   // Levels with `crew` have jobs on the road instead of heart boards: tap a person to send them. After a job done right they sit out the next stop.
   // What the tutorial says besides `hi`.
   // heart to wrong: the lessons of the first ride (`tut` in game.js). The ones in capitals stand on the street itself until the rider has done it.
-  GUIDE: { multi: 'Từ nay có *đơn ghép*: nhiều khách, một chuyến! Giao xong người này, chạy *tiếp* tới người sau. Lỡ thua thì chạy lại từ *đơn đang giao* thôi!', heart: 'Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!', swipe: 'VUỐT NGANG ĐỂ LÁI!',
+  GUIDE: { multi: 'Từ nay có *đơn ghép*: nhiều khách, một chuyến! Giao xong người này, chạy *tiếp* tới người sau. Lỡ thua thì chạy lại từ *đơn đang giao* thôi!', heart: 'Đây là *HP* của ngươi! Về 0 là *thất bại*, khỏi giao hàng!', due: 'Để ý *giờ giao hàng* nhé! Giao trễ là khách phàn nàn, ngươi *bị đuổi việc* đấy!', swipe: 'VUỐT NGANG ĐỂ LÁI!',
     foe: 'Tông vào vật cản là bị *trừ HP* đấy!', dodge: 'NÉ ĐI!',
     board: 'Bảng *xanh cộng HP*, bảng *đỏ trừ HP*. Chọn cho khéo đấy!', side: 'QUA BẢNG XANH!',
     find: 'Ba người này chỉ có *một vị khách đúng*. Đọc kỹ *miêu tả* rồi hãy chọn!', spot: ['Có vẻ là vị khách *ngoài cùng bên trái* đấy!', 'Có vẻ là vị khách *đứng chính giữa* đấy!', 'Có vẻ là vị khách *ngoài cùng bên phải* đấy!'], wrong: 'Giao sai người là *mất 6 phút*. Trễ đơn thì khách phàn nàn, ngươi *bị đuổi việc* đấy!',
