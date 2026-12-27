@@ -1239,7 +1239,7 @@
     if (!ok) { // lost: same order, same boards, try another way
       const run = R, w = D.WALLS[R.pz.wall]; hushEngine(); clip('dead', .15, 200, .3, 'triangle', .07, 90);
       setTimeout(() => { if (R !== run) return;
-        sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : heroPic()])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : run.late ? tr`Trễ giờ rồi!` : tr`Hết ❤️ rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : run.late ? tr`Đồ nguội hết, khách hủy đơn. Thử lại nha!` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
+        sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[wall ? R.pz.wall : heroPic()])}"><h2 class="bad">${wall ? tr`Không đủ ❤️!` : run.late ? tr`Trễ giờ rồi!` : tr`Hết tim rồi!`}</h2><p class="q">${wall ? `${w.n}: “${w.win}”` : run.late ? tr`Đồ nguội hết, khách hủy đơn. Thử lại nha!` : tr`Nằm bẹp dí như cái CV bị từ chối.`}</p>
           ${wall ? `<div class="kv"><span>${tr`❤️ của bạn`}</span><b class="neg">${R.pow}</b></div><div class="kv"><span>${tr`Cần có`}</span><b>${R.pz.need}</b></div><div class="kv"><span>${tr`Đã chọn`}</span><b style="white-space:normal;text-align:right">${R.path.join(', ')}</b></div><p class="q">${tr`Các bảng vẫn y như cũ. Thử đổi một lựa chọn xem!`}</p>` : ''}
           <button class="btn" id="again">${again()}</button><button class="btn line" id="give">${tr`Về nhà`}</button></div>`);
         $('again').onclick = () => cut(() => run.o.crew && run.o.n > 4 ? phone(run.o.n) : startRide(run.o)); $('give').onclick = () => cut(home0);
@@ -1260,7 +1260,7 @@
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
-      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>${stars < 3 ? `<p class="q">${tr`Thiếu sao vì: ${[R.hits ? tr`bị va chạm` : '', R.wrongs ? tr`hỏi nhầm người` : ''].filter(Boolean).join(', ')}.`}</p>` : ''}` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again() : first ? tr`Về phòng trọ` : next ? tr`Level tiếp theo` : tr`Về nhà`}</button></div>`);
+      sheet(`<div class="in">${face}<h2${right ? '' : ' class="bad"'}>${title}</h2>${right ? `<p class="big">${starRow(stars)}</p>` : ''}${right ? rows.map(q => `<div class="kv"><span>${q[0]}</span><b class="${q[1] < 0 ? 'neg' : 'pos'}">${signed(q[1])}</b></div>`).join('') + `<div class="kv t"><span>${tr`Tổng`}</span><b>${signed(sum)}</b></div>` : `<p class="q">${mystery(o) ? tr`Không phải người này rồi! Đơn sau nhớ đọc kỹ hồ sơ nha.` : tr`Đơn này của ${custOf(o).n}: ${custOf(o).d}`}</p>`}<button class="btn" id="ok">${!right ? again() : next ? tr`Level tiếp theo` : tr`Về nhà`}</button></div>`);
       $('ok').onclick = () => right && first && o.n > 1 ? night(o.n) : cut(() => !right ? (o.crew && o.n > 4 || o.hidden ? phone(o.n) : startRide(o)) : home(next ? o.n + 1 : o.n));
     };
     R.bubbles = [];
