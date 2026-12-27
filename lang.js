@@ -604,7 +604,7 @@
     // the opening story, see comic.js
     'LỄ TỐT NGHIỆP': 'GRADUATION',
     'I.T': 'I.T.',
-    'xuất sắc': 'of the month',
+    'xuất sắc': 'the month',
     'Đã gửi 200 CV': '200 CVs sent',
     'ngày nữa': 'days left',
     'MÌ': 'RAMEN',
