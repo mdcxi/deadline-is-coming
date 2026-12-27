@@ -149,8 +149,8 @@
     heroRain: wearing(WEAR.Rain), goldRain: wearing(WEAR.Rain, GOLD),
     heroHeat: wearing(WEAR.Heat), goldHeat: wearing(WEAR.Heat, GOLD),
     heroCold: wearing(WEAR.Cold), goldCold: wearing(WEAR.Cold, GOLD),
-    // petrol, in the kit's own hand (as its gear and envelope): cream, a thick wine-red outline
-    gas: `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="196" viewBox="-2 0 80 98"><g stroke="#fff" stroke-width="17" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M14 82 L14 20 Q14 10 24 10 L52 10 Q62 10 62 20 L62 82 Z"/><rect x="8" y="78" width="60" height="11" rx="5"/></g><g stroke="#6f2138" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">` +
+    // petrol, in the kit's own hand (as its gear and envelope), outlined in the brown of the wooden frames
+    gas: `<svg xmlns="http://www.w3.org/2000/svg" width="152" height="188" viewBox="0 3 76 94"><g stroke="#98523f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">` +
       P('M14 82 L14 20 Q14 10 24 10 L52 10 Q62 10 62 20 L62 82 Z', '#ef5f55') + P('M18 66 L58 66 L58 79 L18 79 Z', '#cf4549', N) + R(23, 20, 30, 21, 4, '#fdebc8', 'stroke-width="5"') + R(8, 78, 60, 11, 5, '#fdebc8') +
       P('M38 47 Q48 58 38 64 Q28 58 38 47 Z', '#fdebc8', N) + '</g></svg>',
     // the shipper from the front, for the progress bar: the green helmet with its white stripe

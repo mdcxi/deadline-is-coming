@@ -157,6 +157,6 @@ body{background:#4a2a26}
 .gas{display:inline-block;background:var(--gas) center/contain no-repeat}
 /* little time left: the clock flashes red. On #time itself, because what is inside is written anew all the time */
 #time.hot:not(.hold){animation:hurry .6s infinite steps(1)}@keyframes hurry{50%{color:#f0182d;-webkit-text-stroke:5px #fff}}#time{paint-order:stroke fill}#time small{-webkit-text-stroke:0}#time.hot span:last-child{-webkit-text-stroke:0}
-/* its frame: the same brown wood as the map above it, and exactly as wide; the icon alone has the white rim */
+/* its frame: the same brown wood as the map above it, and exactly as wide; the icon has the same brown line */
 #fuel{background:#a24d3c;border:3px solid var(--wood);box-shadow:0 0 0 2px var(--woodd);margin:12px 2px 4px 12px;padding:0 4px 0 24px}#fuel div{height:16px;border:0;border-image:none;border-radius:6px;background:#fff3dd;overflow:hidden}#fuel i{left:0;top:0;bottom:0;max-width:none;border-radius:0}#fuel span{width:40px;height:48px;left:-17px;top:-11px}#fuel.low{animation:thirst .7s infinite steps(1)}@keyframes thirst{0%{box-shadow:0 0 0 2px var(--woodd),0 0 0 5px #ff2d1f;background:#d5281f}50%{box-shadow:0 0 0 2px var(--woodd);background:#a24d3c}}
 #ride:has(#left.look) #talk.tut>img{top:calc(192px + env(safe-area-inset-top))}#ride:has(#left.look) #talk.tut>div{top:calc(199px + env(safe-area-inset-top))}
