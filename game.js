@@ -1214,7 +1214,7 @@
   function openPhone() {
     if (!R || R.state !== 'ride') return; R.state = 'pause'; const o = R.o, c = custOf(o), late = o.time + R.extra - R.clk;
     const tile = (k, v, bad) => `<span><small>${k}</small><b${bad ? ' class="neg"' : ''}>${v}</b></span>`, wall = !(o.crew && !mixed(o) || !R.pz.need || !R.wall && gone() > o.len * .9 || !o.crew && R.pz.open);
-    sheet(`<div class="bh"><span>Level ${o.n}</span></div><div class="chart${o.map ? ' tall' : ''}"><canvas id="big"></canvas></div><div class="in">${o.map ? `<p class="roads">${Object.values(D.ROADS).map(q => `<span><i style="background:${q.c}"></i>${q.n}</span>`).join('')}</p>` : ''}<h2>${mystery(o) ? tr`Khách là ai đây?` : tr`Giao cho ${c.n}`}</h2><b class="to">${o.to}</b>${mystery(o) ? '' : `<p class="to">${c.d}</p>`}<p class="q">“${o.note}”</p>
+    sheet(`<div class="bh"><span>Level ${o.n}</span></div><div class="chart${o.map ? ' tall' : ''}"><canvas id="big"></canvas></div><div class="in">${o.map ? legend() : ''}<h2>${mystery(o) ? tr`Khách là ai đây?` : tr`Giao cho ${c.n}`}</h2><b class="to">${o.to}</b>${mystery(o) ? '' : `<p class="to">${c.d}</p>`}<p class="q">“${o.note}”</p>
       <div class="tiles">${tile(tr`Còn lại`, `${meters(Math.max(0, togo()))} m`)}${tile(tr`Bây giờ`, clock(o, R.clk))}${tile(tr`Giao trước`, clock(o, o.time + R.extra), late < 10)}${wall ? tile(D.WALLS[R.pz.wall].n, R.pow >= R.pz.need ? tr`đủ ❤️ phá` : tr`thiếu ${R.pz.need - R.pow} ❤️`, R.pow < R.pz.need) : ''}</div>
       ${!mystery(o) ? '' : o.gossip ? about(o) : `<div class="prof"><small>${tr`Hồ sơ khách`}</small>${clues(o)}</div>`}
       <div class="two"><button class="btn line" id="quit">${tr`Về nhà`}</button><button class="btn" id="go">${tr`Chạy tiếp`}</button></div></div>`);
@@ -1222,7 +1222,14 @@
     $('go').onclick = () => { hideSheet(); R.state = 'ride'; }; $('quit').onclick = () => cut(home0);
   }
   $('mini').onclick = openPhone; $('pause').onclick = () => settings(1);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) openPhone(); });
+  function comeBack() { // the player left the game in the middle of a ride: ask before going on
+    if (!R || R.state !== 'ride') return; R.state = 'pause'; const at = Math.max(0, Math.min(100, gone() / R.o.len * 100));
+    sheet(`<div class="in"><img class="cust" alt="" src="${A.url(A.src[heroPic()])}"><h2>${tr`Mừng bạn quay lại!`}</h2><p class="q">${tr`Chơi tiếp chuyến đang chạy dở?`}</p>
+      <div class="trip"><p><b>Level ${R.o.n}</b><span>${tr`Còn ${meters(Math.max(0, togo()))} m`}</span></p><div><i style="width:${at}%"></i><s style="left:${at}%;background-image:url(&quot;${A.url(A.src.face).replace(/'/g, '%27')}&quot;)"></s>${$('prog').querySelector('svg').outerHTML}</div></div>
+      <div class="two"><button class="btn line" id="quit">${tr`Không`}</button><button class="btn" id="go">${tr`Có`}</button></div></div>`);
+    $('go').onclick = () => { hideSheet(); R.state = 'ride'; }; $('quit').onclick = () => cut(home0);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) comeBack(); });
 
   // ---------- results ----------
   const again = () => tr`Chơi lại`;
