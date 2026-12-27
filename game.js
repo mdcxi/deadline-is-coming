@@ -545,7 +545,7 @@
   const pop = (t, x, z, c = '#fff', y = .5) => R.fx.push({ t, x, z, y: z < 2 ? Math.max(.95, y) : y, c, a: 0 }); // near the rider: over the hearts, never on the head
   // ---------- effects: chunky cartoon shapes with the same dark outline as the drawings ----------
   // puff(where, how many, look): s = shape, c = colours, v = how far they fly, up = lift, g = gravity, life in seconds, r = size, me = stays with the rider
-  const STAR = ['#ffcf33', '#fff', '#ff8f2e'], PARTY = ['#ffcf33', '#54cf7a', '#4aa8ff', '#ff5a8a', '#fff'];
+  const STAR = ['#ffcf33', '#ffcf33', '#ff8f2e'], PARTY = ['#ffcf33', '#54cf7a', '#4aa8ff', '#ff5a8a', '#fff'];
   function puff(x, y, z, n, o = {}) {
     if (reduce) return; const q = { s: 'star', c: STAR, v: .9, up: 1.1, g: 2.4, life: .7, r: .07, ...o }, m = Math.random;
     for (let i = 0; i < n && R.px.length < 170; i++) { const a = m() * TAU, v = q.v * (.4 + m() * .8); R.px.push({ s: q.s, me: q.me, x: x + (q.w || 0) * (m() - .5), y, z, vx: Math.cos(a) * v + (q.dx || 0), vy: q.up * (.5 + m() * .8), g: q.g, a: 0, life: q.life * (.7 + m() * .5), r: q.r * (.7 + m() * .6), c: q.c[Math.floor(m() * q.c.length)], rot: m() * TAU, spin: (m() - .5) * (q.s === 'feather' || q.s === 'leaf' ? 5 : 12), v2: m() < .35 }); }
@@ -573,13 +573,12 @@
   const spiky = (n, a, b) => { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const t = i * Math.PI / n, l = i % 2 ? b : a; ctx.lineTo(Math.sin(t) * l, -Math.cos(t) * l); } ctx.closePath(); };
   const inked = () => { ctx.stroke(); ctx.fill(); }, dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }, SHINE = 'rgba(255,255,255,.75)', SHADE = 'rgba(32,36,46,.2)';
   const SHAPES = { // r = size on screen, p = the particle, k = how far through its life
-    star(r) { spiky(5, r, r * .47); inked(); ctx.fillStyle = SHADE; ctx.beginPath(); ctx.moveTo(0, -r); for (let i = 1; i < 6; i++) { const l = i % 2 ? r * .47 : r; ctx.lineTo(Math.sin(i * Math.PI / 5) * l, -Math.cos(i * Math.PI / 5) * l); } ctx.fill(); dot(-r * .2, -r * .2, r * .15, SHINE); },
-    dust(r, p) { // a little cloud: outline first, then the lobes over it, a shaded belly and a light top
-      const L = [[-.55, .1, .5], [.5, .15, .52], [0, -.3, .62], [.05, .3, .5]]; if (r < 5) { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); return inked(); }
-      ctx.beginPath(); for (const [x, y, s] of L) { ctx.moveTo((x + s) * r, y * r); ctx.arc(x * r, y * r, s * r, 0, TAU); } inked(); dot(.1 * r, .32 * r, r * .36, SHADE); dot(-.18 * r, -.42 * r, r * .2, SHINE); },
+    star(r, p) { const im = tinted(p.c), z = r * 2; if (im) ctx.drawImage(im, -z / 2, -z / 2, z, z * im.height / im.width); }, // the UI kit's star
+    dust(r, p, k) { cloud(0, 0, r * (.6 + k * .7), p.rot); }, // the same soft puff as the exhaust: no outline, growing as it fades
     conf(r, p) { const f = Math.cos(p.rot * 1.7); if (p.v2) { ctx.strokeStyle = p.c; ctx.lineWidth = r * .42; ctx.beginPath(); for (let i = 0; i < 9; i++) ctx.lineTo((i / 4 - 1) * r * 1.3, Math.sin(i * 1.5 + p.rot) * r * .4); return ctx.stroke(); } ctx.fillRect(-r * .75, -r * .45 * Math.abs(f), r * 1.5, r * .9 * Math.abs(f) + 1); if (f < 0) { ctx.fillStyle = SHADE; ctx.fillRect(-r * .75, -r * .45 * -f, r * 1.5, r * .9 * -f + 1); } },
     line(r, p) { ctx.beginPath(); ctx.moveTo(r * 1.2, 0); ctx.lineTo(0, r * .3); ctx.lineTo(-r * 1.6, 0); ctx.lineTo(0, -r * .3); ctx.closePath(); inked(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(r * .9, 0); ctx.lineTo(0, r * .12); ctx.lineTo(-r * .5, 0); ctx.lineTo(0, -r * .12); ctx.fill(); },
-    flame(r) { ctx.beginPath(); ctx.moveTo(0, -r * 1.3); ctx.quadraticCurveTo(r, -r * .1, r * .7, r * .5); ctx.quadraticCurveTo(0, r * 1.2, -r * .7, r * .5); ctx.quadraticCurveTo(-r, -r * .1, 0, -r * 1.3); inked(); dot(0, r * .35, r * .4, '#fff1b8'); },
+    flame(r, p) { // three tongues round a yellow heart
+      for (const [c, q] of [[p.c, 1.25], ['#ffe27a', .65]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-r * .75 * q, r * .2 * q); [[-.62, -.75, -.32, -.25], [.05, -1.45, .32, -.3], [.66, -.85, .75, .2]].forEach(([x, y, a, b]) => { ctx.quadraticCurveTo(x * r * q - r * .12 * q, y * r * .4 * q, x * r * q, y * r * q); ctx.quadraticCurveTo(x * r * q + r * .12 * q, y * r * .5 * q, a * r * q, b * r * q); }); ctx.quadraticCurveTo(r * .7 * q, r * .85 * q, 0, r * .85 * q); ctx.quadraticCurveTo(-r * .7 * q, r * .85 * q, -r * .75 * q, r * .2 * q); ctx.fill(); } },
     drop(r) { ctx.beginPath(); ctx.moveTo(0, -r * 1.2); ctx.quadraticCurveTo(r * 1.1, r * .3, 0, r * .8); ctx.quadraticCurveTo(-r * 1.1, r * .3, 0, -r * 1.2); inked(); dot(-r * .15, r * .25, r * .16, SHINE); },
     feather(r) { ctx.beginPath(); ctx.moveTo(-r * 1.2, 0); ctx.quadraticCurveTo(-r * .2, -r * .8, r * 1.1, 0); ctx.quadraticCurveTo(-r * .2, r * .8, -r * 1.2, 0); inked(); ctx.lineWidth *= .6; ctx.beginPath(); ctx.moveTo(-r * 1.6, 0); ctx.lineTo(r * .6, 0); ctx.moveTo(0, 0); ctx.lineTo(-r * .3, -r * .35); ctx.moveTo(r * .35, 0); ctx.lineTo(r * .05, r * .3); ctx.stroke(); },
     leaf(r) { ctx.beginPath(); ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r, r, 0); ctx.quadraticCurveTo(0, r, -r, 0); inked(); ctx.lineWidth *= .6; ctx.beginPath(); ctx.moveTo(-r * 1.4, 0); ctx.lineTo(r * .6, 0); ctx.stroke(); },
@@ -600,15 +599,19 @@
       const f = () => { ctx.lineJoin = ctx.lineCap = 'round'; const q = P(p.x, p.y, p.z), k = p.a / p.life; if (q[5] < -4) return;
         if (p.s === 'wind') { const t = P(p.x - p.vx * .12, p.y, p.z + 1.1 + R.rush); ctx.strokeStyle = '#fff'; ctx.globalAlpha = .7 * Math.sin(Math.PI * k); ctx.lineWidth = Math.max(1.5, .014 * half * q[2]); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(t[0], t[1]); ctx.stroke(); ctx.globalAlpha = 1; return; }
         if (p.s === 'skid') { const t = P(p.x, .01, p.z + .5); ctx.strokeStyle = '#20242e'; ctx.globalAlpha = .4 * (1 - k); ctx.lineWidth = Math.max(1.5, .035 * half * q[2]); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(t[0], t[1]); ctx.stroke(); ctx.globalAlpha = 1; return; }
-        const r = p.r * half * q[2] * (p.s === 'ring' ? .3 + k : p.s === 'dust' ? Math.sin(Math.PI * Math.min(1, .3 + k * .7)) * 1.25 : p.s === 'bam' ? Math.min(1, .45 + k * 2.4) * (k > .7 ? (1 - k) / .3 : 1) : 1 - k * k * k * .8); if (r < 1) return;
-        ctx.save(); ctx.translate(q[0], q[1]); ctx.globalAlpha = FADES[p.s] ? 1 - k : Math.min(1, (1 - k) * 5); ctx.fillStyle = p.c; ctx.strokeStyle = '#20242e'; ctx.lineWidth = clamp(r * .26, 1.5, 5);
+        const r = p.r * half * q[2] * (p.s === 'ring' ? .3 + k : p.s === 'dust' ? 1 : p.s === 'bam' ? Math.min(1, .45 + k * 2.4) * (k > .7 ? (1 - k) / .3 : 1) : 1 - k * k * k * .8); if (r < 1) return;
+        ctx.save(); ctx.translate(q[0], q[1]); ctx.globalAlpha = p.s === 'dust' ? .75 * (1 - k) * Math.min(1, k * 8) : FADES[p.s] ? 1 - k : Math.min(1, (1 - k) * 5); ctx.fillStyle = p.c; ctx.strokeStyle = '#20242e'; ctx.lineWidth = clamp(r * .26, 1.5, 5);
         ctx.rotate(p.s === 'line' ? Math.atan2(-p.vy, p.vx) : p.s === 'note' ? Math.sin(p.rot) * .4 : p.s === 'flame' ? Math.PI : UPRIGHT[p.s] ? 0 : p.rot); SHAPES[p.s](r, p, k); ctx.restore(); };
       const g = p.me ? onDeck(f) : f; all.push({ z: p.s === 'bam' ? Math.max(0, p.z) + .1 : p.z < -.15 && (p.y + p.r < .26 || Math.abs(p.x - R.x) > .24 + p.r) ? p.z : Math.max(.05, p.z - .1), f: g });
     }
     return all;
   }
   // dizzy after a crash: three small stars of the UI kit going round the helmet. Drawn in two halves, so that they pass behind the head and come round in front
-  const kitPic = k => { const im = new Image(); im.src = (/url\("?([^")]+)/.exec(getComputedStyle(document.documentElement).getPropertyValue(k)) || [])[1] || ''; return im; }, KSTAR = kitPic('--k-star'), KARROW = kitPic('--k-arrow');
+  const kitPic = k => { const im = new Image(); im.src = (/url\("?([^")]+)/.exec(getComputedStyle(document.documentElement).getPropertyValue(k)) || [])[1] || ''; return im; }, KSTAR = kitPic('--k-star'), KARROW = kitPic('--k-arrow'), KPILL = kitPic('--k-pill'), dyed = {};
+  function tinted(c) { // the kit's star in another colour, its shading and outline kept
+    if (!KSTAR.naturalWidth) return null; if (dyed[c]) return dyed[c]; const v = document.createElement('canvas'), g = v.getContext('2d'); v.width = KSTAR.naturalWidth; v.height = KSTAR.naturalHeight; g.drawImage(KSTAR, 0, 0);
+    if (c !== STAR[0]) { g.globalCompositeOperation = c === STAR[2] ? 'multiply' : 'color'; g.fillStyle = c === STAR[2] ? '#ffb27a' : c; g.fillRect(0, 0, v.width, v.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(KSTAR, 0, 0); } return dyed[c] = v;
+  }
   function pointer(x, y, w) { // the kit's triangle, its tip at y, hopping up and down by the real clock
     if (!KARROW.naturalWidth) return; const h = w * KARROW.naturalHeight / KARROW.naturalWidth, hop = reduce ? 0 : Math.abs(Math.sin(performance.now() / 230)) * w * .3; ctx.drawImage(KARROW, x - w / 2, y - h - hop, w, h);
   }
@@ -640,7 +643,7 @@
     if (R.inv > 0 || R.state !== 'ride') return;
     R.inv = 1.3; R.shake = reduce ? 0 : .35;
     if (R.shield > 0) { ring(R.x, .3, 0, '#78dcff', 1); puff(R.x, .3, 0, 10, { s: 'glass', me: 1, c: ['#78dcff', '#c8f1ff'], v: 1.1 }); R.shield--; hint(tr`🛡️ chặn rồi!`, 1.4); beep(500, .2, 'triangle', .06, 250); return; }
-    R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', .95);
+    R.slow = 1.2; R.hits++; const lost = bump(e.req); R.pow -= lost; glow('#e8352c'); R.dizzy = R.t + 1.6; puff(R.x, .4, 0, Math.min(5, lost + 1), { s: 'heart', me: 1, r: .06, v: .7, life: .9 }); clip('crash', 0, 150, .22, 'sawtooth', .06, 70); if (R.pow > 0) clip('dead', .15); pop(`−${lost} ❤️`, R.x, 0, '#ffb3a8', 1.25); /* over what they say */
     if (why) hint(why, 1.8);
     if (R.pow <= 0) { hudAt = 0; hud(); return finish(false); }
     say({ x: R.x, z: 0, h: .695 }, OUCH()[R.hits % OUCH().length], 1.4);
@@ -665,7 +668,7 @@
     e.dead = 1;
     if (R.pow < e.need) { R.shake = reduce ? 0 : .5; clip('crash', 0, 140, .5, 'sawtooth', .08, 50); return finish(false, true); }
     R.wall = null; R.pz.open = 1; R.coins += 4; R.inv = Math.max(R.inv, .8); R.shake = reduce ? 0 : .3; beep(200, .35, 'square', .06, 900);
-    [-.66, 0, .66].forEach((x, i) => R.fx.push({ img: e.k, x, z: 1.2, fly: i === 1 ? .4 : x < 0 ? -1 : 1, a: 0, y: 0, dw: .7 })); pop(tr`PHÁ CHỐT! 💵 +4`, R.x, 1, '#b8ffcb', 1); glow('#54cf7a'); bam(0, .4, 1.1, .8, '#ff8f2e'); bits(BITS.barrier, 0, .4, 1, 14, { w: 1.4, v: 1.4 }); puff(0, .3, 1, 22, { w: 1.6, v: 1.3 });
+    [-.66, 0, .66].forEach((x, i) => R.fx.push({ img: e.k, x, z: 1.2, fly: i === 1 ? .4 : x < 0 ? -1 : 1, a: 0, y: 0, dw: .7 })); pop(tr`PHÁ CHỐT! 💵 +4`, R.x, 1, '#b8ffcb', 1); glow('#54cf7a'); bam(0, .4, 1.1, .8, '#ff8f2e'); bits(BITS.barrier, 0, .4, 1, 14, { w: 1.4, v: 1.4 }); puff(0, .3, 1, 16, { w: 1.8, v: 1.4 });
   }
   function defeat(e, k) { // things go flying, people and animals just hop aside
     e.dead = 1; puff(e.x, .12, e.z, 5, { s: 'dust', c: ['#efe9dc', '#fff'], v: .7, up: .5, g: .4, life: .5, r: .09 }); bits(BITS[e.k], e.x, .25, e.z, 6); if (k.coin) bam(e.x, .28, e.z, .34, '#fff'); R.coins += k.coin * .25; beep(420 + Math.random() * 160, .07, 'square', .025, 760);
@@ -702,7 +705,7 @@
   function slip(e) { // true when the rider made it through
     e.tried = 1; const d = Math.abs(R.x - slotX(e)), S = D.SLOT;
     if (d < S.row.half) {
-      puff(R.x, .3, 0, 9, { me: 1 }); ring(R.x, .3, 0, '#b8ffcb', 1); R.coins += S.prize; pop(tr`Lách đẹp! 💵 +${S.prize}`, R.x, 0, '#b8ffcb', .95); beep(700, .16, 'triangle', .06, 1300); return true;
+      puff(R.x, .3, 0, 7, { me: 1, w: .5, v: 1.2 }); ring(R.x, .3, 0, '#b8ffcb', 1); R.coins += S.prize; pop(tr`Lách đẹp! 💵 +${S.prize}`, R.x, 0, '#b8ffcb', .95); beep(700, .16, 'triangle', .06, 1300); return true;
     }
     crash({ req: 1 }, tr`Hụt rồi!`); // robots, one heart like the others. A job has its own price: see miss()
     return false;
@@ -830,7 +833,7 @@
     if (e.k === 'up') { const c = e.side * EDGE * (1 - k); R.tx = clamp(R.tx, c - .16, c + .16); }
     if (R.dist < e.s0 + D.WAY.len) return;
     const w = D.WAYS[e.k]; R.way = null; R.ents.forEach(q => { if (q.way || (q.t !== 'end' && q.t !== 'light' && q.t !== 'pad' && q.z < 6)) q.dead = 1; }); // nothing right under the wheels
-    if (w.speed) R.buff.speed = w.speed; R.extra += D.WAY.bonus; mend(D.WAY.heart); hudAt = 0; glow('#54cf7a', .4); pop(tr`+${D.WAY.bonus} phút`, R.x, 1, '#b8ffcb', .9); pop(`+${D.WAY.heart} ❤️`, R.x, 0, '#b8ffcb', 1.2);
+    if (w.speed) R.buff.speed = w.speed; R.extra += D.WAY.bonus; mend(D.WAY.heart); hudAt = 0; glow('#54cf7a', .4); pop(tr`+${D.WAY.bonus} phút` + `, +${D.WAY.heart} ❤️`, R.x, 0, '#b8ffcb', .95);
     beep(520, .2, 'triangle', .06, 1000);
   }
 
@@ -936,7 +939,7 @@
     if (tight && !tight.done) { // a square corner in the alley: the inside is quick, the outer wall slows down
       const out = -tight.dir * R.x, u = (R.dist - tight.s) / arc(tight), A = D.ROADS.alley;
       if (u > .3 && out > .41) { tight.done = 1; R.flow = 0; R.scrape = A.scrape[1]; R.shake = reduce ? 0 : .2; glow('#ff8f2e', .4); puff(R.x, .2, 0, 7, { s: 'line', me: 1, v: 1, dx: -Math.sign(R.x) * .8, r: .06, life: .4 }); pop(tr`Quẹt tường!`, R.x, 0, '#ffb3a8', .95); beep(190, .25, 'sawtooth', .05, 80); }
-      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; puff(R.x, .2, 0, 7, { me: 1 }); pop(tr`Cua đẹp!`, R.x, 0, '#b8ffcb', .95); beep(620, .14, 'triangle', .05, 1100); } }
+      else if (u > .85) { tight.done = 1; if (out < .05) { R.scrape = 0; R.flow = A.clean[1]; puff(R.x, .25, 0, 6, { me: 1, w: .5, v: 1.2 }); pop(tr`Cua đẹp!`, R.x, 0, '#b8ffcb', .95); beep(620, .14, 'triangle', .05, 1100); } }
     }
     R.next = nt ? { dir: nt.dir, d: Math.max(0, dTurn) } : null;
     // at most two obstacles ahead: the next one shows up once an earlier one is behind
@@ -1167,7 +1170,7 @@
       save.stars[o.n] = Math.max(save.stars[o.n] || 0, stars); if (first) save.level = o.n + 1; if (point(o.n)) delete save.point;
     }
     const sum = rows.reduce((q, w) => q + w[1], 0); save.money = Math.max(0, save.money + sum); persist();
-    if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); puff(R.x, .6, 0, 8, { s: 'dust', c: ['#5b6270', '#8b93a3'], up: .8, g: .2, life: .9, r: .1 }); }
+    if (right) { glow('#54cf7a', .6); for (const x of [-.7, 0, .7]) puff(x, .9, 1.2, 18, { s: 'conf', c: PARTY, v: .8, up: 1.9, g: 1.8, life: 1.7, r: .06 }); } else { glow('#e8352c'); puff(R.x, .3, 0, 12, { s: 'dust', c: ['#f0f3f8', '#c3c9d4'], w: .5, up: .7, g: .2, life: 1, r: .1 }); }
     beep(right ? 523 : 200, .2, 'triangle', .07, right ? 1046 : 90);
     const run = R, receipt = () => {
       if (R !== run || run.closed) return; run.closed = 1; run.skip = null; const next = o.n < LAST;
@@ -1339,11 +1342,12 @@
     }
     const hop = R.ents.find(e => e.done && e.k === 'bridge' && e.z < .3 && e.z > -2.8), jump = hop && !reduce ? Math.sin((.3 - hop.z) / 3.1 * Math.PI) * .22 : 0;
     for (const e of R.ents) if ((e.z > -3.6 || e.t === 'fork') && !!e.way === inside) list.push({ z: e.t === 'hole' ? 99 : e.t === 'fork' ? w ? -3.5 : Math.max(e.z, .05) : e.z, f: () => { const away = askew(e.z), n = tops.length; if (away > 1 && FLAT[e.t]) return; ctx.save(); ctx.globalAlpha = clamp((R.t - e.born) * 2.5, 0, 1); ent(e); ctx.restore(); if (away > .8) tops.length = n; } }); // round the corner: no signs yet
-    R.hero = onDeck(() => { daze(false); const q = sprite(heroPic(), R.x, 0, .35, { rot: R.dx + R.bend * .13 + (reduce ? 0 : Math.sin(R.sway) * .012), sq: reduce ? 0 : Math.sin(R.sway * 2) * .012, y: jump, alpha: /* no blinking while something flies about behind them: it would show through the head */ R.inv > 0 && R.state === 'ride' && !R.px.some(p => p.y + p.r > .26 && Math.abs(p.z) < 1.2 && Math.abs(p.x - R.x) < .5) ? .7 + .3 * Math.cos(R.inv * 20) : 1 }); if (q && R.shield) { ctx.strokeStyle = 'rgba(120,220,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(q[0], q[1] + q[3] / 2, q[2] * .62, q[3] * .58, 0, 0, TAU); ctx.stroke(); } daze(true); }); // kept for `tut`, which draws the rider again on top of the dark
+    R.hero = onDeck(() => { daze(false); const q = sprite(heroPic(), R.x, 0, .35, { rot: R.dx + R.bend * .13 + (reduce ? 0 : Math.sin(R.sway) * .012), sq: reduce ? 0 : Math.sin(R.sway * 2) * .012, y: jump, alpha: /* no blinking while something flies about behind them: it would show through the head */ R.inv > 0 && R.state === 'ride' && !R.buff.broken && !R.px.some(p => p.y + p.r > .26 && Math.abs(p.z) < 1.2 && Math.abs(p.x - R.x) < .5) ? .7 + .3 * Math.cos(R.inv * 20) : 1 }); if (q && R.shield) { ctx.strokeStyle = 'rgba(120,220,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(q[0], q[1] + q[3] / 2, q[2] * .62, q[3] * .58, 0, 0, TAU); ctx.stroke(); } daze(true); }); // kept for `tut`, which draws the rider again on top of the dark
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.55 : 0, f: R.hero });
     list.push({ z: w || R.nar > .3 || Math.abs(R.bend) > .1 ? -3.56 : -.02, f: onDeck(() => { for (const q of R.puffs) { const p = P(q.x, .1 + q.a * .03, q.z); if (p[5] < NEAR) continue; ctx.fillStyle = `rgba(240,243,248,${.75 * (1 - q.a) * Math.min(1, q.a * 8)})`; cloud(p[0], p[1], half * p[2] * (.024 + q.a * .046) * q.r, q.v * 20); } }) });
     for (const e of R.ents) if (e.done) { if (e.id && e.z > -3) list.push({ z: e.z, f: () => sprite('c_' + e.id, .8, e.z - .3, .4, { rot: Math.sin(R.t * 7) * .05 }) }); } // standing by the way they made
     else if (e.id && e.id !== 'me' && !e.dead && !e.done) { const k = ran(e), z = runZ(e); list.push({ z, f: () => sprite('c_' + e.id, lerp(e.from + .25, e.x, k), z, .4 * girth(e.id), { y: k < 1 && !reduce ? Math.abs(Math.sin(R.t * 14)) * .05 : 0, rot: k < 1 ? Math.sin(R.t * 14) * .08 : 0 }) }); } // the person who was sent
+    if (R.buff.broken) list.push({ z: .04, f: onDeck(() => { for (let i = 0; i < 6; i++) { const k = reduce ? i / 6 : (R.t * .8 + i / 6) % 1, p = P(R.x + (i % 2 ? 1 : -1) * (.12 + k * .14), .12 + k * .5, 0); ctx.fillStyle = `rgba(38,41,50,${.8 * (1 - k) * Math.min(1, k * 8)})`; cloud(p[0], p[1], half * p[2] * (.035 + k * .06), i); } }) }); // a broken bike smokes on both sides, behind the rider
     if (R.state !== 'home') list.push(...drawPx());
     for (const f of R.fx) if (f.img) list.push({ z: f.z, f: () => sprite(f.img, f.x, f.z, f.dw || .36, { rot: f.soft ? 0 : f.fly * f.a * 7, piv: .5, y: (f.lift || 0) * Math.max(0, 1 - f.a * 2) + Math.sin(Math.min(1, f.a) * Math.PI) * (f.soft ? .18 : .7), alpha: 1 - Math.max(0, f.a - .7) * 2.4, shadow: 0 }) });
     if (R.o.crew) stack(); /* every frame: time runs slowly while someone is chosen, and hud() goes by it */ tops = []; list.sort((a, b) => b.z - a.z).forEach(q => { if (q.z > -3.6) q.f(); }); tops.forEach(f => f());
@@ -1356,7 +1360,6 @@
       const k = (f.a / .6) ** 2, p = P(f.x + (R.x - f.x) * k, .78 - .3 * k + Math.sin(k * Math.PI) * .3, f.z * (1 - k)); loot(f.loot, p[0], p[1], half * .17 * (1 - k * .5));
     }
     for (const f of R.fx) if (f.t) { const p = P(f.x, f.y + f.a * .5, Math.max(-.5, f.z)); ctx.globalAlpha = clamp(2.2 - f.a * 2, 0, 1); label(f.t, clamp(p[0], 60, cw - 60), p[1], clamp(30 * p[2], 14, 24), f.c); ctx.globalAlpha = 1; }
-    if (R.buff.broken) for (let i = 0; i < 4; i++) { const k = reduce ? i / 4 : (R.t * .9 + i / 4) % 1, p = P(R.x + Math.sin(i * 5) * .07, .12 + k * .5, -.3); ctx.fillStyle = `rgba(60,64,76,${.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(p[0], p[1], 7 + k * 15, 0, TAU); ctx.fill(); }
     R.bubbles.forEach(bubble);
     if (R.state !== 'home') power(...lives());
     if (R.sky === 'rain' && !reduce && !inside) { ctx.strokeStyle = 'rgba(235,245,255,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 46; i++) { const x = (i * 97.3 + R.t * 60) % (cw + 40), y = (i * 53.7 + R.t * 760) % ch; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 17); } ctx.stroke(); }
@@ -1550,10 +1553,13 @@
   }
   function bubble(b) {
     const e = b.e, kind = D.KINDS[e.k] || D.OVERTAKE[e.k] || D.BOSSES[e.k], h = e.h || (e.t === 'debt' ? .72 : 0) || (e.t === 'boss' ? 1.35 : kind ? kind.dw * (e.t === 'over' ? A.img[e.k].naturalHeight / A.img[e.k].naturalWidth * even(e.z) : .95) : .55), p = P(e.x, h, Math.max(-2.4, e.z));
-    ctx.font = '700 14px "Be Vietnam Pro",sans-serif'; const w = Math.min(cw - 12, ctx.measureText(b.t).width + 20), x = clamp(p[0], w / 2 + 6, cw - w / 2 - 6); let y = clamp(p[1] - (e.req ? 54 : 12), LID ? LID + 34 : Math.max(128, SLOT - 7), ch - 50); // stay clear of the number, the panel at the top and the helpers' cards
-    { const [, hx, hy0] = lives(); if (R.state === 'ride' && Math.abs(x - hx) < w / 2 + .2 * half) y = Math.min(y, hy0 - 40); } // over the rider's hearts, never on the rider
-    ctx.globalAlpha = Math.min(1, b.d * 4); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#20242e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 28, w, 28, 10); ctx.fill(); ctx.stroke();
-    const tx = clamp(p[0], x - w / 2 + 14, x + w / 2 - 14); ctx.beginPath(); ctx.moveTo(tx - 6, y - 1.5); ctx.lineTo(tx, y + 8); ctx.lineTo(tx + 6, y - 1.5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#20242e'; ctx.textAlign = 'center'; ctx.fillText(b.t, x, y - 9, w - 14); ctx.globalAlpha = 1;
+    ctx.font = '700 14px "Be Vietnam Pro",sans-serif'; const w = Math.min(cw - 12, Math.max(64, ctx.measureText(b.t).width + 34)), x = clamp(p[0], w / 2 + 6, cw - w / 2 - 6); let y = clamp(p[1] - (e.req ? 54 : 12), LID ? LID + 34 : Math.max(128, SLOT - 7), ch - 50); // stay clear of the number, the panel at the top and the helpers' cards
+    { const [, hx, hy0] = lives(); if (R.state === 'ride' && Math.abs(x - hx) < w / 2 + .2 * half) y = Math.min(y, hy0 - 46); } // over the rider's hearts, never on the rider
+    // the UI kit's pill with the kit's triangle for a tail
+    const H = 38, top = y - 32, g = KPILL, k = H / (g.naturalHeight || 1), e0 = 110, e1 = Math.min(e0 * k, w / 2); if (!g.naturalWidth || !KARROW.naturalWidth) return; ctx.globalAlpha = Math.min(1, b.d * 4);
+    ctx.drawImage(g, 0, 0, e0, g.naturalHeight, x - w / 2, top, e1, H); ctx.drawImage(g, e0, 0, g.naturalWidth - 2 * e0, g.naturalHeight, x - w / 2 + e1 - .5, top, w - 2 * e1 + 1, H); ctx.drawImage(g, g.naturalWidth - e0, 0, e0, g.naturalHeight, x + w / 2 - e1, top, e1, H);
+    const tx = clamp(p[0], x - w / 2 + 24, x + w / 2 - 24), a = KARROW, cut = a.naturalHeight * .26, tw = 28; ctx.drawImage(a, 0, cut, a.naturalWidth, a.naturalHeight - cut, tx - tw / 2, top + H - 2.6, tw, tw * (a.naturalHeight - cut) / a.naturalWidth);
+    ctx.fillStyle = BROWN; ctx.textAlign = 'center'; ctx.fillText(b.t, x, top + 21.5, w - 26); ctx.globalAlpha = 1;
   }
 
   // ---------- input and loop ----------

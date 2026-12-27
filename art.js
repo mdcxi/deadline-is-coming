@@ -141,7 +141,7 @@
   const WEAR = {
     Rain: P('M5 58 Q3 1.5 60 1.5 Q117 1.5 115 58 Q60 98 5 58 Z', '#4fb8f0') + shine(26, 18, 22, 11, 5) + R(28, 97, 64, 46, 9, '#9adcff') + P('M34 112 L86 112') + R(54, 107, 12, 11, 3, '#cfd5de'),
     Heat: P('M2 62 Q14 8 60 1.5 Q106 8 118 62 Q60 92 2 62 Z', '#ecd08e') + P('M28 66 L54 8 M60 72 L60 7 M92 66 L66 8', 'none', 'stroke="#c9a65c" stroke-width="2"'),
-    Cold: R(27, 82, 66, 14, 7, '#e8453c') + R(76, 86, 14, 34, 5, '#e8453c') + C(60, 10, 8.5, '#fff'),
+    Cold: R(27, 91, 66, 14, 7, '#e8453c') + R(76, 95, 14, 34, 5, '#e8453c') + C(60, 10, 8.5, '#fff'),
   };
   const src = {
     quarrel, vending, kittens, boxes, pipe, papers, client, laptop, c_me: svg(110, 130, me(55, 46, 1.05)),
