@@ -95,7 +95,8 @@
   // The opening story, a comic (comic.js): the panels of a page come in one after another and what is said is typed. A tap completes the page, the next one turns it; it also turns by itself.
   let tale = 0, hurry = 0, wake = null; // tale = the page being shown (anything older stops), hurry = the player tapped: no more waiting on this page
   const nap = ms => new Promise(r => { if (hurry) return r(); const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; });
-  const told = () => { tale++; const again = save.story; save.story = 1; persist(); if (again) home(); else phone(); /* only the first time it leads on to the app */ }, tick = () => { if (ac && ac.state === 'running') beep(640 + Math.random() * 90, .025, 'triangle', .012); };
+  const rookie = () => save.level < 2; // level 1 not won yet: every visit starts with the story, the app and the whole tutorial, and there is no way out of the ride (no pause, only Close under the map)
+  const told = () => { tale++; save.story = 1; persist(); if (rookie()) phone(); else home(); /* seen again later it ends at home */ }, tick = () => { if (ac && ac.state === 'running') beep(640 + Math.random() * 90, .025, 'triangle', .012); };
   async function story(n = 0) {
     const me = ++tale, C = window.COMIC(tr), page = C.pages[n], box = $('strip'); hurry = reduce; wake = null; R = null; hideSheet(); show('story'); $('story').classList.remove('wait'); box.classList.toggle('end', !page);
     if (!page) { // the shipper's picture and a note: time to work
@@ -484,13 +485,13 @@
     R = { o: { ...o }, ...p, top: swift(o.n) * (1 + swifter()), easy: 1, pin: null, legs: o.all || [o], leg: o.leg || 0, base: 0, stay: 0, wrongs: 0, clk: 0, tempo: 1, nar: 0, scrape: 0, flow: 0, road: null, maze: null, dist: 0, scroll: 0, t: 0, x: 0, tx: 0, shield: save.up.hat, buff: {}, pow: HP(o) + vigor(), used: {}, stop: 0, sid: 0, did: [], right: 0, tips: [], frozen: 0, dark: 0, stuck: 0, path: [], fuel: o.low ? o.len * o.low / (o.tank || TANK) : 1, sky: o.weather, flash: 0, wear: '', cough: 0, extra: 0, dx: 0, ents: [], fx: [], bubbles: [], coins: 0, slow: 0, inv: 0, shake: 0, boss: null, end: null, state: 'ride', bend: 0, puffs: [], puffIn: 0, sway: 0, overAt: 0, hits: 0, turns: [], winds: [], slim: [], xs: [], px: [], glow: null };
     if (!o.map && p.ev.length) R.turns = corners(R.o, p.ev); shape();
   }
-  function idle() { if (R && R.state === 'home') return; /* one street for the whole home screen: it does not jump when another level is picked or something is bought */ queue = []; $('time').classList.remove('look'); $('hud').classList.remove('due'); $('fuel').parentNode.classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(1), { ev: [], pz: null }); R.state = 'home'; R.sky = 'day'; } // the bike cruising behind the home screen, by day whatever the level
+  function idle() { if (R && R.state === 'home') return; /* one street for the whole home screen: it does not jump when another level is picked or something is bought */ queue = []; $('hud').classList.remove('due'); $('fuel').parentNode.classList.remove('look'); $('talk').classList.remove('on'); newRide(makeLevel(1), { ev: [], pz: null }); R.state = 'home'; R.sky = 'day'; } // the bike cruising behind the home screen, by day whatever the level
   function startRide(o) {
     if (o.hidden) { const who = [o, ...o.more].map(q => q.cust); save.seen = [...who, ...save.seen.filter(q => !who.includes(q))].slice(0, 3); persist(); }
     queue = []; const pt = o.leg ? point(o.n) : null; if (pt) o = { ...o, life: Math.max(3, Math.round(pt.pow * D.DROP.keep)) };
     newRide(o, plan(o)); if (pt) Object.assign(R, pt.has, { pow: Math.max(1, pt.pow - pt.own) + vigor(), shield: Math.max(pt.shield, save.up.hat), extra: pt.extra }); chat(); // as it was at the checkpoint, with anything bought since
-    hideSheet(); show('ride'); resize(); hudAt = 0; hush(); $('memo').classList.remove('on'); $('buffs').innerHTML = ''; hud(); seat(); /* once more, now that the top of the screen is filled in */
-    const go = () => { if (o.n === 1 && save.level < 2) R.tut = !save.met.ride ? 1 : !save.met.end ? 5 : 0; if (R.tut === 1) R.ev = R.ev.filter(v => v.t !== 'e' || v.s > 40); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
+    hideSheet(); show('ride'); $('pause').style.visibility = rookie() ? 'hidden' : ''; resize(); hudAt = 0; hush(); $('memo').classList.remove('on'); $('buffs').innerHTML = ''; hud(); seat(); /* once more, now that the top of the screen is filled in */
+    const go = () => { if (o.n === 1 && rookie()) R.tut = 1; if (R.tut === 1) R.ev = R.ev.filter(v => v.t !== 'e' || v.s > 40); clip('engine', 0, 180, .3, 'sawtooth', .03, 420); meet(o); };
     go();
   }
   // The helpers introduce themselves as in FarmOnline: a round portrait and a speech bubble while the street waits. queue: [who, text, to tap].
@@ -500,7 +501,7 @@
   function talk(...lines) { queue.push(...lines); if (R.state === 'ride') { R.state = 'talk'; hush(); chat(); } }
   const framed = (who, name, text) => `<i><u style="background-image:url(&quot;${A.url(A.src['c_' + who]).replace(/'/g, '%27')}&quot;)"></u><b>${name}</b></i><div><p>${icons(clue(text))}</p></div>`; // a portrait in its frame, with the name, beside the note: helpers and bosses alike
   function chat() {
-    const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('time').classList.toggle('look', !!(q && q[3] && q[3].clock)); $('hud').classList.toggle('due', !!(q && q[3] && q[3].clock === 2)); /* 2 = the whole panel with the hours stands out, the rest of the top goes dark */ $('fuel').parentNode.classList.toggle('look', !!(q && q[3] && q[3].fuel));
+    const box = $('talk'), q = queue[0]; $('team').querySelectorAll('.hand').forEach(h => h.remove()); box.classList.toggle('on', !!q); $('hud').classList.toggle('due', !!(q && q[3] && q[3].clock)); /* the panel with the hours stands out, the rest of the top goes dark */ $('fuel').parentNode.classList.toggle('look', !!(q && q[3] && q[3].fuel));
     if (!q) { if (R && R.state === 'talk') R.state = 'ride'; return; }
     const [who, text, want, L] = q; if (L && L.ok && L.ok(L)) { queue.shift(); return chat(); } asked = performance.now(); box.classList.toggle('tut', !!L); box.classList.toggle('point', !!want || !!(L && L.ok)); team();
     if (L) { underHud(); // a command stands on the street in capitals, with the hand; anything to explain is said by the black cat beside the note
@@ -515,12 +516,12 @@
   // The first ride: standing still while the cat points at the hours (now, due) and until the first swipe, then at the first obstacle whose heart that is and what a crash costs, the first boards and the people at the finish, each when it is close.
   function tut() {
     const G = D.GUIDE, hp = () => power(...lives()), me = () => { R.hero(); hp(); }, say3 = (...l) => talk(...l.map(([t, L]) => ['guide', t, 0, L]));
-    if (R.tut === 1) { R.tut = 2; say3([G.due, { aim: me, clock: 2 }], [G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
+    if (R.tut === 1) { R.tut = 2; say3([G.due, { aim: me, clock: 1 }], [G.swipe, { way: () => 0, ok: L => { if (L.from == null) L.from = R.tx; return Math.abs(R.tx - L.from) > .3; } }]); }
     else if (R.tut === 2 && R.t > 1) { const [, k, q] = R.o.foes[0]; R.tut = 3; spawn({ t: 'e', k, req: q, x: clamp(R.tx, -.5, .5), mid: 1 }, 27); R.foe = R.ents[R.ents.length - 1]; } // in the rider's own lane
     else if (R.tut === 3 && R.foe.z < 8.5) { const e = R.foe, w = D.KINDS[e.k].w + .16; R.tut = 4; say3([G.heart, { aim: hp }], [G.foe, { aim: () => { ent(e); me(); } }], [G.dodge, { way: () => (Math.abs(e.x) > .3 ? -e.x : R.x - e.x) < 0 ? -1 : 1, ok: () => Math.abs(R.tx - e.x) > w && Math.abs(R.x - e.x) > w }]); }
-    else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].plus ? -1 : 1; R.tut = 5; save.met.ride = 1; persist();
+    else if (R.tut === 4) { const e = R.ents.find(q => q.t === 'pow' && !q.dead); if (!e || e.z > 10) return; const d = e.g[0].plus ? -1 : 1; R.tut = 5;
       say3([G.board, { aim: () => { ent(e); me(); } }], [G.side, { way: () => d, ok: () => R.x * d > .2 }]); }
-    else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; save.met.end = 1; persist(); // the description comes with the note; then the cat's guess, and the ride goes on
+    else if (R.tut === 5 && R.asked && R.end.z < 14) { const e = R.end; R.tut = 0; // the description comes with the note; then the cat's guess, and the ride goes on
       say3([G.wrong, { aim: me, clock: 1 }], [G.find, { aim: () => { ent(e); me(); }, card: wanted(R.o) }], [G.spot[e.ids.indexOf(R.o.cust)], { aim: () => { ent({ ...e, only: 1, ids: e.ids.map(id => id === R.o.cust && id) }); me(); } }]); }
   }
   function thirsty() { // level 9, shortly before its pump comes into sight: what the gauge means
@@ -1233,9 +1234,9 @@
     sheet(`<div class="bh"><span>Level ${o.n}</span></div><div class="chart${o.map ? ' tall' : ''}"><canvas id="big"></canvas></div><div class="in">${o.map ? legend() : ''}<h2>${mystery(o) ? tr`Khách là ai đây?` : tr`Giao cho ${c.n}`}</h2><b class="to">${o.to}</b>${mystery(o) ? '' : `<p class="to">${c.d}</p>`}<p class="q">“${o.note}”</p>
       <div class="tiles">${tile(tr`Còn lại`, `${meters(Math.max(0, togo()))} m`)}${tile(tr`Bây giờ`, clock(o, R.clk))}${tile(tr`Giao trước`, clock(o, o.time + R.extra), late < 10)}${wall ? tile(D.WALLS[R.pz.wall].n, R.pow >= R.pz.need ? tr`đủ ❤️ phá` : tr`thiếu ${R.pz.need - R.pow} ❤️`, R.pow < R.pz.need) : ''}</div>
       ${!mystery(o) ? '' : o.gossip ? about(o) : `<div class="prof"><small>${tr`Hồ sơ khách`}</small>${clues(o)}</div>`}
-      <div class="two"><button class="btn line" id="quit">${tr`Về nhà`}</button><button class="btn" id="go">${tr`Chạy tiếp`}</button></div></div>`);
+      <div class="two">${rookie() ? `<button class="btn" id="go">${tr`Đóng`}</button>` : `<button class="btn line" id="quit">${tr`Về nhà`}</button><button class="btn" id="go">${tr`Chạy tiếp`}</button>`}</div></div>`);
     fitPhone();
-    $('go').onclick = () => { hideSheet(); R.state = 'ride'; }; $('quit').onclick = () => cut(home0);
+    $('go').onclick = () => { hideSheet(); R.state = 'ride'; }; if ($('quit')) $('quit').onclick = () => cut(home0);
   }
   $('mini').onclick = openPhone; $('pause').onclick = () => settings(1);
   function comeBack() { // the player left the game in the middle of a ride: ask before going on
@@ -1697,7 +1698,7 @@
   cv.addEventListener('pointerdown', e => { if (!R) return; if (R.skip) { R.skip(); return; } drag = { x: e.clientX, t: R.tx }; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ } });
   const steerTo = e => { if (drag && R && R.pin != null) { drag.x = e.clientX; drag.t = R.tx; } else if (drag && R) R.tx = clamp(drag.t + (e.clientX - drag.x) / SHRINK / half * 1.35, -.86, .86); }; cv.addEventListener('pointermove', steerTo);
   ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { drag = null; }));
-  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === 'Escape') settings(1); if (R && R.o.crew && !e.repeat && squad()[e.key - 1]) assign(squad()[e.key - 1]); }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
+  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === 'Escape' && !(R && R.state !== 'home' && rookie())) settings(1); if (R && R.o.crew && !e.repeat && squad()[e.key - 1]) assign(squad()[e.key - 1]); }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
   let last = 0;
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (!R) return;
@@ -1727,7 +1728,7 @@
   document.addEventListener('visibilitychange', lookUp); setInterval(lookUp, 5e3); lookUp();
   // The loading screen (in index.html, so that it is there before anything else) stays until the pictures and letters are in. A new player then goes: story, the app, level 1; everyone else goes home.
   { const pics = Object.values(A.img), wait = ms => new Promise(r => setTimeout(r, ms)); let n = 0; const one = q => new Promise(r => { if (q.complete) r(); else { q.addEventListener('load', r); q.addEventListener('error', r); } }).then(() => window.LOAD(60 + 40 * ++n / pics.length));
-    Promise.all([wait(reduce ? 300 : 1500), Promise.race([wait(6000), Promise.all([document.fonts && document.fonts.ready, ...pics.map(one)])])]).then(() => { window.LOAD(100); return wait(350); }).then(() => cut(() => { $('load').remove(); if (!save.story && !TRY) story(); })); }
+    Promise.all([wait(reduce ? 300 : 1500), Promise.race([wait(6000), Promise.all([document.fonts && document.fonts.ready, ...pics.map(one)])])]).then(() => { window.LOAD(100); return wait(350); }).then(() => cut(() => { $('load').remove(); if (rookie() && !TRY) story(); })); }
   if (TRY) { save.story = 1; save.level = Math.max(save.level, Math.min(TRY, LAST)); home(TRY); phone(TRY); } else home();
   requestAnimationFrame(frame);
 }
