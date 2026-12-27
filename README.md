@@ -12,13 +12,13 @@ Game màn hình dọc: bạn sinh viên IT ra trường thất nghiệp vì AI, 
   | 4 | Khúc cua, robot nhỏ và sáu xe vượt lên từ phía sau (mèo đen giải thích lần đầu), thêm Hoa |
   | 5 | Thêm Dũng, hai việc và mini boss Robot Tuyển Dụng |
   | 6 | Bốn việc, có việc thưởng bên lề đầu tiên (được chỉ lần đầu) |
-  | 7 | Khách giấu tên, thêm ổ gà và thùng quà |
+  | 7 | Khách giấu tên, thêm ổ gà và bảng xanh tặng quà (+2 ❤️, +1 🛡️ hoặc ☕ chạy nhanh) |
   | 8 | Mưa, và việc đầu tiên cần hai người |
   | 9 | Cạn xăng, thêm thứ rượt theo |
   | 10 | Bản đồ ngã rẽ (mèo đen giải thích ba con đường ở ngã rẽ đầu tiên) và boss Xe Lu |
   | 11 tới 20 | Trộn bảng tim và người giúp, thêm bốn người mới và chuyện ngoài phố. Mini boss level 15, boss Bà Nga level 20 |
 
-- Nhịp level 11 trở đi theo LastZ (`beats` trong `LEVELS`, xếp bằng `lay()`): thứ để gom hoặc việc phải giải, một đợt vật cản, rồi đợt sau đông hơn. Sau boss là một level dễ thở. Ngoài việc, bảng tim, thùng, đèn, còn có `wave` (một đoạn chỉ toàn vật cản), `hunt` (thứ rượt theo từ phía sau), `row` (hàng robot chừa một khe), `combo` (việc cần hai người) và `way` (việc có đường tránh). Đường dài thì bình xăng cũng to theo.
+- Nhịp level 11 trở đi theo LastZ (`beats` trong `LEVELS`, xếp bằng `lay()`): thứ để gom hoặc việc phải giải, một đợt vật cản, rồi đợt sau đông hơn. Sau boss là một level dễ thở. Ngoài việc, bảng tim, bảng tặng (`crate`), đèn, còn có `wave` (một đoạn chỉ toàn vật cản), `hunt` (thứ rượt theo từ phía sau), `row` (hàng robot chừa một khe), `combo` (việc cần hai người) và `way` (việc có đường tránh). Đường dài thì bình xăng cũng to theo.
 - **Đơn ghép (level 16 tới 20):** được báo trước: đơn hàng liệt kê các khách và hạn giao của từng người, và lần đầu gặp thì một người giúp giải thích trước khi chạy (`GUIDE.multi`). Giao xong khách này thì chạy tiếp tới khách sau, tới khi hết đơn. Mỗi đơn có khách, manh mối, việc và hạn giao riêng (`beats` là danh sách của danh sách; level 18 thì `drops`, mỗi đơn một bản đồ mới). Giao đúng một đơn thì được +2 ❤️ và cả đội được nghỉ lại sức (`DROP`). Đoạn đường sau tính theo số tim đang có. Hỏi nhầm thì mỗi đơn vẫn được thử lại một lần. Thua ở bất kỳ đơn nào (hết giờ, hết tim, thiếu tim ở chốt chặn, hỏi nhầm hai lần) là chạy lại từ chính đơn đó: mỗi đơn giao xong là một điểm lưu, giữ nguyên tim, xăng, giờ, tiền lúc giao xong. Về nhà mua đồ hay tắt game vẫn còn. Muốn chạy lại cả level (để lấy 3 sao) thì bấm “Chạy lại từ đơn 1” trên đơn. Boss luôn nằm ở đơn cuối: Bà Nga chờ ở cuối đơn thứ ba của level 20.
 - **Hàng xóm mách (`gossip`, level 11 trở đi):** đơn không cho biết gì về khách. Ai làm đúng việc thì mách một điều (`GOSSIP`), đủ ba điều mới chỉ ra một người. Thứ tự ba điều đổi mỗi lần chạy, và khách giấu tên không bao giờ trùng với ba khách giấu tên gần nhất. Sai người hoặc bỏ lỡ thì mất manh mối đó.
 - **Người mới:** Minh (công an) giữ trật tự (đánh ghen, quẹt xe, trộm chó), Phúc (tổ trưởng) uy tín nhất xóm (rạp cưới, rước dâu, karaoke), Long (cứu hỏa) dập lửa và xịt nước (bếp nướng, trụ điện, ong), Ngọc (y tá) sơ cứu (say xỉn, xỉu, dân IT kiệt sức). Mỗi level chọn bốn người (`crew`), ai mới gặp thì tự giới thiệu trước khi chạy (`meet`).
@@ -81,7 +81,6 @@ Hình shipper là ảnh PNG nhúng trong `art.js` (`HERO`); áo mưa, nón lá, 
 
 Bàn tay hướng dẫn là bàn tay cổ áo xanh dương theo UI Kit (không dùng bàn tay trắng của LastZ), nằm ở `HAND` trong `art.js`; mọi hướng dẫn trong game đều dùng bàn tay này. Người nói trong hướng dẫn level 1 là mèo đen (`src.guide`).
 
-Thùng gỗ lăn lấy từ hoạt hình Spine `barrel` của LastZ, đã xuất sẵn thành ảnh và toạ độ từng mảnh trong `art.js` (`barrel`), nên không cần thư viện Spine.
 
 Web thuần, không cần build: `index.html`, `art.js` (hình vẽ SVG), `data.js` (nội dung, thông số), `lang.js` (bản tiếng Anh), `game.js` (luật chơi, vẽ đường, giao diện).
 

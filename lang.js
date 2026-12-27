@@ -327,6 +327,7 @@
     'Quẹt tường!': 'Scraped the wall!',
     'Cua đẹp!': 'Clean corner!',
     '<b class="ask">VỊ KHÁCH CẦN GIAO</b>': '<b class="ask">CUSTOMER HINTS</b>',
+    '☕ NHANH': '☕ FAST',
     'Chạy nhanh!': 'Speed up!',
     'Cổng còn khóa!': 'Gate still locked!',
     'Bị quẹt xe!': 'Sideswiped!',

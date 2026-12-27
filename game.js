@@ -35,7 +35,7 @@
   }
   function volume() { if (ac) { sfx.gain.value = set.sound / .8; tune.gain.value = .6 * set.music ** 1.5; music(); } }
   // BMWRacing's sounds, in sound/: loaded once the first tap has allowed audio. from: seconds of silence to skip, vol: levels them out.
-  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, barrel: { f: 'barrel_hit0', from: .1, vol: .9 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 } };
+  const CLIPS = { dead: { f: 'dead_04', from: .02, vol: 1.2 }, crash: { f: 'explode1', from: .075, vol: 5 }, engine: { f: 'engine_start', from: .05, vol: 1 } };
   let loaded = 0;
   function load() {
     loaded = 1; for (const c of Object.values(CLIPS)) fetch(`sound/${c.f}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, d => { c.buf = d; }, () => { /* the beep stands in */ })).catch(() => { /* the beep stands in */ });
@@ -834,7 +834,7 @@
       const ok = Object.keys(D.BOARDS).filter(k => !D.BOARDS[k].wx && k !== 'fuel' && !(k === 'shortcut' && R.pow < 4)), a = v.low ? 'fuel' : pick(R.r, ok), g = [a, pick(R.r, ok.filter(k => k !== a))];
       if (R.r() < .5) g.reverse(); hint(v.low ? tr`Sắp hết xăng!` : tr`Chọn một bên!`, 2); R.ents.push({ t: 'gate', z, g: g.map(k => ({ k })), x: 0 });
     }
-    else if (v.t === 'crate') { const c = v.c || pick(R.r, ['coffee', 'mend', 'helmet']); R.ents.push({ t: 'crate', x: R.r() < .5 ? -.55 : .55, z, c }); }
+    else if (v.t === 'crate') { const c = v.c || pick(R.r, ['coffee', 'mend', 'helmet']); const left = R.r() < .5, big = { coffee: tr`☕ NHANH`, mend: '+2 ❤️', helmet: '+1 🛡️' }[c], one = { big, plus: 1 }; R.ents.push({ t: 'crate', x: left ? -.55 : .55, z, c, g: left ? [one, null] : [null, one] }); } // a gift: one blue board on one side, nothing to lose on the other
     else if (v.t === 'pump') { const side = R.r() < .5 ? -1 : 1; R.ents.push({ t: 'fork', k: 'fuel', lock: 'tank', side, x: side * .5, z, s0: v.s }); hint(tr`Đổ xăng: lái sát mép ${side > 0 ? tr`phải` : tr`trái`}, gọi người sửa.`, 3.5); beep(330, .2, 'triangle', .05, 440); }
     else if (v.t === 'row') R.ents.push({ t: 'row', x: 0, z, ph: Math.random() * 6.3 });
     else if (v.t === 'junc') { const roads = R.o.map.parts[v.i].roads, a = roads.findIndex(q => q.type === 'alley'); R.ents.push({ t: 'junc', i: v.i, z, s: v.s, roads, lock: R.o.locks[v.i], x: (a - 1) * .66 }); if (!R.ents.some(e => e.t === 'job' && !e.dead)) hint(tr`Ngã ba! Chọn hướng.`, 2.5); beep(440, .2, 'triangle', .05, 660); }
@@ -989,7 +989,7 @@
   }
 
   function openCrate(e) {
-    e.dead = 1; R.fx.push({ burst: 1, x: e.x, z: e.z, a: 0 }, { loot: e.c, x: e.x, z: e.z, a: 0 }); clip('barrel', 0, 170, .18, 'square', .06, 60); beep(600, .2, 'triangle', .06, 1200);
+    e.dead = 1; R.fx.push({ loot: e.c, x: e.x, z: e.z, a: 0 }); glow('#54cf7a', .5); beep(600, .2, 'triangle', .06, 1200);
     if (e.c === 'coffee') { delete R.buff.jam; R.buff.speed = 5; pop(tr`Chạy nhanh!`, R.x, 1, '#b8ffcb', .9); } else if (e.c === 'mend') { mend(2); pop('+2 ❤️', R.x, 1, '#b8ffcb', .9); } else { R.shield = Math.min(2, R.shield + 1); pop('+1 🛡️', R.x, 1, '#b8ffcb', .9); }
   }
   function move(dt) {
@@ -1026,8 +1026,7 @@
       else if (e.t === 'tee') { e.z = e.s - R.dist; if (e.z < .1 && !e.past) takeTee(e); }
       else if (e.t === 'fork') { e.z -= R.sp * dt; if (!e.past) openGate(e); if (R.choice && R.choice.e === e && e.z < .6) goBy(faces(e), 1); /* no route picked in time: the lane decides */ if (e.z < .1 && !e.past) { if (e.id === e.lock) openGate(e, 1); e.past = 1; if (e.id) { R.used[e.id] = 0; e.id = null; } if (faces(e) && e.k !== 'fuel') { if (e.open) takeWay(e); else hint(tr`Cổng còn khóa!`, 2); } } if (e.k === 'up' && R.dist < e.s0 + D.WAY.len + 3) continue; }
       else if (e.t === 'wall') { e.z -= R.sp * dt; if (e.z < 1.1) breakWall(e); }
-      else if (e.t === 'crate') { e.z -= (R.sp + .6) * dt; // it rolls towards the rider
-        if (near(e, .24, .5)) openCrate(e); }
+      else if (e.t === 'crate') { e.z -= R.sp * dt; if (e.z < .1) { if (!R.way && R.x * e.x > 0) openCrate(e); else e.dead = 1; } }
       else if (e.t === 'end') e.z = e.s - R.dist;
       else if (e.t === 'over') {
         // peek in slowly at the bottom edge, draw level, then pull ahead
@@ -1058,7 +1057,7 @@
       if (e.z < -3.4) e.dead = 1;
     }
     R.ents = R.ents.filter(e => !e.dead);
-    for (const f of R.fx) { f.a += dt; if (f.fly) { f.x += f.fly * dt * 1.7; f.z -= R.sp * .35 * dt; } else if (f.burst) f.z = Math.max(-1.5, f.z - R.sp * .35 * dt); }
+    for (const f of R.fx) { f.a += dt; if (f.fly) { f.x += f.fly * dt * 1.7; f.z -= R.sp * .35 * dt; } }
     R.fx = R.fx.filter(f => f.a < 1.1);
     for (const b of R.bubbles) b.d -= dt; R.bubbles = R.bubbles.filter(b => b.d > 0 && !b.e.dead);
   }
@@ -1329,7 +1328,6 @@
     for (const e of R.ents) if (e.done) { if (e.id && e.z > -3) list.push({ z: e.z, f: () => sprite('c_' + e.id, .8, e.z - .3, .4, { rot: Math.sin(R.t * 7) * .05 }) }); } // standing by the way they made
     else if (e.id && e.id !== 'me' && !e.dead && !e.done) { const k = ran(e), z = runZ(e); list.push({ z, f: () => sprite('c_' + e.id, lerp(e.from + .25, e.x, k), z, .4 * girth(e.id), { y: k < 1 && !reduce ? Math.abs(Math.sin(R.t * 14)) * .05 : 0, rot: k < 1 ? Math.sin(R.t * 14) * .08 : 0 }) }); } // the person who was sent
     if (R.state !== 'home') list.push(...drawPx(1));
-    for (const f of R.fx) if (f.burst) list.push({ z: f.z - .1, f: () => burst(f) });
     for (const f of R.fx) if (f.img) list.push({ z: f.z, f: () => sprite(f.img, f.x, f.z, f.dw || .36, { rot: f.soft ? 0 : f.fly * f.a * 7, piv: .5, y: (f.lift || 0) * Math.max(0, 1 - f.a * 2) + Math.sin(Math.min(1, f.a) * Math.PI) * (f.soft ? .18 : .7), alpha: 1 - Math.max(0, f.a - .7) * 2.4, shadow: 0 }) });
     tops = []; list.sort((a, b) => b.z - a.z).forEach(q => { if (q.z > -3.6) q.f(); }); tops.forEach(f => f());
     if (dark > 0) { const a = 1 - Math.abs(2 * dark - 1); if (a > 0) { ctx.fillStyle = `rgba(16,18,28,${a})`; ctx.fillRect(-9, 0, cw + 18, ch); } }
@@ -1456,19 +1454,8 @@
   }
   const even = z => Math.min(1, 1 / sc(z)); // behind the rider nothing grows any further, so overtakers stay the shipper's size
   const seen = (w, z) => w * (1 + .45 * (1 - sc(Math.max(0, z)))); // draw far things a little bigger than true perspective so they read early
-  const FLAT = { gate: 1, pow: 1, pad: 1, junc: 1, tee: 1, wall: 1, light: 1 }; // boards that only make sense from the front
-  const BW = .56; // width of the barrel on the road
+  const FLAT = { gate: 1, pow: 1, crate: 1, pad: 1, junc: 1, tee: 1, wall: 1, light: 1 }; // boards that only make sense from the front
   function loot(c, x, y, s) { if (c === 'mend') return icon('❤️', x, y, s * .55); ctx.font = `${s}px sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#20242e'; ctx.fillText({ coffee: '☕', helmet: '⛑️' }[c], x, y + s * .36); }
-  function rollBarrel(e) {
-    const B = A.barrel, w = seen(BW, e.z), p = P(e.x, 0, e.z), W = w * half * p[2], g = B.regs[Math.floor(R.t * 12) % 3], H = W * g[3] / g[2]; if (!B.img.naturalWidth) return;
-    ctx.fillStyle = 'rgba(20,24,34,.22)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], W * .5, W * .1, 0, 0, TAU); ctx.fill();
-    ctx.drawImage(B.img, ...g, p[0] - W / 2, p[1] - H, W, H); loot(e.c, p[0], p[1] - H - W * .26 + Math.sin(R.t * 5) * W * .03, W * .42);
-  }
-  function burst(f) {
-    const B = A.barrel, n = f.a * 30, i = Math.floor(n), a = B.burst[i], b = B.burst[i + 1]; if (!b || !B.img.naturalWidth) return;
-    const p = P(f.x, 0, f.z), u = BW * half * p[2] / 584, mix = k => a[k] + (b[k] - a[k]) * (n - i);
-    for (let k = 0; k < 15; k++) { const g = B.regs[k + 3], j = k * 4; ctx.save(); ctx.globalAlpha = mix(j + 3); ctx.translate(p[0] + mix(j) * u, p[1] - mix(j + 1) * u); ctx.rotate(-mix(j + 2) * Math.PI / 180); ctx.drawImage(B.img, ...g, -g[2] * 1.5 * u, -g[3] * 1.5 * u, g[2] * 3 * u, g[3] * 3 * u); ctx.restore(); }
-  }
   // the cat breathes, blinks, and its pupils follow the rider; eye positions are in the picture's own pixels (532 wide)
   function catLife(e) {
     const t = R.t + e.ph, shut = !reduce && t % 2.8 < .14;
@@ -1486,7 +1473,6 @@
     if (e.t === 'e') { const k = D.KINDS[e.k], q = sprite(e.k, e.x, e.z, seen(k.dw, e.z), { ...(e.k === 'cat' ? catLife(e) : 0), flash: e.f > 0, flip: k.walk && Math.cos(R.t * 1.3 + e.ph) < 0 && e.k === 'chicken', rot: k.walk || e.k === 'bot' ? Math.sin(R.t * 8 + e.ph) * .06 : e.k === 'cat' && !reduce ? Math.sin(R.t * 1.7 + e.ph) * .03 : 0 }); if (q) power(...(e.tag = [e.req, q[0], q[1] - 2, clamp(q[2] * .38, 18, 34)])); }
     else if (e.t === 'over') { const q = sprite(e.k, e.x, e.z, D.OVERTAKE[e.k].dw * even(e.z), { rot: Math.cos(R.t * 1.1 + e.ph) * .03 }); if (q && !e.hit) tops.push(() => power(e.req, q[0], q[1] - 2, clamp(q[2] * .38, 18, 34))); /* over the rider it is behind */ }
     else if (e.t === 'hole') { const p = P(e.x, 0, e.z), w = seen(.42, e.z) * half * p[2]; ctx.fillStyle = '#2b2f3a'; ctx.beginPath(); ctx.ellipse(p[0], p[1], w, w * .34, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#7a93a8'; ctx.beginPath(); ctx.ellipse(p[0], p[1] + w * .06, w * .68, w * .2, 0, 0, TAU); ctx.fill(); if (!e.hit) power(e.req, p[0], p[1] - w * .4, clamp(w * .62, 18, 34)); }
-    else if (e.t === 'crate') rollBarrel(e);
     else if (e.t === 'pad') { // speed boards: x2 on one side, /2 on the other
       [0, 1].forEach(k => {
         const x0 = k ? .03 : -1, p = P(x0, 0, e.z), b = P(x0 + .97, 0, e.z), t = P(x0, .82, e.z), w = b[0] - p[0], h = p[1] - t[1];
@@ -1527,10 +1513,11 @@
       if (t) { ctx.font = `800 ${s}px "Baloo 2",sans-serif`; tops.push(() => plate(t, p[0], y, s, aside(e) && tier(R.o) < 3 ? '#ffdc84' : '#fffdee')); }
     }
     else if (e.t === 'wall') { strip(-1.06, 1.06, e.z - .3, e.z + .5, '#ffcf33'); [-.66, 0, .66].forEach((x, i) => sprite(e.k, x, e.z, .7, { flash: e.f > 0, rot: Math.sin(R.t * 5 + i) * .025 })); if (e.f > 0) e.f -= STEP; const p = P(0, .55, e.z); power(e.need, p[0], p[1], clamp(64 * p[2], 24, 50)); }
-    else if (e.t === 'gate' || e.t === 'pow') e.g.forEach((q, i) => {
+    else if (e.t === 'gate' || e.t === 'pow' || e.t === 'crate') e.g.forEach((q, i) => {
+      if (!q) return;
       const x0 = i ? .03 : -1, x1 = i ? 1 : -.03, a = P(x0, 0, e.z), b = P(x1, 0, e.z), t = P(x0, .82, e.z), bd = q.big ? q : D.BOARDS[q.k], w = b[0] - a[0], h = a[1] - t[1];
       // blue = plus, red = minus; navy = trade, purple = weather
-      ctx.fillStyle = e.t === 'pow' ? q.plus ? '#1c78d0' : '#d03a2b' : e.wx ? '#5c3ea0' : '#1d3f72'; ctx.fillRect(a[0], t[1], w, h);
+      ctx.fillStyle = e.t !== 'gate' ? q.plus ? '#1c78d0' : '#d03a2b' : e.wx ? '#5c3ea0' : '#1d3f72'; ctx.fillRect(a[0], t[1], w, h);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, 5 * a[2]); ctx.strokeRect(a[0], t[1], w, h);
       const mx = a[0] + w / 2, fit = (t, f, max) => { ctx.font = f.replace('$', 20); return Math.min(max, 20 * w * .9 / wide(t, 20)); }, BF = '700 $px "Be Vietnam Pro",sans-serif';
       const row = (x, y, c, k) => { const z = fit(x, BF, h * k); ctx.font = BF.replace('$', z); rich(x, mx, t[1] + h * y, z, (p, l) => { ctx.fillStyle = c; ctx.fillText(p, l, t[1] + h * y); }); };
